@@ -6,6 +6,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 MODELS_DIR = PROJECT_ROOT / "models"
 RESULTS_DIR = PROJECT_ROOT / "results"
+DOCS_DIR = PROJECT_ROOT / "docs"
 
 RAW_GITHUB_CSV_PATH = DATA_DIR / "raw_keypoint_github.csv"
 DATASET_CSV_PATH = DATA_DIR / "hand_gestures_dataset.csv"
@@ -24,7 +25,7 @@ ACTION_DELAY: float = 0.4               # Section III-E: 400ms temporal debounci
 PINCH_THRESHOLD: float = 30.0           # Table I: d(thumb, index) < 30 pixels
 CURSOR_SPACING_THRESHOLD: float = 40.0  # Legacy reference threshold
 
-# Motion tracking & ergonomic stability parameters
+# Motion tracking & ergonomic stability parameters (nominal values at NOMINAL_PALM_REF_PX)
 VERTICAL_MOTION_THRESHOLD: float = 28.0
 HORIZONTAL_MOTION_THRESHOLD: float = 32.0
 PINCH_SPREAD_DELTA_THRESHOLD: float = 18.0
@@ -32,7 +33,20 @@ CONFIRM_FRAMES: int = 3                 # Consecutive frames required to confirm
 DRAG_HOLD_DURATION: float = 0.35        # Seconds holding Thumb+Index pinch before entering Drag & Drop
 DOUBLE_PINCH_WINDOW: float = 0.45       # Max interval (s) between two quick pinches to emit Double Click
 STATIC_HOLD_DURATION: float = 0.85      # Wall-clock hold duration (s) for 3/4-finger Search & Action Center
-PINCH_APPROACH_RATIO: float = 0.45      # d(4,8)/palm_ref below which cursor smoothing increases 4x (Pinch Freeze)
+PINCH_APPROACH_RATIO: float = 0.45      # d(4,8)/palm_ref below which cursor smoothing freezes strongly
+
+# Upgraded HMI & ML pipeline constants
+FEATURE_COUNT: int = 66
+NOMINAL_PALM_REF_PX: float = 90.0
+MIN_ML_CONFIDENCE: float = 0.60
+HAND_LOSS_GRACE_SEC: float = 0.15
+ROI_MARGIN_X: float = 0.14
+ROI_MARGIN_Y: float = 0.14
+ONE_EURO_MIN_CUTOFF: float = 1.2
+ONE_EURO_BETA: float = 0.015
+ONE_EURO_D_CUTOFF: float = 1.0
+CV_N_SPLITS: int = 5
+DEFAULT_MODEL_KEY: str = "svm"
 
 # 10 Orthogonal Natural Ergonomic Hand Pose Classes (Point & Pinch + Windows Touch)
 POSE_CLASSES: dict[int, str] = {
@@ -49,6 +63,19 @@ POSE_CLASSES: dict[int, str] = {
 }
 
 POSE_NAME_TO_ID: dict[str, int] = {v: k for k, v in POSE_CLASSES.items()}
+
+POSE_GUIDE_VI: dict[int, tuple[str, str]] = {
+    0: ("[0,1,0,0,0] Chỉ 1 ngón Trỏ", "Di chuyển chuột mượt + tự đóng băng khi chuẩn bị chụm"),
+    1: ("Chụm Cái + Trỏ", "Chạm=Left Click | Chụm 2 lần=Double Click | Giữ >=0.35s=Kéo thả"),
+    2: ("Chụm Cái + Giữa (Trỏ duỗi)", "Click Chuột Phải (1 lần mỗi nhịp chụm)"),
+    3: ("[0,1,1,0,0] Trỏ + Giữa", "Cuộn Dọc & Cuộn Ngang chuẩn Precision Touchpad"),
+    4: ("[1,1,0,0,0] Chữ L (Cái+Trỏ)", "Khép/Mở khoảng cách Cái-Trỏ để Zoom Out / Zoom In"),
+    5: ("[0,1,1,1,0] 3 Ngón", "Lên: Task View | Xuống: Desktop | Trái/Phải: Alt+Tab | Giữ 0.85s: Search"),
+    6: ("[0,1,1,1,1] 4 Ngón", "Trái/Phải: Virtual Desktop | Lên/Xuống: Snap | Giữ 0.85s: Action Center"),
+    7: ("[1,1,1,1,1] Xòe 5 Ngón", "Lên/Xuống: Tăng/Giảm Âm lượng | Vuốt Phải: Widgets (Win+W)"),
+    8: ("[1,0,0,0,1] Shaka (Cái+Út)", "Đưa Lên/Xuống: Tăng/Giảm Độ sáng màn hình +-10%"),
+    9: ("[0,0,0,0,0] Nắm đấm", "Nghỉ tay an toàn (Clutch Idle) - khóa mọi lệnh OS"),
+}
 
 # 5 Independent Machine Learning Models required by the course syllabus
 AVAILABLE_MODELS: dict[str, str] = {

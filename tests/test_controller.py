@@ -1,14 +1,28 @@
 import pytest
-from src.controller import CursorSmoother, ActionDebouncer, VirtualMouseController
+from src.controller import (
+    CursorSmoother,
+    OneEuroCursorSmoother,
+    ActionDebouncer,
+    VirtualMouseController,
+)
+from src.smoothing import run_smoothing_benchmark
 from tests.test_features import make_base_hand, set_finger_extended
 
 
-def feed_pose(ctrl: VirtualMouseController, clock: list[float], pose_id: int, pts, frames: int = 3, dt: float = 0.02):
+def feed_pose(
+    ctrl: VirtualMouseController,
+    clock: list[float],
+    pose_id: int,
+    pts,
+    frames: int = 3,
+    dt: float = 0.02,
+    confidence: float = 1.0,
+):
     """Feed `frames` consecutive identical poses to pass Temporal Pose Stabilizer."""
     res = None
     for _ in range(frames):
         clock[0] += dt
-        res = ctrl.process_frame(pose_id=pose_id, landmarks_px=pts)
+        res = ctrl.process_frame(pose_id=pose_id, landmarks_px=pts, confidence=confidence)
     return res
 
 
@@ -26,6 +40,14 @@ def test_cursor_smoother_ema_formula():
     x2, y2 = smoother.update(174.0, 274.0, alpha_override=32.0)
     assert pytest.approx(x2) == 112.0  # 110 + (174 - 110) / 32
     assert pytest.approx(y2) == 212.0  # 210 + (274 - 210) / 32
+
+
+def test_one_euro_smoother_reduces_hover_jitter_and_lag():
+    bench = run_smoothing_benchmark()
+    m = bench["metrics"]
+    assert m["one_euro"]["hover_jitter_px"] < m["raw"]["hover_jitter_px"] * 0.35
+    assert m["one_euro"]["hover_rmse_px"] <= m["ema"]["hover_rmse_px"] + 0.5
+    assert m["one_euro"]["step_lag_rmse_px"] < m["ema"]["step_lag_rmse_px"]
 
 
 def test_action_debouncer_400ms():
@@ -63,6 +85,98 @@ def test_single_frame_ghost_noise_rejected():
     assert r_init["action"] == "NONE"
 
 
+def test_set_dry_run_initializes_os_backends_lazily():
+    ctrl = VirtualMouseController(dry_run=True)
+    assert ctrl._pyautogui is None
+    ctrl.set_dry_run(False)
+    assert ctrl.dry_run is False
+    assert ctrl._pyautogui is not None
+
+
+def test_active_roi_reaches_all_screen_corners():
+    ctrl = VirtualMouseController(
+        screen_width=1920,
+        screen_height=1080,
+        camera_width=640,
+        camera_height=480,
+        dry_run=True,
+        use_roi=True,
+        roi_margin_x=0.14,
+        roi_margin_y=0.14,
+    )
+    x1, y1, x2, y2 = ctrl.get_roi_box()
+    assert (x1, y1) == (90, 67)
+    # Moving finger inside camera (not hitting raw 0/640 border) reaches corners
+    cx0, cy0 = ctrl.map_to_screen(float(x1), float(y1))
+    assert (cx0, cy0) == (0, 0)
+    ctrl.one_euro_smoother.reset()
+    cx1, cy1 = ctrl.map_to_screen(float(x2), float(y2))
+    assert (cx1, cy1) == (1919, 1079)
+
+
+def test_confidence_gating_and_pinch_anchor_lock():
+    clock = [0.0]
+    ctrl = VirtualMouseController(
+        dry_run=True,
+        confirm_frames=3,
+        min_confidence=0.60,
+        time_fn=lambda: clock[0],
+    )
+    pts = make_base_hand(320.0, 240.0)
+    set_finger_extended(pts, 1, True)
+
+    # Low-confidence frames must be gated and never confirm pose
+    r_low = feed_pose(ctrl, clock, 2, pts, frames=3, confidence=0.45)
+    assert r_low["confidence_gated"] is True
+    assert r_low["action"] == "NONE"
+
+    # Establish POINT_POSE and check Pinch-Anchor Lock keeps click at initial pinch anchor
+    r_pt = feed_pose(ctrl, clock, 0, pts, frames=3, confidence=0.95)
+    assert r_pt["cursor_pos"] is not None
+    r_hold = feed_pose(ctrl, clock, 1, pts, frames=3, dt=0.02, confidence=0.95)
+    assert r_hold["action"] == "PINCH_HOLDING"
+    anchor_pos = r_hold["cursor_pos"]
+
+    # Even if hand shifts significantly while pinching, cursor remains locked at anchor_pos
+    pts_shifted = make_base_hand(380.0, 290.0)
+    clock[0] += 0.02
+    r_hold2 = ctrl.process_frame(pose_id=1, landmarks_px=pts_shifted, confidence=0.95)
+    assert r_hold2["action"] == "PINCH_HOLDING"
+    assert r_hold2["cursor_pos"] == anchor_pos
+
+    r_click = feed_pose(ctrl, clock, 0, pts_shifted, frames=3, dt=0.02, confidence=0.95)
+    assert r_click["action"] == "LEFT_CLICK"
+    assert r_click["cursor_pos"] == anchor_pos
+
+
+def test_hand_loss_grace_period_preserves_drag_briefly():
+    clock = [0.0]
+    ctrl = VirtualMouseController(
+        dry_run=True,
+        confirm_frames=3,
+        hand_loss_grace_sec=0.15,
+        time_fn=lambda: clock[0],
+    )
+    pts = make_base_hand(320.0, 240.0)
+    feed_pose(ctrl, clock, 1, pts, frames=3, dt=0.02)
+    clock[0] += 0.36
+    r_drag = ctrl.process_frame(pose_id=1, landmarks_px=pts)
+    assert r_drag["action"] == "DRAG_START"
+    assert ctrl.is_dragging is True
+
+    # Brief 50ms hand loss keeps drag alive
+    clock[0] += 0.05
+    r_grace = ctrl.process_frame(pose_id=None, landmarks_px=None)
+    assert r_grace["action"] == "HAND_LOSS_GRACE"
+    assert ctrl.is_dragging is True
+
+    # Extended >150ms hand loss safely releases drag
+    clock[0] += 0.20
+    r_lost = ctrl.process_frame(pose_id=None, landmarks_px=None)
+    assert r_lost["drag_released"] is True
+    assert ctrl.is_dragging is False
+
+
 def test_ergonomic_10_poses_and_windows_touch_actions():
     clock = [0.0]
     ctrl = VirtualMouseController(
@@ -79,7 +193,6 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
     res_move = feed_pose(ctrl, clock, 0, pts_far, frames=3, dt=0.02)
     assert res_move["action"] == "CURSOR_MOVE"
 
-    # Simulate pinch approach (d(4,8)/palm_ref < 0.45) freezes cursor movement strongly
     prev_pos = res_move["cursor_pos"]
     pts_approach = make_base_hand(420.0, 240.0)
     set_finger_extended(pts_approach, 1, True)
@@ -87,12 +200,13 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
     clock[0] += 0.02
     res_frozen = ctrl.process_frame(pose_id=0, landmarks_px=pts_approach)
     assert res_frozen["action"] == "CURSOR_MOVE"
+    assert res_frozen["pinch_frozen"] is True
     assert abs(res_frozen["cursor_pos"][0] - prev_pos[0]) < 15
 
     # 2. Class 1: PINCH_INDEX_POSE -> Quick Tap (<0.35s) & Release = LEFT_CLICK
     res_hold = feed_pose(ctrl, clock, 1, pts_far, frames=3, dt=0.02)
     assert res_hold["action"] == "PINCH_HOLDING"
-    # Release back to POINT_POSE after < 0.35s -> LEFT_CLICK
+    assert 0.0 <= res_hold["hold_progress"] < 1.0
     res_click = feed_pose(ctrl, clock, 0, pts_far, frames=3, dt=0.02)
     assert res_click["action"] == "LEFT_CLICK"
 
@@ -158,7 +272,7 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
     res_zo = ctrl.process_frame(pose_id=4, landmarks_px=p_l1)
     assert res_zo["action"] == "ZOOM_OUT"
 
-    # 8. Class 5: THREE_FINGER_POSE (Swipes + 0.85s wall-clock WIN_SEARCH)
+    # 8. Class 5: THREE_FINGER_POSE (Swipes + 0.85s wall-clock WIN_SEARCH + hold_progress)
     ctrl.reset_states()
     clock[0] += 0.5
     feed_pose(ctrl, clock, 5, make_base_hand(320.0, 250.0), frames=3, dt=0.02)
@@ -191,8 +305,11 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
         clock[0] += 0.01
         r_fast = ctrl.process_frame(pose_id=5, landmarks_px=make_base_hand(320.0, 240.0))
         assert r_fast["action"] == "NONE"
+        assert 0.0 < r_fast["hold_progress"] < 1.0
     clock[0] += 0.85
-    assert ctrl.process_frame(pose_id=5, landmarks_px=make_base_hand(320.0, 240.0))["action"] == "WIN_SEARCH"
+    r_search = ctrl.process_frame(pose_id=5, landmarks_px=make_base_hand(320.0, 240.0))
+    assert r_search["action"] == "WIN_SEARCH"
+    assert r_search["hold_progress"] == 1.0
 
     # 9. Class 6: FOUR_FINGER_POSE (Virtual Desktop + Snap + 0.85s WIN_ACTION_CENTER)
     ctrl.reset_states()
@@ -232,7 +349,7 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
     clock[0] += 0.5
     assert ctrl.process_frame(pose_id=7, landmarks_px=make_base_hand(340.0, 240.0))["action"] == "WIN_WIDGETS_PANEL"
 
-    # 11. Class 8: SHAKA_BRIGHTNESS_POSE -> Brightness Up/Down even when hand scale changes +20% (zero Zoom conflict!)
+    # 11. Class 8: SHAKA_BRIGHTNESS_POSE -> Brightness Up/Down even when hand scale changes +20%
     ctrl.reset_states()
     clock[0] += 0.5
     feed_pose(ctrl, clock, 8, make_base_hand(320.0, 260.0, scale=1.0), frames=3, dt=0.02)

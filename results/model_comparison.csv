@@ -1,6 +1,6 @@
-Model Key,Model Name,Accuracy (%),Precision Macro (%),Recall Macro (%),F1-Score Macro (%),Train Time (ms),Inference (ms/sample)
-KNN,"K-Nearest Neighbors (KNN, k=5)",98.67,98.68,98.67,98.67,1.48,0.0445
-DT,"Decision Tree (CART, max_depth=12)",95.89,95.94,95.89,95.89,83.71,0.0007
-NB,Gaussian Naive Bayes (GNB),88.67,89.71,88.67,88.39,4.07,0.0033
-LR,Logistic Regression (Multinomial L2),97.89,97.93,97.89,97.89,150.41,0.0006
-SVM,Support Vector Machine (RBF Kernel),98.89,98.91,98.89,98.89,251.89,0.1761
+Model Key,Model Name,Accuracy (%),Precision Macro (%),Recall Macro (%),F1-Score Macro (%),CV Accuracy (%),CV Std (%),Train Time (ms),Inference (ms/sample),Single Infer (ms)
+KNN,"K-Nearest Neighbors (KNN, k=5)",95.67,95.73,95.67,95.67,95.02,0.78,0.7,0.0309,1.0042
+DT,"Decision Tree (CART, max_depth=12)",92.5,92.6,92.5,92.51,92.4,0.66,168.1,0.0004,0.0683
+NB,Gaussian Naive Bayes (GNB),86.0,87.57,86.0,85.93,86.4,1.35,3.56,0.0016,0.1673
+LR,Logistic Regression (Multinomial L2),97.42,97.44,97.42,97.42,97.05,0.44,150.71,0.0004,0.0846
+SVM,Support Vector Machine (RBF Kernel),97.92,97.93,97.92,97.92,97.42,0.63,826.05,0.0867,1.5457

@@ -23,6 +23,7 @@ from src.config import (
     MIN_DETECTION_CONFIDENCE,
     MIN_TRACKING_CONFIDENCE,
     AVAILABLE_MODELS,
+    DEFAULT_MODEL_KEY,
     RESULTS_DIR,
 )
 from src.features import extract_features
@@ -41,7 +42,14 @@ HOTKEY_TO_MODEL = {
 class TouchlessVirtualMouseApp:
     """Five-stage processing pipeline from camera capture to ML classification and OS control."""
 
-    def __init__(self, initial_model_key: str = "svm", camera_index: int = 0, dry_run: bool = False):
+    def __init__(
+        self,
+        initial_model_key: str = DEFAULT_MODEL_KEY,
+        camera_index: int = 0,
+        dry_run: bool = False,
+        smoother_mode: str = "one_euro",
+        use_roi: bool = True,
+    ):
         self.camera_index = camera_index
         self.dry_run = dry_run
 
@@ -70,6 +78,8 @@ class TouchlessVirtualMouseApp:
             camera_width=CAMERA_WIDTH,
             camera_height=CAMERA_HEIGHT,
             dry_run=dry_run,
+            smoother_mode=smoother_mode,
+            use_roi=use_roi,
         )
         self.last_active_action: str = "NONE"
 
@@ -83,16 +93,45 @@ class TouchlessVirtualMouseApp:
             self.controller.reset_states()
             print(f"[Model Switched] Now testing independent module: {self.active_model.model_display_name}")
 
-    def process_landmarks(self, landmarks_px: list[tuple[float, float]]) -> dict:
+    def predict_all_models(self, landmarks_px: list[tuple[float, float]]) -> tuple[dict[str, dict], float]:
+        """Run all 5 independent ML models on the same 66-D feature vector for Live Arena comparison."""
+        feats = extract_features(landmarks_px)
+        t0 = time.perf_counter()
+        arena: dict[str, dict] = {}
+        for key, mod in self.loaded_models.items():
+            pid, conf = mod.predict_pose(feats)
+            arena[key] = {"pose_id": pid, "confidence": conf}
+        total_ms = (time.perf_counter() - t0) * 1000.0
+        return arena, total_ms
+
+    def process_landmarks(self, landmarks_px: list[tuple[float, float]], include_arena: bool = False) -> dict:
         """Run Stage 3 (Feature Extraction), Stage 4 (ML Classification), and Stage 5 (Action Control)."""
+        t0 = time.perf_counter()
         feats = extract_features(landmarks_px)
         pose_id, confidence = self.active_model.predict_pose(feats)
-        ctrl_out = self.controller.process_frame(pose_id=pose_id, landmarks_px=landmarks_px)
-        if ctrl_out["action"] != "NONE":
+        t1 = time.perf_counter()
+        ctrl_out = self.controller.process_frame(pose_id=pose_id, landmarks_px=landmarks_px, confidence=confidence)
+        t2 = time.perf_counter()
+
+        if ctrl_out["action"] not in ("NONE", "HAND_LOSS_GRACE"):
             self.last_active_action = ctrl_out["action"]
+
         ctrl_out["confidence"] = confidence
         ctrl_out["model_key"] = self.active_model_key.upper()
         ctrl_out["model_name"] = self.active_model.model_display_name
+        ctrl_out["ml_ms"] = (t1 - t0) * 1000.0
+        ctrl_out["ctrl_ms"] = (t2 - t1) * 1000.0
+
+        if include_arena:
+            arena_preds: dict[str, dict] = {}
+            for key, mod in self.loaded_models.items():
+                if key == self.active_model_key:
+                    arena_preds[key] = {"pose_id": pose_id, "confidence": confidence}
+                else:
+                    pid, pconf = mod.predict_pose(feats)
+                    arena_preds[key] = {"pose_id": pid, "confidence": pconf}
+            ctrl_out["arena_preds"] = arena_preds
+
         return ctrl_out
 
     def draw_hud(
@@ -103,6 +142,10 @@ class TouchlessVirtualMouseApp:
     ) -> np.ndarray:
         """Render visual feedback overlay (Paper Section III-G) + Independent ML Module selector."""
         h, w, _ = frame.shape
+        x1, y1, x2, y2 = self.controller.get_roi_box()
+        if self.controller.use_roi:
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (56, 189, 248), 1, cv2.LINE_AA)
+
         overlay = frame.copy()
         cv2.rectangle(overlay, (0, 0), (w, 108), (20, 24, 35), -1)
         cv2.rectangle(overlay, (0, h - 38), (w, h), (20, 24, 35), -1)
@@ -116,34 +159,34 @@ class TouchlessVirtualMouseApp:
             f"Model [{info['model_key']}]: {info['model_name']} | FPS: {fps:.1f}",
             (12, 26),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.58,
+            0.55,
             (255, 255, 255),
             2,
         )
         cv2.putText(
             frame,
-            f"Pose: {info['pose_name']} ({info['confidence']*100:.1f}%) | Action: {info['action']} (Last: {self.last_active_action})",
+            f"Pose: {info['pose_name']} ({info['confidence']*100:.1f}%) | Action: {info['action']}",
             (12, 56),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.54,
+            0.52,
             (100, 255, 180),
             2,
         )
         cv2.putText(
             frame,
-            f"Mode: {mode_str} | Dragging: {'ON' if self.controller.is_dragging else 'OFF'}",
+            f"Mode: {mode_str} | Filter: {self.controller.smoother_mode.upper()} | Drag: {'ON' if self.controller.is_dragging else 'OFF'}",
             (12, 86),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.52,
+            0.48,
             mode_color,
             2,
         )
         cv2.putText(
             frame,
-            "Hotkeys: [1]KNN  [2]DecisionTree  [3]NaiveBayes  [4]LogisticReg  [5]SVM  |  [d]DryRun  [q]Quit",
+            "Hotkeys: [1]KNN [2]DT [3]NB [4]LR [5]SVM | [d]DryRun [s]Smoother [q]Quit",
             (12, h - 12),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.46,
+            0.45,
             (210, 220, 240),
             1,
         )
@@ -167,7 +210,7 @@ class TouchlessVirtualMouseApp:
         prev_time = time.perf_counter()
         smooth_fps = 30.0
         print("=== TOUCHLESS VIRTUAL MOUSE & WINDOWS TOUCHSCREEN GESTURES STARTED ===")
-        print(f"Active Model: {self.active_model.model_display_name}")
+        print(f"Active Model: {self.active_model.model_display_name} | Smoother: {self.controller.smoother_mode}")
         print("Press keys 1..5 on the camera window to test each ML model independently.")
 
         while cap.isOpened():
@@ -176,7 +219,6 @@ class TouchlessVirtualMouseApp:
                 time.sleep(0.005)
                 continue
 
-            # Stage 2: MediaPipe Hand Tracking (Threaded frame is already horizontally flipped)
             landmarks_px, frame = tracker.detect(frame, draw=True)
 
             if landmarks_px is not None:
@@ -206,7 +248,10 @@ class TouchlessVirtualMouseApp:
             elif key in HOTKEY_TO_MODEL:
                 self.switch_model(HOTKEY_TO_MODEL[key])
             elif key == ord("d"):
-                self.controller.dry_run = not self.controller.dry_run
+                self.controller.set_dry_run(not self.controller.dry_run)
+            elif key == ord("s"):
+                next_mode = "ema" if self.controller.smoother_mode == "one_euro" else "one_euro"
+                self.controller.set_smoother_mode(next_mode)
 
         tracker.close()
         cap.stop()
@@ -214,41 +259,9 @@ class TouchlessVirtualMouseApp:
 
 
 def generate_demo_preview_image(output_path: Path = RESULTS_DIR / "demo_hud_preview.png"):
-    """Generate a visual preview image demonstrating the HUD and skeleton rendering across models."""
-    from tests.test_features import make_base_hand, set_finger_extended
-
-    app = TouchlessVirtualMouseApp(initial_model_key="lr", dry_run=True)
-    canvas = np.full((CAMERA_HEIGHT, CAMERA_WIDTH, 3), (38, 44, 54), dtype=np.uint8)
-
-    # Construct POINT_POSE (Index finger extended)
-    pts = make_base_hand(320.0, 310.0, scale=1.35)
-    set_finger_extended(pts, 1, True, scale=1.35)
-
-    # Draw hand skeleton lines
-    connections = [
-        (0, 1), (1, 2), (2, 3), (3, 4),
-        (0, 5), (5, 6), (6, 7), (7, 8),
-        (5, 9), (9, 10), (10, 11), (11, 12),
-        (9, 13), (13, 14), (14, 15), (15, 16),
-        (13, 17), (0, 17), (17, 18), (18, 19), (19, 20),
-    ]
-    for a, b in connections:
-        pa = (int(pts[a][0]), int(pts[a][1]))
-        pb = (int(pts[b][0]), int(pts[b][1]))
-        cv2.line(canvas, pa, pb, (0, 220, 120), 2, cv2.LINE_AA)
-
-    for idx, (px, py) in enumerate(pts):
-        color = (60, 80, 255) if idx in (4, 8, 12, 16, 20) else (255, 255, 255)
-        cv2.circle(canvas, (int(px), int(py)), 5, color, -1, cv2.LINE_AA)
-
-    # Feed confirm_frames times so Temporal Pose Stabilizer confirms POINT_POSE -> CURSOR_MOVE
-    info = {}
-    for _ in range(app.controller.confirm_frames):
-        info = app.process_landmarks(pts)
-    app.draw_hud(canvas, fps=60.0, info=info)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(output_path), canvas)
-    print(f"[Demo Preview Saved]: {output_path}")
+    """Generate a visual preview image demonstrating the HUD and 5-Model Live Arena."""
+    from src.demo_recorder import generate_demo_hud_preview
+    return generate_demo_hud_preview(output_path=output_path)
 
 
 if __name__ == "__main__":
@@ -258,7 +271,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--model",
         type=str,
-        default="lr",
+        default=DEFAULT_MODEL_KEY,
         choices=list(AVAILABLE_MODELS.keys()),
         help="Select which independent ML model module to run ('knn', 'dt', 'nb', 'lr', 'svm')",
     )
@@ -269,9 +282,21 @@ if __name__ == "__main__":
         help="Run in safe preview mode without moving real OS cursor or triggering hotkeys",
     )
     parser.add_argument(
+        "--smoother",
+        type=str,
+        default="one_euro",
+        choices=["one_euro", "ema"],
+        help="Cursor smoothing filter ('one_euro' adaptive CHI 2012 or 'ema' paper alpha=8)",
+    )
+    parser.add_argument(
+        "--no-roi",
+        action="store_true",
+        help="Disable Active ROI margin mapping and use full camera frame",
+    )
+    parser.add_argument(
         "--benchmark-demo",
         action="store_true",
-        help="Generate HUD preview image and verify all 5 models in pipeline without opening webcam",
+        help="Generate HUD preview image without opening webcam",
     )
     parser.add_argument(
         "--classic-cv",
@@ -287,6 +312,8 @@ if __name__ == "__main__":
             initial_model_key=args.model,
             camera_index=args.camera,
             dry_run=args.dry_run,
+            smoother_mode=args.smoother,
+            use_roi=not args.no_roi,
         )
         if args.classic_cv:
             app.run_webcam()

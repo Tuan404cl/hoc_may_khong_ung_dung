@@ -1,0 +1,16 @@
+Model Key,Tier Key,Feature Tier,Dim,CV Accuracy (%),CV Std (%)
+KNN,tier1_coords_40d,Tier 1: Palm Coords (40D),40,89.23,0.78
+KNN,tier2_coords_fingers_dist_56d,Tier 2: +Fingers & Dist (56D),56,93.93,0.61
+KNN,tier3_full_66d,Tier 3: +Joint Angles (66D),66,95.02,0.78
+DT,tier1_coords_40d,Tier 1: Palm Coords (40D),40,83.05,1.61
+DT,tier2_coords_fingers_dist_56d,Tier 2: +Fingers & Dist (56D),56,92.97,0.4
+DT,tier3_full_66d,Tier 3: +Joint Angles (66D),66,92.4,0.66
+NB,tier1_coords_40d,Tier 1: Palm Coords (40D),40,58.3,2.37
+NB,tier2_coords_fingers_dist_56d,Tier 2: +Fingers & Dist (56D),56,82.9,1.88
+NB,tier3_full_66d,Tier 3: +Joint Angles (66D),66,86.4,1.35
+LR,tier1_coords_40d,Tier 1: Palm Coords (40D),40,95.18,0.31
+LR,tier2_coords_fingers_dist_56d,Tier 2: +Fingers & Dist (56D),56,96.95,0.59
+LR,tier3_full_66d,Tier 3: +Joint Angles (66D),66,97.05,0.44
+SVM,tier1_coords_40d,Tier 1: Palm Coords (40D),40,96.17,0.61
+SVM,tier2_coords_fingers_dist_56d,Tier 2: +Fingers & Dist (56D),56,96.75,0.61
+SVM,tier3_full_66d,Tier 3: +Joint Angles (66D),66,97.42,0.63
