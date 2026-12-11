@@ -9,7 +9,7 @@ class NaiveBayesModelModule(BaseGestureModelModule):
     model_display_name = "Gaussian Naive Bayes (GNB)"
 
     def build_estimator(self):
-        return GaussianNB(var_smoothing=0.08)
+        return GaussianNB(var_smoothing=0.12)
 
 
 if __name__ == "__main__":

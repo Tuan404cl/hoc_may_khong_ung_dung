@@ -99,7 +99,16 @@ def _plot_comparison_bar_chart(comp_df: pd.DataFrame):
 
     ax.set_xticks(x)
     ax.set_xticklabels(comp_df["Model Key"] + "\n(" + comp_df["Model Name"].str.split("(").str[0].str.strip() + ")")
-    ax.set_ylim(75, 103.5)
+    min_bar = float(
+        min(
+            comp_df["Accuracy (%)"].min(),
+            comp_df["Precision Macro (%)"].min(),
+            comp_df["Recall Macro (%)"].min(),
+            comp_df["F1-Score Macro (%)"].min(),
+            comp_df["CV Accuracy (%)"].min(),
+        )
+    )
+    ax.set_ylim(max(0.0, min_bar - 8.0), 104.0)
     ax.set_ylabel("Score (%)")
     ax.set_title(
         f"5 Independent ML Models: Holdout vs. 5-Fold Group CV ({len(POSE_CLASSES)} Orthogonal Gestures)",

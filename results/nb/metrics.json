@@ -3,229 +3,258 @@
   "model_name": "Gaussian Naive Bayes (GNB)",
   "split_method": "StratifiedGroupKFold(n_splits=5)",
   "feature_count": 66,
-  "train_samples": 4800,
-  "test_samples": 1200,
-  "accuracy": 0.86,
-  "precision_macro": 0.8757,
-  "recall_macro": 0.86,
-  "f1_macro": 0.8593,
-  "precision_weighted": 0.8757,
-  "recall_weighted": 0.86,
-  "f1_weighted": 0.8593,
-  "train_time_ms": 3.56,
-  "inference_per_sample_ms": 0.0016,
-  "single_inference_ms": 0.1673,
+  "train_samples": 13200,
+  "test_samples": 3300,
+  "accuracy": 0.9485,
+  "precision_macro": 0.9481,
+  "recall_macro": 0.9485,
+  "f1_macro": 0.9471,
+  "precision_weighted": 0.9481,
+  "recall_weighted": 0.9485,
+  "f1_weighted": 0.9471,
+  "train_time_ms": 12.61,
+  "inference_per_sample_ms": 0.0083,
+  "single_inference_ms": 0.4922,
   "confusion_matrix": [
     [
-      98,
+      288,
       0,
-      8,
       2,
-      9,
+      2,
       0,
       0,
+      0,
+      1,
+      0,
+      0,
+      7
+    ],
+    [
+      0,
+      276,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      7,
+      16
+    ],
+    [
+      0,
+      1,
+      296,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      298,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      3,
+      2,
+      0,
+      0,
+      291,
+      0,
+      0,
+      0,
+      1,
+      1,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      293,
+      6,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      293,
+      4,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      296,
       0,
       0,
       3
     ],
     [
       0,
-      70,
-      0,
-      0,
-      2,
-      1,
-      0,
-      0,
-      2,
-      45
-    ],
-    [
-      5,
-      0,
-      106,
-      3,
-      0,
-      0,
-      0,
-      0,
-      1,
-      5
-    ],
-    [
-      2,
-      0,
-      0,
-      112,
       1,
       0,
       0,
       0,
       0,
-      5
-    ],
-    [
-      26,
       0,
       0,
-      0,
-      91,
-      0,
+      297,
       1,
-      0,
-      0,
-      2
-    ],
-    [
-      0,
-      0,
-      0,
-      3,
-      0,
-      116,
-      1,
-      0,
-      0,
-      0
-    ],
-    [
-      0,
-      1,
-      0,
-      3,
-      0,
-      4,
-      95,
-      17,
-      0,
-      0
-    ],
-    [
-      0,
-      1,
-      0,
-      0,
-      0,
-      0,
-      4,
-      112,
-      1,
-      2
-    ],
-    [
-      0,
-      2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      117,
       1
     ],
     [
       1,
       1,
-      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      296,
+      2
+    ],
+    [
+      2,
+      40,
       0,
       1,
       0,
       0,
-      1,
-      0,
-      115
+      8,
+      31,
+      5,
+      7,
+      206
     ]
   ],
   "per_class_report": {
     "POINT_POSE": {
-      "precision": 0.7424242424242424,
-      "recall": 0.8166666666666667,
-      "f1-score": 0.7777777777777778,
-      "support": 120.0
+      "precision": 0.9795918367346939,
+      "recall": 0.96,
+      "f1-score": 0.9696969696969697,
+      "support": 300.0
     },
     "PINCH_INDEX_POSE": {
-      "precision": 0.9333333333333333,
-      "recall": 0.5833333333333334,
-      "f1-score": 0.717948717948718,
-      "support": 120.0
+      "precision": 0.8598130841121495,
+      "recall": 0.92,
+      "f1-score": 0.8888888888888888,
+      "support": 300.0
     },
     "PINCH_MIDDLE_POSE": {
-      "precision": 0.9217391304347826,
-      "recall": 0.8833333333333333,
-      "f1-score": 0.902127659574468,
-      "support": 120.0
+      "precision": 0.9932885906040269,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.9899665551839465,
+      "support": 300.0
     },
     "TWO_FINGER_SCROLL_POSE": {
-      "precision": 0.9105691056910569,
-      "recall": 0.9333333333333333,
-      "f1-score": 0.9218106995884774,
-      "support": 120.0
+      "precision": 0.9900332225913622,
+      "recall": 0.9933333333333333,
+      "f1-score": 0.9916805324459235,
+      "support": 300.0
     },
     "ZOOM_L_POSE": {
-      "precision": 0.875,
-      "recall": 0.7583333333333333,
-      "f1-score": 0.8125,
-      "support": 120.0
+      "precision": 0.9965753424657534,
+      "recall": 0.97,
+      "f1-score": 0.9831081081081081,
+      "support": 300.0
     },
     "THREE_FINGER_POSE": {
-      "precision": 0.9586776859504132,
-      "recall": 0.9666666666666667,
-      "f1-score": 0.9626556016597511,
-      "support": 120.0
+      "precision": 0.9965986394557823,
+      "recall": 0.9766666666666667,
+      "f1-score": 0.9865319865319865,
+      "support": 300.0
     },
     "FOUR_FINGER_POSE": {
-      "precision": 0.9405940594059405,
-      "recall": 0.7916666666666666,
-      "f1-score": 0.8597285067873304,
-      "support": 120.0
+      "precision": 0.9512987012987013,
+      "recall": 0.9766666666666667,
+      "f1-score": 0.9638157894736842,
+      "support": 300.0
     },
     "OPEN_PALM_POSE": {
-      "precision": 0.8615384615384616,
-      "recall": 0.9333333333333333,
-      "f1-score": 0.896,
-      "support": 120.0
+      "precision": 0.891566265060241,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.9367088607594937,
+      "support": 300.0
     },
     "SHAKA_BRIGHTNESS_POSE": {
-      "precision": 0.9669421487603306,
-      "recall": 0.975,
-      "f1-score": 0.970954356846473,
-      "support": 120.0
+      "precision": 0.9801980198019802,
+      "recall": 0.99,
+      "f1-score": 0.9850746268656716,
+      "support": 300.0
     },
     "FIST_IDLE_POSE": {
-      "precision": 0.6460674157303371,
-      "recall": 0.9583333333333334,
-      "f1-score": 0.7718120805369127,
-      "support": 120.0
+      "precision": 0.9456869009584664,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.965742251223491,
+      "support": 300.0
     },
-    "accuracy": 0.86,
+    "NO_GESTURE_IDLE": {
+      "precision": 0.8442622950819673,
+      "recall": 0.6866666666666666,
+      "f1-score": 0.7573529411764706,
+      "support": 300.0
+    },
+    "accuracy": 0.9484848484848485,
     "macro avg": {
-      "precision": 0.8756885583268899,
-      "recall": 0.86,
-      "f1-score": 0.859331540071991,
-      "support": 1200.0
+      "precision": 0.9480829907422841,
+      "recall": 0.9484848484848485,
+      "f1-score": 0.9471425009413305,
+      "support": 3300.0
     },
     "weighted avg": {
-      "precision": 0.8756885583268897,
-      "recall": 0.86,
-      "f1-score": 0.8593315400719909,
-      "support": 1200.0
+      "precision": 0.948082990742284,
+      "recall": 0.9484848484848485,
+      "f1-score": 0.9471425009413303,
+      "support": 3300.0
     }
   },
   "cv_n_splits": 5,
-  "cv_accuracy_mean": 0.864,
-  "cv_accuracy_std": 0.0135,
-  "cv_precision_mean": 0.8814,
-  "cv_precision_std": 0.0103,
-  "cv_recall_mean": 0.864,
-  "cv_recall_std": 0.0135,
-  "cv_f1_mean": 0.863,
-  "cv_f1_std": 0.0138,
+  "cv_accuracy_mean": 0.9458,
+  "cv_accuracy_std": 0.0024,
+  "cv_precision_mean": 0.9458,
+  "cv_precision_std": 0.0024,
+  "cv_recall_mean": 0.9458,
+  "cv_recall_std": 0.0024,
+  "cv_f1_mean": 0.9445,
+  "cv_f1_std": 0.0024,
   "cv_fold_accuracies": [
-    0.86,
-    0.8492,
-    0.8575,
-    0.8642,
-    0.8892
+    0.9485,
+    0.943,
+    0.9485,
+    0.9458,
+    0.9433
   ]
 }

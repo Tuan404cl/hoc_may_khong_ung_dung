@@ -16,6 +16,7 @@ from src.config import (
 from src.features import (
     euclidean_distance,
     fingers_up,
+    soft_finger_extensions,
     extract_features,
     get_feature_names,
     get_feature_tier_indices,
@@ -75,7 +76,7 @@ def rotate_landmarks(pts: list[tuple[float, float]], angle_deg: float) -> list[t
 
 
 def test_config_constants():
-    assert len(POSE_CLASSES) == 10
+    assert len(POSE_CLASSES) == 11
     assert FEATURE_COUNT == 66
     assert SMOOTHING_ALPHA == 8.0
     assert ACTION_DELAY == 0.4
@@ -167,3 +168,35 @@ def test_feature_tiers():
     assert len(tiers["tier1_coords_40d"]) == 40
     assert len(tiers["tier2_coords_fingers_dist_56d"]) == 56
     assert len(tiers["tier3_full_66d"]) == 66
+    names = get_feature_names()
+    assert names[40:45] == ["thumb_ext", "index_ext", "middle_ext", "ring_ext", "pinky_ext"]
+
+
+def test_soft_finger_extensions_continuous_and_invariance():
+    pts = make_base_hand(offset_x=260.0, offset_y=320.0, scale=1.15)
+    set_finger_extended(pts, 1, True, scale=1.15)
+    set_finger_extended(pts, 2, True, scale=1.15)
+
+    ext = soft_finger_extensions(pts)
+    assert len(ext) == 5
+    assert all(-1.0 <= v <= 1.0 for v in ext)
+    # Index & middle are extended (> 0), others folded (< 0)
+    assert ext[1] > 0.0 and ext[2] > 0.0
+    assert ext[3] < 0.0 and ext[4] < 0.0
+
+    # Translation invariance
+    translated = [(px + 120.0, py - 45.0) for (px, py) in pts]
+    assert np.allclose(ext, soft_finger_extensions(translated), atol=1e-5)
+
+    # Uniform scale invariance
+    wx, wy = pts[0]
+    scaled = [(wx + (px - wx) * 1.4, wy + (py - wy) * 1.4) for (px, py) in pts]
+    assert np.allclose(ext, soft_finger_extensions(scaled), atol=1e-5)
+
+    # Horizontal mirror invariance
+    mirrored = [(640.0 - px, py) for (px, py) in pts]
+    assert np.allclose(ext, soft_finger_extensions(mirrored), atol=1e-5)
+
+    # Wrist rotation invariance
+    rotated = rotate_landmarks(pts, -25.0)
+    assert np.allclose(ext, soft_finger_extensions(rotated), atol=1e-5)

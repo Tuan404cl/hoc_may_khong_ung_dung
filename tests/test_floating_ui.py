@@ -69,3 +69,84 @@ def test_demo_hud_preview_classifies_point_pose_accurately(tmp_path):
     saved = generate_demo_hud_preview(output_path=out_png)
     assert saved.exists()
     assert saved.stat().st_size > 10_000
+
+
+def test_floating_ui_maps_window_without_event_loop_starvation(monkeypatch):
+    import src.floating_ui as fui
+
+    class DummyTracker:
+        def __init__(self, **kwargs):
+            pass
+
+        def detect(self, frame, draw=True):
+            return None, frame
+
+        def close(self):
+            pass
+
+    class DummyCapture:
+        def __init__(self, **kwargs):
+            self.reads = 0
+
+        def isOpened(self):
+            return True
+
+        def read(self):
+            self.reads += 1
+            return True, np.zeros((480, 640, 3), dtype=np.uint8)
+
+        def stop(self):
+            pass
+
+    class DummyController:
+        dry_run = True
+        smoother_mode = "one_euro"
+        roi_margin_x = 0.14
+        min_confidence = 0.60
+
+        def process_frame(self, pose_id, landmarks_px, confidence=1.0):
+            return {
+                "pose_id": None,
+                "pose_name": "NO_HAND",
+                "action": "NONE",
+                "cursor_pos": None,
+                "drag_released": False,
+                "hold_progress": 0.0,
+                "pinch_frozen": False,
+                "confidence_gated": False,
+                "roi_box": (90, 67, 550, 413),
+            }
+
+        def set_dry_run(self, val):
+            self.dry_run = val
+
+    class DummyModel:
+        model_display_name = "SVM"
+
+    class DummyApp:
+        camera_index = 0
+        active_model_key = "svm"
+        active_model = DummyModel()
+        controller = DummyController()
+
+        def switch_model(self, k):
+            self.active_model_key = k
+
+    monkeypatch.setattr(fui, "MediaPipeHandTracker", DummyTracker)
+    monkeypatch.setattr(fui, "ThreadedCameraCapture", DummyCapture)
+
+    ui = fui.FloatingDebugOverlayUI(DummyApp())
+    assert ui.root.winfo_ismapped() == 1
+
+    mapped_during_loop = []
+
+    def _check_and_close():
+        mapped_during_loop.append(ui.root.winfo_ismapped())
+        ui.on_close()
+
+    ui.root.after(120, _check_and_close)
+    ui.run()
+
+    assert mapped_during_loop == [1]
+    assert ui.cap is None or ui._closed is True
+

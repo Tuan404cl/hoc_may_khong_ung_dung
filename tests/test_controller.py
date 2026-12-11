@@ -133,7 +133,8 @@ def test_confidence_gating_and_pinch_anchor_lock():
     # Establish POINT_POSE and check Pinch-Anchor Lock keeps click at initial pinch anchor
     r_pt = feed_pose(ctrl, clock, 0, pts, frames=3, confidence=0.95)
     assert r_pt["cursor_pos"] is not None
-    r_hold = feed_pose(ctrl, clock, 1, pts, frames=3, dt=0.02, confidence=0.95)
+    pts_pinch = make_base_hand(320.0, 240.0)
+    r_hold = feed_pose(ctrl, clock, 1, pts_pinch, frames=3, dt=0.02, confidence=0.95)
     assert r_hold["action"] == "PINCH_HOLDING"
     anchor_pos = r_hold["cursor_pos"]
 
@@ -204,16 +205,23 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
     assert abs(res_frozen["cursor_pos"][0] - prev_pos[0]) < 15
 
     # 2. Class 1: PINCH_INDEX_POSE -> Quick Tap (<0.35s) & Release = LEFT_CLICK
-    res_hold = feed_pose(ctrl, clock, 1, pts_far, frames=3, dt=0.02)
+    pts_pinch = make_base_hand(320.0, 240.0)
+    res_hold = feed_pose(ctrl, clock, 1, pts_pinch, frames=3, dt=0.02)
     assert res_hold["action"] == "PINCH_HOLDING"
     assert 0.0 <= res_hold["hold_progress"] < 1.0
-    res_click = feed_pose(ctrl, clock, 0, pts_far, frames=3, dt=0.02)
-    assert res_click["action"] == "LEFT_CLICK"
+    tap_rel_actions = []
+    for _ in range(3):
+        clock[0] += 0.02
+        tap_rel_actions.append(ctrl.process_frame(pose_id=0, landmarks_px=pts_far)["action"])
+    assert "LEFT_CLICK" in tap_rel_actions
 
     # 3. Quick 2nd Pinch Tap within 0.45s -> DOUBLE_CLICK
-    feed_pose(ctrl, clock, 1, pts_far, frames=3, dt=0.02)
-    res_dbl = feed_pose(ctrl, clock, 0, pts_far, frames=3, dt=0.02)
-    assert res_dbl["action"] == "DOUBLE_CLICK"
+    feed_pose(ctrl, clock, 1, pts_pinch, frames=3, dt=0.02)
+    dbl_rel_actions = []
+    for _ in range(3):
+        clock[0] += 0.02
+        dbl_rel_actions.append(ctrl.process_frame(pose_id=0, landmarks_px=pts_far)["action"])
+    assert "DOUBLE_CLICK" in dbl_rel_actions
 
     # 4. Hold PINCH_INDEX_POSE >= 0.35s -> DRAG_START -> DRAG_MOVE -> DRAG_RELEASE
     ctrl.reset_states()
@@ -369,3 +377,218 @@ def test_ergonomic_10_poses_and_windows_touch_actions():
     clock[0] += 0.5
     res_clutch = feed_pose(ctrl, clock, 9, make_base_hand(320.0, 240.0), frames=3, dt=0.02)
     assert res_clutch["action"] == "CLUTCH_IDLE"
+
+    # 13. Class 10: NO_GESTURE_IDLE -> NO_GESTURE_IDLE (Safe idle, zero OS actions)
+    ctrl.reset_states()
+    clock[0] += 0.5
+    res_idle = feed_pose(ctrl, clock, 10, make_base_hand(320.0, 240.0), frames=3, dt=0.02)
+    assert res_idle["action"] == "NO_GESTURE_IDLE"
+
+
+def test_geometric_pinch_guard_blocks_open_fingers_false_pinch():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+
+    # Index extended -> d(4,8)/palm_ref ~ 1.0 > 0.42 -> MUST guard PINCH_INDEX entry
+    pts_open_idx = make_base_hand(320.0, 240.0)
+    set_finger_extended(pts_open_idx, 1, True)
+    r_idx = feed_pose(ctrl, clock, 1, pts_open_idx, frames=3, dt=0.03)
+    assert r_idx["pinch_guarded"] is True
+    assert r_idx["action"] == "PINCH_GUARDED"
+    assert ctrl.pinch_active is False
+
+    # Middle extended -> d(4,12)/palm_ref > 0.45 -> MUST guard PINCH_MIDDLE right-click
+    ctrl.reset_states()
+    clock[0] += 0.5
+    pts_open_mid = make_base_hand(320.0, 240.0)
+    set_finger_extended(pts_open_mid, 1, True)
+    set_finger_extended(pts_open_mid, 2, True)
+    r_mid = feed_pose(ctrl, clock, 2, pts_open_mid, frames=3, dt=0.03)
+    assert r_mid["pinch_guarded"] is True
+    assert r_mid["action"] == "PINCH_GUARDED"
+    assert ctrl.right_click_latched is False
+
+
+def test_wrist_velocity_gate_blocks_fast_entry_but_allows_drag_and_move():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+
+    # High wrist velocity (> 2.5 palm_ref/s): POINT_POSE still moves smoothly
+    pts_fast_a = make_base_hand(200.0, 240.0)
+    set_finger_extended(pts_fast_a, 1, True)
+    feed_pose(ctrl, clock, 0, pts_fast_a, frames=2, dt=0.03)
+    clock[0] += 0.03
+    pts_fast_b = make_base_hand(260.0, 240.0)  # 60px in 0.03s = 2000px/s >> 2.5*50.6
+    set_finger_extended(pts_fast_b, 1, True)
+    r_move = ctrl.process_frame(pose_id=0, landmarks_px=pts_fast_b)
+    assert r_move["action"] == "CURSOR_MOVE"
+
+    # High wrist velocity MUST block PINCH_INDEX entry (transition anti-Midas-Touch)
+    ctrl.reset_states()
+    clock[0] += 0.5
+    for i in range(3):
+        clock[0] += 0.03
+        r_vgate = ctrl.process_frame(pose_id=1, landmarks_px=make_base_hand(200.0 + i * 30.0, 240.0))
+    assert r_vgate["velocity_gated"] is True
+    assert r_vgate["action"] == "VELOCITY_GATED"
+    assert ctrl.pinch_active is False
+
+    # Once drag is already active at steady speed, fast wrist movement MUST NOT break DRAG_MOVE
+    ctrl.reset_states()
+    clock[0] += 0.5
+    feed_pose(ctrl, clock, 1, make_base_hand(300.0, 240.0), frames=3, dt=0.03)
+    clock[0] += 0.36
+    assert ctrl.process_frame(pose_id=1, landmarks_px=make_base_hand(300.0, 240.0))["action"] == "DRAG_START"
+    clock[0] += 0.03
+    r_dmove = ctrl.process_frame(pose_id=1, landmarks_px=make_base_hand(380.0, 240.0))
+    assert r_dmove["action"] == "DRAG_MOVE"
+
+
+def test_interaction_profile_minimal_vs_full():
+    clock = [0.0]
+    ctrl = VirtualMouseController(
+        dry_run=True,
+        confirm_frames=3,
+        interaction_profile="minimal",
+        time_fn=lambda: clock[0],
+    )
+    assert ctrl.interaction_profile == "minimal"
+
+    # Core mouse poses 0..3 & idle 9..10 still work
+    pts_pt = make_base_hand(320.0, 240.0)
+    set_finger_extended(pts_pt, 1, True)
+    assert feed_pose(ctrl, clock, 0, pts_pt, frames=3, dt=0.02)["action"] == "CURSOR_MOVE"
+
+    # Multitasking poses 4..8 are safely mapped to PROFILE_IDLE (0 OS calls)
+    for blocked_pid in (4, 5, 6, 7, 8):
+        ctrl.reset_states()
+        clock[0] += 0.5
+        r_blk = feed_pose(ctrl, clock, blocked_pid, make_base_hand(320.0, 240.0), frames=3, dt=0.02)
+        assert r_blk["action"] == "PROFILE_IDLE"
+        assert r_blk["profile"] == "minimal"
+
+    # Switching back to 'full' restores multitasking poses
+    ctrl.set_interaction_profile("full")
+    clock[0] += 0.5
+    r_full = feed_pose(ctrl, clock, 5, make_base_hand(320.0, 240.0), frames=3, dt=0.02)
+    assert r_full["action"] == "THREE_FINGER_READY"
+    assert r_full["profile"] == "full"
+
+
+def test_asymmetric_pinch_hysteresis_enables_fast_24fps_double_click():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+    pts_pinch = make_base_hand(320.0, 240.0)
+    pts_open = make_base_hand(320.0, 240.0)
+    set_finger_extended(pts_open, 1, True)
+
+    # Tap 1 (3 frames at 24 FPS, dt=0.042s) -> 1-frame release -> Tap 2 (3 frames) -> 1-frame release
+    assert feed_pose(ctrl, clock, 1, pts_pinch, frames=3, dt=0.042)["action"] == "PINCH_HOLDING"
+    clock[0] += 0.042
+    r1 = ctrl.process_frame(pose_id=0, landmarks_px=pts_open, confidence=0.80)
+    assert r1["action"] == "LEFT_CLICK"
+
+    assert feed_pose(ctrl, clock, 1, pts_pinch, frames=3, dt=0.042)["action"] == "PINCH_HOLDING"
+    clock[0] += 0.042
+    r2 = ctrl.process_frame(pose_id=0, landmarks_px=pts_open, confidence=0.80)
+    assert r2["action"] == "DOUBLE_CLICK"
+
+
+def test_drag_release_requires_wider_threshold_than_tap():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+    pts_pinch = make_base_hand(320.0, 240.0)
+    feed_pose(ctrl, clock, 1, pts_pinch, frames=3, dt=0.03)
+    clock[0] += 0.36
+    assert ctrl.process_frame(pose_id=1, landmarks_px=pts_pinch)["action"] == "DRAG_START"
+
+    # d(4,8)/palm = 0.46 (> 0.44 tap threshold, < 0.50 drag threshold) on 1 transitional frame MUST NOT drop drag
+    pts_border = make_base_hand(320.0, 240.0)
+    pts_border[4] = (pts_border[8][0], pts_border[8][1] + 23.3)  # ~0.46 * 50.6
+    clock[0] += 0.03
+    r_stay = ctrl.process_frame(pose_id=0, landmarks_px=pts_border, confidence=0.90)
+    assert r_stay["action"] != "DRAG_RELEASE"
+    assert ctrl.is_dragging is True
+
+    # Wider open hand (d(4,8)/palm = 0.55 > 0.50) releases drag immediately
+    pts_wide = make_base_hand(320.0, 240.0)
+    pts_wide[4] = (pts_wide[8][0], pts_wide[8][1] + 28.0)  # ~0.55 * 50.6
+    clock[0] += 0.03
+    r_rel = ctrl.process_frame(pose_id=0, landmarks_px=pts_wide, confidence=0.90)
+    assert r_rel["action"] == "DRAG_RELEASE"
+    assert ctrl.is_dragging is False
+
+
+def test_three_and_four_finger_swipes_latch_static_hold():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+
+    # 3-finger swipe up -> WIN_TASK_VIEW, then stay still 1.2s -> must NOT emit WIN_SEARCH
+    clock[0] += 0.5
+    feed_pose(ctrl, clock, 5, make_base_hand(320.0, 250.0), frames=3, dt=0.03)
+    clock[0] += 0.5
+    p_end3 = make_base_hand(320.0, 200.0)
+    assert ctrl.process_frame(pose_id=5, landmarks_px=p_end3)["action"] == "WIN_TASK_VIEW"
+    for _ in range(12):
+        clock[0] += 0.1
+        assert ctrl.process_frame(pose_id=5, landmarks_px=p_end3)["action"] == "NONE"
+
+    # 4-finger swipe right -> WIN_VIRTUAL_DESKTOP_RIGHT, then stay still 1.2s -> must NOT emit WIN_ACTION_CENTER
+    ctrl.reset_states()
+    clock[0] += 0.5
+    feed_pose(ctrl, clock, 6, make_base_hand(300.0, 240.0), frames=3, dt=0.03)
+    clock[0] += 0.5
+    p_end4 = make_base_hand(360.0, 240.0)
+    assert ctrl.process_frame(pose_id=6, landmarks_px=p_end4)["action"] == "WIN_VIRTUAL_DESKTOP_RIGHT"
+    for _ in range(12):
+        clock[0] += 0.1
+        assert ctrl.process_frame(pose_id=6, landmarks_px=p_end4)["action"] == "NONE"
+
+
+def test_zoom_l_pre_click_closing_suppresses_spurious_zoom_out():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+
+    # Rapid close from L-shape down into pinch zone (<0.45) within 0.12s -> must suppress ZOOM_OUT
+    p_open = make_base_hand(320.0, 240.0)
+    p_open[4] = (260.0, 220.0)
+    p_open[8] = (295.0, 175.0)  # d48/palm ~ 1.13
+    clock[0] += 0.5
+    assert feed_pose(ctrl, clock, 4, p_open, frames=3, dt=0.03)["action"] == "ZOOM_READY"
+
+    p_closing = make_base_hand(320.0, 240.0)
+    p_closing[4] = (290.0, 210.0)
+    p_closing[8] = (295.0, 195.0)  # d48/palm ~ 0.31 < 0.45
+    clock[0] += 0.06
+    assert ctrl.process_frame(pose_id=4, landmarks_px=p_closing)["action"] == "NONE"
+
+    # Deliberate zoom-out held >=0.30s and staying >=0.45 still fires ZOOM_OUT
+    ctrl.reset_states()
+    clock[0] += 0.5
+    feed_pose(ctrl, clock, 4, p_open, frames=3, dt=0.03)
+    clock[0] += 0.5
+    p_zoom_out = make_base_hand(320.0, 240.0)
+    p_zoom_out[4] = (280.0, 220.0)
+    p_zoom_out[8] = (290.0, 185.0)  # d48/palm ~ 0.72 >= 0.45
+    assert ctrl.process_frame(pose_id=4, landmarks_px=p_zoom_out)["action"] == "ZOOM_OUT"
+
+
+def test_pinch_index_guard_blocks_extended_middle_or_closer_middle():
+    clock = [0.0]
+    ctrl = VirtualMouseController(dry_run=True, confirm_frames=3, time_fn=lambda: clock[0])
+
+    # Case A: Thumb+Index close (d48/palm < 0.42), but middle finger is extended -> MUST guard
+    pts_mid_ext = make_base_hand(320.0, 240.0)
+    set_finger_extended(pts_mid_ext, 2, True)
+    r_a = feed_pose(ctrl, clock, 1, pts_mid_ext, frames=3, dt=0.03)
+    assert r_a["pinch_guarded"] is True
+    assert r_a["action"] == "PINCH_GUARDED"
+
+    # Case B: Thumb closer to middle than index (d48 >= d412) -> MUST guard
+    ctrl.reset_states()
+    clock[0] += 0.5
+    pts_closer_mid = make_base_hand(320.0, 240.0)
+    pts_closer_mid[4] = (pts_closer_mid[12][0], pts_closer_mid[12][1] - 2.0)  # right next to middle tip
+    r_b = feed_pose(ctrl, clock, 1, pts_closer_mid, frames=3, dt=0.03)
+    assert r_b["pinch_guarded"] is True
+    assert r_b["action"] == "PINCH_GUARDED"

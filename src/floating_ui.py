@@ -14,7 +14,9 @@ Features:
 from collections import deque
 from datetime import datetime
 import atexit
+import ctypes
 import math
+import sys
 import time
 import tkinter as tk
 from tkinter import ttk
@@ -77,6 +79,10 @@ ACTION_DESCRIPTIONS_VI: dict[str, str] = {
     "BRIGHTNESS_INCREASE": "Tăng Độ Sáng Màn Hình (Brightness Up)",
     "BRIGHTNESS_DECREASE": "Giảm Độ Sáng Màn Hình (Brightness Down)",
     "CLUTCH_IDLE": "Nắm Đấm: Tạm Dừng / Nghỉ Tay (An Toàn)",
+    "NO_GESTURE_IDLE": "Không cử chỉ / Chuyển tiếp (Chống chạm nhầm Midas Touch)",
+    "VELOCITY_GATED": "Khóa Kích Hoạt (Cổ Tay Di Chuyển Nhanh >2.5 palm/s)",
+    "PINCH_GUARDED": "Chặn Chụm Giả (Khoảng Cách Ngón Chưa Chụm Thực Sự)",
+    "PROFILE_IDLE": "Chế Độ Minimal Mouse (Khóa Cử Chỉ Đa Nhiệm 4..8)",
 }
 
 
@@ -177,6 +183,10 @@ def build_debug_telemetry(
             "hold_progress": float(info.get("hold_progress", 0.0)),
             "pinch_frozen": bool(info.get("pinch_frozen", False)),
             "confidence_gated": bool(info.get("confidence_gated", False)),
+            "velocity_gated": bool(info.get("velocity_gated", False)),
+            "pinch_guarded": bool(info.get("pinch_guarded", False)),
+            "wrist_velocity_norm": float(info.get("wrist_velocity_norm", 0.0)),
+            "profile": str(info.get("profile", "full")),
             "roi_box": info.get("roi_box"),
             "ml_ms": float(info.get("ml_ms", 0.0)),
             "ctrl_ms": float(info.get("ctrl_ms", 0.0)),
@@ -213,6 +223,10 @@ def build_debug_telemetry(
         "hold_progress": float(info.get("hold_progress", 0.0)),
         "pinch_frozen": bool(info.get("pinch_frozen", False)),
         "confidence_gated": bool(info.get("confidence_gated", False)),
+        "velocity_gated": bool(info.get("velocity_gated", False)),
+        "pinch_guarded": bool(info.get("pinch_guarded", False)),
+        "wrist_velocity_norm": float(info.get("wrist_velocity_norm", 0.0)),
+        "profile": str(info.get("profile", "full")),
         "roi_box": info.get("roi_box"),
         "ml_ms": float(info.get("ml_ms", 0.0)),
         "ctrl_ms": float(info.get("ctrl_ms", 0.0)),
@@ -230,20 +244,34 @@ def draw_debug_annotations_on_frame(
     roi_box = telemetry.get("roi_box")
     if roi_box is not None and len(roi_box) == 4:
         x1, y1, x2, y2 = [int(v) for v in roi_box]
-        cv2.rectangle(frame_bgr, (x1, y1), (x2, y2), (56, 189, 248), 1, cv2.LINE_AA)
+        cv2.rectangle(frame_bgr, (x1, y1), (x2, y2), (248, 189, 56), 1, cv2.LINE_AA)
         cv2.putText(
             frame_bgr,
             "ACTIVE ROI",
             (x1 + 6, y1 + 14),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.38,
-            (56, 189, 248),
+            (248, 189, 56),
             1,
             cv2.LINE_AA,
         )
 
     if landmarks_px is None or len(landmarks_px) != 21:
         return frame_bgr
+
+    prof = str(telemetry.get("profile", "full")).upper()
+    if roi_box is not None and len(roi_box) == 4:
+        prof_col = (56, 189, 248) if prof == "FULL" else (251, 191, 36)
+        cv2.putText(
+            frame_bgr,
+            f"PROFILE: {prof}",
+            (max(int(roi_box[2]) - 108, 10), int(roi_box[1]) + 14),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.38,
+            prof_col,
+            1,
+            cv2.LINE_AA,
+        )
 
     p_thumb = (int(landmarks_px[4][0]), int(landmarks_px[4][1]))
     p_index = (int(landmarks_px[8][0]), int(landmarks_px[8][1]))
@@ -323,6 +351,28 @@ def draw_debug_annotations_on_frame(
             2,
             cv2.LINE_AA,
         )
+    if telemetry.get("velocity_gated"):
+        cv2.putText(
+            frame_bgr,
+            f"VEL-GATE ({telemetry.get('wrist_velocity_norm', 0.0):.1f})",
+            (16, 134),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.50,
+            (0, 215, 255),
+            2,
+            cv2.LINE_AA,
+        )
+    if telemetry.get("pinch_guarded"):
+        cv2.putText(
+            frame_bgr,
+            "PINCH-GUARD",
+            (16, 158),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.50,
+            (56, 110, 255),
+            2,
+            cv2.LINE_AA,
+        )
 
     return frame_bgr
 
@@ -342,11 +392,16 @@ class FloatingDebugOverlayUI:
         self.is_topmost = tk.BooleanVar(value=True)
         self.is_mini = False
         self.root.attributes("-topmost", True)
-        self.root.attributes("-alpha", 0.96)
 
         scr_w = self.root.winfo_screenwidth()
-        self.full_geom = f"520x820+{max(scr_w - 544, 10)}+20"
-        self.mini_geom = f"520x390+{max(scr_w - 544, 10)}+20"
+        scr_h = self.root.winfo_screenheight()
+        win_w = 520
+        win_h = min(820, max(scr_h - 70, 620))
+        pos_x = max((scr_w - win_w) // 2, 20)
+        pos_y = max((scr_h - win_h) // 2, 20)
+        self.win_pos = (pos_x, pos_y, win_w, win_h)
+        self.full_geom = f"{win_w}x{win_h}+{pos_x}+{pos_y}"
+        self.mini_geom = f"{win_w}x390+{pos_x}+{pos_y}"
         self.root.geometry(self.full_geom)
 
         self.command_history: deque[str] = deque(maxlen=10)
@@ -354,11 +409,17 @@ class FloatingDebugOverlayUI:
         self.last_meaningful_action: str = "NONE"
         self.last_meaningful_time: str = "--:--:--"
         self.failed_reads_count: int = 0
+        self._closed: bool = False
+        self._last_highlighted_pose: Optional[int] = None
+        self._frame_counter: int = 0
+        self._cached_arena_preds: Optional[dict[str, dict]] = None
         self.recorder = FrameVideoRecorder()
         self.fitts = FittsLawTracker()
 
         self._photo_image = None
         self._build_widgets()
+        self._bring_to_front()
+        print(f"[UI] Đã mở cửa sổ Debug UI tại ({pos_x}, {pos_y}) ({win_w}x{win_h}) - Bấm 'q' hoặc đóng cửa sổ để thoát.")
 
         self.tracker = MediaPipeHandTracker(
             max_num_hands=MAX_NUM_HANDS,
@@ -378,6 +439,7 @@ class FloatingDebugOverlayUI:
         self.root.bind("4", lambda _e: self._on_select_model("lr"))
         self.root.bind("5", lambda _e: self._on_select_model("svm"))
         self.root.bind("d", lambda _e: self._toggle_dry_run())
+        self.root.bind("m", lambda _e: self._toggle_profile())
         self.root.bind("q", lambda _e: self.on_close())
 
     def _build_widgets(self):
@@ -411,6 +473,17 @@ class FloatingDebugOverlayUI:
         )
         self.mini_btn.pack(side=tk.RIGHT, padx=(4, 0))
 
+        self.profile_btn = tk.Button(
+            top_bar,
+            text="",
+            command=self._toggle_profile,
+            font=("Segoe UI", 8, "bold"),
+            padx=7,
+            pady=2,
+            relief=tk.FLAT,
+        )
+        self.profile_btn.pack(side=tk.RIGHT, padx=(4, 0))
+
         self.rec_btn = tk.Button(
             top_bar,
             text="● REC",
@@ -435,6 +508,7 @@ class FloatingDebugOverlayUI:
         )
         self.mode_btn.pack(side=tk.RIGHT)
         self._refresh_mode_btn_style()
+        self._refresh_profile_btn_style()
 
         # 2. Camera Viewport
         cam_container = tk.Frame(self.root, bg="#000000", bd=2, relief=tk.GROOVE)
@@ -489,7 +563,7 @@ class FloatingDebugOverlayUI:
         self.tab_fitts = tk.Frame(self.notebook, bg="#0f172a")
 
         self.notebook.add(self.tab_monitor, text="Live Monitor")
-        self.notebook.add(self.tab_gestures, text="10 Gestures")
+        self.notebook.add(self.tab_gestures, text="11 Poses (10+Idle)")
         self.notebook.add(self.tab_settings, text="HMI Settings")
         self.notebook.add(self.tab_fitts, text="Fitts's Law")
 
@@ -598,10 +672,27 @@ class FloatingDebugOverlayUI:
             self.gesture_rows[pid] = lbl
 
     def _build_tab_settings(self):
+        self.var_profile = tk.StringVar(value=getattr(self.app.controller, "interaction_profile", "full"))
         self.var_smoother = tk.StringVar(value=self.app.controller.smoother_mode)
         self.var_roi = tk.DoubleVar(value=self.app.controller.roi_margin_x)
         self.var_conf = tk.DoubleVar(value=self.app.controller.min_confidence)
-        self.var_alpha = tk.DoubleVar(value=0.96)
+        self.var_alpha = tk.DoubleVar(value=1.0)
+
+        tk.Label(self.tab_settings, text="Chế độ tương tác (Interaction Profile):", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 9, "bold"), anchor="w").pack(fill=tk.X, pady=(6, 2))
+        p_row = tk.Frame(self.tab_settings, bg="#0f172a")
+        p_row.pack(fill=tk.X)
+        for p_val, p_txt in (("full", "Full Touchpad (11 lớp)"), ("minimal", "Minimal Mouse (Point/Pinch/Scroll)")):
+            tk.Radiobutton(
+                p_row,
+                text=p_txt,
+                variable=self.var_profile,
+                value=p_val,
+                command=lambda: self._on_select_profile(self.var_profile.get()),
+                bg="#0f172a",
+                fg="#93c5fd",
+                selectcolor="#1e293b",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=4)
 
         tk.Label(self.tab_settings, text="Bộ lọc làm mượt con trỏ:", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 9, "bold"), anchor="w").pack(fill=tk.X, pady=(6, 2))
         f_row = tk.Frame(self.tab_settings, bg="#0f172a")
@@ -700,6 +791,25 @@ class FloatingDebugOverlayUI:
                 fill, outline, width = "#1e293b", "#475569", 1
             self.fitts_canvas.create_oval(tx - r, ty - r, tx + r, ty + r, fill=fill, outline=outline, width=width)
 
+    def _bring_to_front(self):
+        try:
+            self.root.update_idletasks()
+            self.root.state("normal")
+            self.root.deiconify()
+            self.root.attributes("-topmost", bool(self.is_topmost.get()))
+            self.root.lift()
+            self.root.focus_force()
+            self.root.update()
+            if sys.platform == "win32":
+                user32 = ctypes.windll.user32
+                wid = self.root.winfo_id()
+                hwnd = user32.GetParent(wid) or wid
+                user32.ShowWindow(hwnd, 5)  # SW_SHOW
+                hwnd_insert = -1 if bool(self.is_topmost.get()) else -2
+                user32.SetWindowPos(hwnd, hwnd_insert, 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0040)
+        except Exception:
+            pass
+
     def _toggle_topmost(self):
         self.root.attributes("-topmost", bool(self.is_topmost.get()))
 
@@ -736,6 +846,25 @@ class FloatingDebugOverlayUI:
         else:
             self.mode_btn.configure(text="🖱️ Live OS: BẬT", bg="#16a34a", fg="#ffffff")
 
+    def _toggle_profile(self):
+        cur_p = getattr(self.app.controller, "interaction_profile", "full")
+        next_p = "minimal" if cur_p == "full" else "full"
+        self._on_select_profile(next_p)
+
+    def _on_select_profile(self, profile: str):
+        if hasattr(self.app.controller, "set_interaction_profile"):
+            self.app.controller.set_interaction_profile(profile)
+        cur_p = getattr(self.app.controller, "interaction_profile", profile)
+        if hasattr(self, "var_profile"):
+            self.var_profile.set(cur_p)
+        self._refresh_profile_btn_style()
+
+    def _refresh_profile_btn_style(self):
+        if getattr(self.app.controller, "interaction_profile", "full") == "full":
+            self.profile_btn.configure(text="Full 11", bg="#1e40af", fg="#e0f2fe")
+        else:
+            self.profile_btn.configure(text="Minimal", bg="#475569", fg="#fef08a")
+
     def _on_select_model(self, model_key: str):
         self.app.switch_model(model_key)
         self._refresh_model_buttons()
@@ -758,9 +887,12 @@ class FloatingDebugOverlayUI:
             "OPEN_PALM_READY",
             "BRIGHTNESS_READY",
             "PINCH_HOLDING",
+            "VELOCITY_GATED",
+            "PINCH_GUARDED",
+            "PROFILE_IDLE",
         ):
             return
-        if action in ("CURSOR_MOVE", "DRAG_MOVE", "CLUTCH_IDLE") and self.last_logged_action == action:
+        if action in ("CURSOR_MOVE", "DRAG_MOVE", "CLUTCH_IDLE", "NO_GESTURE_IDLE") and self.last_logged_action == action:
             return
 
         now_str = datetime.now().strftime("%H:%M:%S.%f")[:-4]
@@ -788,115 +920,131 @@ class FloatingDebugOverlayUI:
         self.failed_reads_count = 0
 
     def _update_loop(self):
-        ok, frame = (False, None)
-        if self.cap is not None and self.cap.isOpened():
-            ok, frame = self.cap.read()
+        if self._closed:
+            return
 
-        if ok and frame is not None:
-            self.failed_reads_count = 0
-            t_mp0 = time.perf_counter()
-            landmarks_px, frame = self.tracker.detect(frame, draw=True)
-            mp_ms = (time.perf_counter() - t_mp0) * 1000.0
+        try:
+            ok, frame = (False, None)
+            if self.cap is not None and self.cap.isOpened():
+                ok, frame = self.cap.read()
 
-            if landmarks_px is not None:
-                info = self.app.process_landmarks(landmarks_px, include_arena=True)
-            else:
-                ctrl_res = self.app.controller.process_frame(None, None)
-                info = {
-                    **ctrl_res,
-                    "confidence": 0.0,
-                    "model_key": self.app.active_model_key.upper(),
-                    "model_name": self.app.active_model.model_display_name,
-                    "ml_ms": 0.0,
-                    "ctrl_ms": 0.0,
-                    "arena_preds": None,
-                }
+            if ok and frame is not None:
+                self.failed_reads_count = 0
+                t_mp0 = time.perf_counter()
+                landmarks_px, frame = self.tracker.detect(frame, draw=True)
+                mp_ms = (time.perf_counter() - t_mp0) * 1000.0
 
-            now = time.perf_counter()
-            inst_fps = 1.0 / max(now - self.prev_time, 1e-6)
-            self.prev_time = now
-            self.smooth_fps = 0.85 * getattr(self, "smooth_fps", inst_fps) + 0.15 * inst_fps
-
-            telemetry = build_debug_telemetry(landmarks_px, info, self.smooth_fps)
-            draw_debug_annotations_on_frame(frame, landmarks_px, telemetry)
-
-            if self.recorder.is_recording:
-                self.recorder.write(frame)
-
-            preview_bgr = cv2.resize(frame, (480, 280), interpolation=cv2.INTER_NEAREST)
-            preview_rgb = cv2.cvtColor(preview_bgr, cv2.COLOR_BGR2RGB)
-            self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(preview_rgb))
-            self.cam_label.configure(image=self._photo_image)
-
-            # Update 5-Model Live Arena cards
-            arena = telemetry.get("arena_preds") or {}
-            active_pid = telemetry.get("pose_id")
-            for idx, key in enumerate(["knn", "dt", "nb", "lr", "svm"], start=1):
-                btn = self.arena_cards[key]
-                p = arena.get(key)
-                if p is None:
-                    btn.configure(text=f"[{idx}] {key.upper()}\nNO_HAND\n--")
-                else:
-                    pid = p["pose_id"]
-                    short = POSE_CLASSES[pid].replace("_POSE", "")[:9]
-                    pconf = p["confidence"] * 100.0
-                    btn.configure(text=f"[{idx}] {key.upper()}\n{short}\n{pconf:.0f}%")
-                    if key == self.app.active_model_key:
-                        btn.configure(bg="#1d4ed8", fg="#ffffff")
-                    elif pid == active_pid:
-                        btn.configure(bg="#14532d", fg="#bbf7d0")
+                if landmarks_px is not None:
+                    self._frame_counter += 1
+                    refresh_arena = (self._frame_counter % 3 == 1) or (self._cached_arena_preds is None)
+                    info = self.app.process_landmarks(landmarks_px, include_arena=refresh_arena)
+                    if refresh_arena:
+                        self._cached_arena_preds = info.get("arena_preds")
                     else:
-                        btn.configure(bg="#78350f", fg="#fde68a")
-
-            act = telemetry["action"]
-            act_color = "#94a3b8" if act in ("NONE", "CLUTCH_IDLE") else ("#38bdf8" if act == "CURSOR_MOVE" else "#fbbf24")
-            self.lbl_current_action.configure(text=act, fg=act_color)
-            self.lbl_action_desc.configure(text=telemetry["action_vi"])
-
-            self._append_command_log(act, telemetry["pose_name"], telemetry["confidence"])
-            if self.last_meaningful_action != "NONE":
-                self.lbl_last_triggered.configure(
-                    text=f"Lệnh gần nhất: {self.last_meaningful_action} (lúc {self.last_meaningful_time})"
-                )
-
-            f_names = ("Cái", "Trỏ", "Giữa", "Áp", "Út")
-            for f_lbl, fname, f_val in zip(self.finger_pills, f_names, telemetry["fingers_up"]):
-                if f_val:
-                    f_lbl.configure(text=f"{fname}: 1", bg="#14532d", fg="#86efac")
+                        info["arena_preds"] = self._cached_arena_preds
                 else:
-                    f_lbl.configure(text=f"{fname}: 0", bg="#1e293b", fg="#64748b")
+                    ctrl_res = self.app.controller.process_frame(None, None)
+                    info = {
+                        **ctrl_res,
+                        "confidence": 0.0,
+                        "model_key": self.app.active_model_key.upper(),
+                        "model_name": self.app.active_model.model_display_name,
+                        "ml_ms": 0.0,
+                        "ctrl_ms": 0.0,
+                        "arena_preds": None,
+                    }
 
-            self.lbl_pose_conf.configure(
-                text=(
-                    f"[{telemetry['model_key']}] {telemetry['pose_name']} ({telemetry['confidence']*100:.1f}%) | "
-                    f"{self.smooth_fps:.1f} FPS | MP:{mp_ms:.1f}ms ML:{telemetry['ml_ms']:.2f}ms"
-                )
-            )
-            self.lbl_distances.configure(
-                text=f"d(Cái-Trỏ)={telemetry['pinch_dist_px']:4.1f}px | d(Cái-Giữa)={telemetry['thumb_middle_dist_px']:4.1f}px"
-            )
+                now = time.perf_counter()
+                inst_fps = 1.0 / max(now - self.prev_time, 1e-6)
+                self.prev_time = now
+                self.smooth_fps = 0.85 * getattr(self, "smooth_fps", inst_fps) + 0.15 * inst_fps
 
-            # Highlight active gesture row in Cheat Sheet tab
-            for pid, r_lbl in self.gesture_rows.items():
-                if pid == active_pid:
-                    r_lbl.configure(bg="#1d4ed8", fg="#ffffff")
-                else:
-                    r_lbl.configure(bg="#1e293b", fg="#e2e8f0")
-        else:
-            self.failed_reads_count += 1
-            if self.failed_reads_count > 20:
-                err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
-                cv2.putText(err_canvas, "Dang ket noi Camera...", (125, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (100, 200, 255), 2, cv2.LINE_AA)
-                err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
-                self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(err_rgb))
+                telemetry = build_debug_telemetry(landmarks_px, info, self.smooth_fps)
+                draw_debug_annotations_on_frame(frame, landmarks_px, telemetry)
+
+                if self.recorder.is_recording:
+                    self.recorder.write(frame)
+
+                preview_bgr = cv2.resize(frame, (480, 280), interpolation=cv2.INTER_NEAREST)
+                preview_rgb = cv2.cvtColor(preview_bgr, cv2.COLOR_BGR2RGB)
+                self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(preview_rgb))
                 self.cam_label.configure(image=self._photo_image)
-            if self.failed_reads_count % 90 == 0:
-                self._open_camera()
 
-        self.root.after(1, self._update_loop)
+                # Update 5-Model Live Arena cards
+                arena = telemetry.get("arena_preds") or {}
+                active_pid = telemetry.get("pose_id")
+                for idx, key in enumerate(["knn", "dt", "nb", "lr", "svm"], start=1):
+                    btn = self.arena_cards[key]
+                    p = arena.get(key)
+                    if p is None:
+                        btn.configure(text=f"[{idx}] {key.upper()}\nNO_HAND\n--")
+                    else:
+                        pid = p["pose_id"]
+                        short = POSE_CLASSES[pid].replace("_POSE", "")[:9]
+                        pconf = p["confidence"] * 100.0
+                        btn.configure(text=f"[{idx}] {key.upper()}\n{short}\n{pconf:.0f}%")
+                        if key == self.app.active_model_key:
+                            btn.configure(bg="#1d4ed8", fg="#ffffff")
+                        elif pid == active_pid:
+                            btn.configure(bg="#14532d", fg="#bbf7d0")
+                        else:
+                            btn.configure(bg="#78350f", fg="#fde68a")
+
+                act = telemetry["action"]
+                act_color = "#94a3b8" if act in ("NONE", "CLUTCH_IDLE") else ("#38bdf8" if act == "CURSOR_MOVE" else "#fbbf24")
+                self.lbl_current_action.configure(text=act, fg=act_color)
+                self.lbl_action_desc.configure(text=telemetry["action_vi"])
+
+                self._append_command_log(act, telemetry["pose_name"], telemetry["confidence"])
+                if self.last_meaningful_action != "NONE":
+                    self.lbl_last_triggered.configure(
+                        text=f"Lệnh gần nhất: {self.last_meaningful_action} (lúc {self.last_meaningful_time})"
+                    )
+
+                f_names = ("Cái", "Trỏ", "Giữa", "Áp", "Út")
+                for f_lbl, fname, f_val in zip(self.finger_pills, f_names, telemetry["fingers_up"]):
+                    if f_val:
+                        f_lbl.configure(text=f"{fname}: 1", bg="#14532d", fg="#86efac")
+                    else:
+                        f_lbl.configure(text=f"{fname}: 0", bg="#1e293b", fg="#64748b")
+
+                self.lbl_pose_conf.configure(
+                    text=(
+                        f"[{telemetry['model_key']}] {telemetry['pose_name']} ({telemetry['confidence']*100:.1f}%) | "
+                        f"{self.smooth_fps:.1f} FPS | MP:{mp_ms:.1f}ms ML:{telemetry['ml_ms']:.2f}ms"
+                    )
+                )
+                self.lbl_distances.configure(
+                    text=f"d(Cái-Trỏ)={telemetry['pinch_dist_px']:4.1f}px | d(Cái-Giữa)={telemetry['thumb_middle_dist_px']:4.1f}px"
+                )
+
+                # Dirty-check gesture row highlight to avoid redundant Tk configure calls
+                if active_pid != self._last_highlighted_pose:
+                    for pid, r_lbl in self.gesture_rows.items():
+                        if pid == active_pid:
+                            r_lbl.configure(bg="#1d4ed8", fg="#ffffff")
+                        else:
+                            r_lbl.configure(bg="#1e293b", fg="#e2e8f0")
+                    self._last_highlighted_pose = active_pid
+            else:
+                self.failed_reads_count += 1
+                if self.failed_reads_count > 20:
+                    err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
+                    cv2.putText(err_canvas, "Dang ket noi Camera...", (125, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (100, 200, 255), 2, cv2.LINE_AA)
+                    err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
+                    self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(err_rgb))
+                    self.cam_label.configure(image=self._photo_image)
+                if self.failed_reads_count % 90 == 0:
+                    self._open_camera()
+        except tk.TclError:
+            return
+
+        if not self._closed:
+            self.root.after(16, self._update_loop)
 
     def run(self):
-        self._update_loop()
+        self._bring_to_front()
+        self.root.after(16, self._update_loop)
         self.root.mainloop()
 
     def _release_resources(self):
@@ -917,6 +1065,7 @@ class FloatingDebugOverlayUI:
             pass
 
     def on_close(self):
+        self._closed = True
         self._release_resources()
         try:
             self.root.destroy()

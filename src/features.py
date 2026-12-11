@@ -145,6 +145,46 @@ def fingers_up(landmarks_px: Sequence[Sequence[float]]) -> list[int]:
     return state
 
 
+def soft_finger_extensions(landmarks_px: Sequence[Sequence[float]]) -> list[float]:
+    """
+    Compute rotation-, scale-, translation-, and mirror-invariant continuous finger extension scores
+    in [-1.0, 1.0] for [Thumb, Index, Middle, Ring, Pinky] to eliminate hard 0/1 boundary flipping.
+    """
+    if len(landmarks_px) != 21:
+        raise ValueError(f"Expected 21 hand landmarks, got {len(landmarks_px)}")
+
+    (ux, uy), (vx, vy), palm_ref = compute_palm_basis(landmarks_px)
+    scores: list[float] = []
+
+    proj_4_3 = (float(landmarks_px[4][0]) - float(landmarks_px[3][0])) * ux + (
+        float(landmarks_px[4][1]) - float(landmarks_px[3][1])
+    ) * uy
+    d_4_17 = euclidean_distance(landmarks_px[4], landmarks_px[17])
+    d_3_17 = max(euclidean_distance(landmarks_px[3], landmarks_px[17]), 1e-6)
+    d_4_10 = euclidean_distance(landmarks_px[4], landmarks_px[10])
+
+    thumb_score = math.tanh(
+        2.5 * (proj_4_3 / palm_ref)
+        + 2.0 * (d_4_17 / d_3_17 - 1.06)
+        + 1.5 * (d_4_10 / palm_ref - 0.45)
+    )
+    scores.append(float(thumb_score))
+
+    for tip_idx in (8, 12, 16, 20):
+        pip_idx = tip_idx - 2
+        proj_tip_pip = (float(landmarks_px[tip_idx][0]) - float(landmarks_px[pip_idx][0])) * vx + (
+            float(landmarks_px[tip_idx][1]) - float(landmarks_px[pip_idx][1])
+        ) * vy
+        d_wrist_tip = euclidean_distance(landmarks_px[0], landmarks_px[tip_idx])
+        d_wrist_pip = euclidean_distance(landmarks_px[0], landmarks_px[pip_idx])
+        f_score = math.tanh(
+            2.5 * (proj_tip_pip / palm_ref) + 1.5 * ((d_wrist_tip - d_wrist_pip) / palm_ref)
+        )
+        scores.append(float(f_score))
+
+    return scores
+
+
 def compute_hand_scale(landmarks_px: Sequence[Sequence[float]]) -> float:
     """Compute reference hand scale (max distance from wrist) to normalize coordinates."""
     wrist_x, wrist_y = float(landmarks_px[0][0]), float(landmarks_px[0][1])
@@ -159,7 +199,7 @@ def extract_features(landmarks_px: Sequence[Sequence[float]]) -> np.ndarray:
     """
     Extract a 66-dimensional translation-, scale-, rotation-, and mirror/chirality-invariant feature vector:
     - [0..39] (40 values): LM1..LM20 projected onto orthonormal palm basis (u, v), normalized by hand scale
-    - [40..44] (5 values): Binary finger extension state [Thumb, Index, Middle, Ring, Pinky]
+    - [40..44] (5 values): Continuous soft finger extension scores in [-1, 1] [Thumb, Index, Middle, Ring, Pinky]
     - [45..54] (10 values): Joint flexion cosines across 5 fingers x 2 joints
     - [55..65] (11 values): Key normalized geometric distances & pinch discrimination ratios
     """
@@ -178,8 +218,8 @@ def extract_features(landmarks_px: Sequence[Sequence[float]]) -> np.ndarray:
         rel_coords.append((dx * ux + dy * uy) / scale)
         rel_coords.append((dx * vx + dy * vy) / scale)
 
-    # 2. 5 binary finger states
-    f_up = [float(v) for v in fingers_up(landmarks_px)]
+    # 2. 5 continuous soft finger extension scores (prevents brittle 0/1 shortcut learning)
+    f_ext = soft_finger_extensions(landmarks_px)
 
     # 3. 10 joint flexion cosines
     angles = [
@@ -218,7 +258,7 @@ def extract_features(landmarks_px: Sequence[Sequence[float]]) -> np.ndarray:
         pinch_index_vs_middle_ratio,
     ]
 
-    return np.array(rel_coords + f_up + angles + distances, dtype=np.float64)
+    return np.array(rel_coords + f_ext + angles + distances, dtype=np.float64)
 
 
 def get_feature_names() -> list[str]:
@@ -227,7 +267,7 @@ def get_feature_names() -> list[str]:
     for i in range(1, 21):
         names.append(f"lm{i}_u")
         names.append(f"lm{i}_v")
-    names.extend(["thumb_up", "index_up", "middle_up", "ring_up", "pinky_up"])
+    names.extend(["thumb_ext", "index_ext", "middle_ext", "ring_ext", "pinky_ext"])
     names.extend(JOINT_ANGLE_NAMES)
     names.extend(DISTANCE_FEATURE_NAMES)
     return names

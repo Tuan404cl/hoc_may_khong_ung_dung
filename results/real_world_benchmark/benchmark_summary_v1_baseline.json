@@ -1,0 +1,2313 @@
+{
+  "holdout_csv_baseline": {
+    "knn": {
+      "accuracy_pct": 99.58,
+      "cv_accuracy_pct": 99.71,
+      "f1_pct": 99.58
+    },
+    "dt": {
+      "accuracy_pct": 99.46,
+      "cv_accuracy_pct": 99.54,
+      "f1_pct": 99.46
+    },
+    "nb": {
+      "accuracy_pct": 99.17,
+      "cv_accuracy_pct": 98.98,
+      "f1_pct": 99.17
+    },
+    "lr": {
+      "accuracy_pct": 99.88,
+      "cv_accuracy_pct": 99.95,
+      "f1_pct": 99.87
+    },
+    "svm": {
+      "accuracy_pct": 99.92,
+      "cv_accuracy_pct": 99.95,
+      "f1_pct": 99.92
+    }
+  },
+  "hagrid_v2_raw_rgb": {
+    "dataset": "HaGRIDv2 512px Official Test Split (Unfiltered Raw RGB)",
+    "total_images": 55500,
+    "gesture_images": 55000,
+    "gesture_detected": 47812,
+    "gesture_detection_rate_pct": 86.93,
+    "no_gesture_images": 500,
+    "no_gesture_detected": 450,
+    "no_gesture_false_detection_rate_pct": 90.0,
+    "overall_detected": 48262,
+    "overall_detection_rate_pct": 86.96,
+    "mediapipe_image_mean_ms": 28.482,
+    "mediapipe_image_fps": 35.1,
+    "per_class_detection": {
+      "POINT_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4194,
+        "detection_rate_pct": 83.88
+      },
+      "PINCH_INDEX_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4529,
+        "detection_rate_pct": 90.58
+      },
+      "TWO_FINGER_SCROLL_POSE": {
+        "total_images": 10000,
+        "detected_hands": 8479,
+        "detection_rate_pct": 84.79
+      },
+      "ZOOM_L_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4521,
+        "detection_rate_pct": 90.42
+      },
+      "THREE_FINGER_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4303,
+        "detection_rate_pct": 86.06
+      },
+      "FOUR_FINGER_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4444,
+        "detection_rate_pct": 88.88
+      },
+      "OPEN_PALM_POSE": {
+        "total_images": 10000,
+        "detected_hands": 9044,
+        "detection_rate_pct": 90.44
+      },
+      "SHAKA_BRIGHTNESS_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4159,
+        "detection_rate_pct": 83.18
+      },
+      "FIST_IDLE_POSE": {
+        "total_images": 5000,
+        "detected_hands": 4139,
+        "detection_rate_pct": 82.78
+      },
+      "NO_GESTURE": {
+        "total_images": 500,
+        "detected_hands": 450,
+        "detection_rate_pct": 90.0
+      }
+    },
+    "models": {
+      "knn": {
+        "unfiltered_raw": {
+          "samples": 47812,
+          "accuracy_pct": 90.53,
+          "precision_macro_pct": 92.26,
+          "recall_macro_pct": 90.12,
+          "f1_macro_pct": 90.89,
+          "confusion_matrix_9x10": [
+            [
+              3604,
+              134,
+              157,
+              22,
+              7,
+              7,
+              42,
+              183,
+              7,
+              31
+            ],
+            [
+              10,
+              4167,
+              1,
+              2,
+              2,
+              6,
+              55,
+              263,
+              9,
+              14
+            ],
+            [
+              34,
+              251,
+              16,
+              7692,
+              5,
+              27,
+              95,
+              318,
+              12,
+              29
+            ],
+            [
+              41,
+              172,
+              1,
+              5,
+              4019,
+              3,
+              43,
+              212,
+              14,
+              11
+            ],
+            [
+              10,
+              92,
+              7,
+              40,
+              1,
+              3741,
+              186,
+              211,
+              10,
+              5
+            ],
+            [
+              4,
+              76,
+              2,
+              4,
+              1,
+              8,
+              4137,
+              204,
+              2,
+              6
+            ],
+            [
+              5,
+              144,
+              2,
+              6,
+              5,
+              3,
+              409,
+              8461,
+              6,
+              3
+            ],
+            [
+              24,
+              161,
+              2,
+              2,
+              5,
+              11,
+              49,
+              193,
+              3683,
+              29
+            ],
+            [
+              12,
+              159,
+              2,
+              1,
+              0,
+              5,
+              44,
+              127,
+              8,
+              3781
+            ]
+          ],
+          "per_class": {
+            "POINT_POSE": {
+              "samples": 4194,
+              "accuracy_pct": 85.93
+            },
+            "PINCH_INDEX_POSE": {
+              "samples": 4529,
+              "accuracy_pct": 92.01
+            },
+            "TWO_FINGER_SCROLL_POSE": {
+              "samples": 8479,
+              "accuracy_pct": 90.72
+            },
+            "ZOOM_L_POSE": {
+              "samples": 4521,
+              "accuracy_pct": 88.9
+            },
+            "THREE_FINGER_POSE": {
+              "samples": 4303,
+              "accuracy_pct": 86.94
+            },
+            "FOUR_FINGER_POSE": {
+              "samples": 4444,
+              "accuracy_pct": 93.09
+            },
+            "OPEN_PALM_POSE": {
+              "samples": 9044,
+              "accuracy_pct": 93.55
+            },
+            "SHAKA_BRIGHTNESS_POSE": {
+              "samples": 4159,
+              "accuracy_pct": 88.55
+            },
+            "FIST_IDLE_POSE": {
+              "samples": 4139,
+              "accuracy_pct": 91.35
+            }
+          }
+        },
+        "clean_view_subset": {
+          "samples": 37864,
+          "share_pct": 79.19,
+          "accuracy_pct": 99.44
+        },
+        "hard_subset": {
+          "samples": 9948,
+          "share_pct": 20.81,
+          "accuracy_pct": 56.62
+        },
+        "no_gesture_fpr": {
+          "detected_hands": 450,
+          "raw_active_count": 430,
+          "raw_active_fpr_among_detected_pct": 95.56,
+          "gated_active_count": 409,
+          "gated_active_fpr_among_detected_pct": 90.89
+        },
+        "batch_infer_ms_per_sample": 0.01356
+      },
+      "dt": {
+        "unfiltered_raw": {
+          "samples": 47812,
+          "accuracy_pct": 80.76,
+          "precision_macro_pct": 84.68,
+          "recall_macro_pct": 80.13,
+          "f1_macro_pct": 81.2,
+          "confusion_matrix_9x10": [
+            [
+              2667,
+              40,
+              1070,
+              34,
+              26,
+              2,
+              98,
+              191,
+              25,
+              41
+            ],
+            [
+              5,
+              2624,
+              5,
+              21,
+              2,
+              3,
+              211,
+              361,
+              1160,
+              137
+            ],
+            [
+              12,
+              53,
+              19,
+              7716,
+              2,
+              20,
+              209,
+              334,
+              40,
+              74
+            ],
+            [
+              13,
+              53,
+              8,
+              21,
+              4021,
+              4,
+              88,
+              226,
+              29,
+              58
+            ],
+            [
+              1,
+              22,
+              2,
+              51,
+              3,
+              3724,
+              272,
+              197,
+              17,
+              14
+            ],
+            [
+              3,
+              15,
+              2,
+              10,
+              0,
+              7,
+              4216,
+              170,
+              9,
+              12
+            ],
+            [
+              2,
+              19,
+              2,
+              14,
+              3,
+              3,
+              2012,
+              6943,
+              27,
+              19
+            ],
+            [
+              3,
+              40,
+              14,
+              11,
+              5,
+              8,
+              113,
+              205,
+              3604,
+              156
+            ],
+            [
+              5,
+              752,
+              9,
+              10,
+              0,
+              3,
+              95,
+              147,
+              18,
+              3100
+            ]
+          ],
+          "per_class": {
+            "POINT_POSE": {
+              "samples": 4194,
+              "accuracy_pct": 63.59
+            },
+            "PINCH_INDEX_POSE": {
+              "samples": 4529,
+              "accuracy_pct": 57.94
+            },
+            "TWO_FINGER_SCROLL_POSE": {
+              "samples": 8479,
+              "accuracy_pct": 91.0
+            },
+            "ZOOM_L_POSE": {
+              "samples": 4521,
+              "accuracy_pct": 88.94
+            },
+            "THREE_FINGER_POSE": {
+              "samples": 4303,
+              "accuracy_pct": 86.54
+            },
+            "FOUR_FINGER_POSE": {
+              "samples": 4444,
+              "accuracy_pct": 94.87
+            },
+            "OPEN_PALM_POSE": {
+              "samples": 9044,
+              "accuracy_pct": 76.77
+            },
+            "SHAKA_BRIGHTNESS_POSE": {
+              "samples": 4159,
+              "accuracy_pct": 86.66
+            },
+            "FIST_IDLE_POSE": {
+              "samples": 4139,
+              "accuracy_pct": 74.9
+            }
+          }
+        },
+        "clean_view_subset": {
+          "samples": 37864,
+          "share_pct": 79.19,
+          "accuracy_pct": 99.89
+        },
+        "hard_subset": {
+          "samples": 9948,
+          "share_pct": 20.81,
+          "accuracy_pct": 7.96
+        },
+        "no_gesture_fpr": {
+          "detected_hands": 450,
+          "raw_active_count": 381,
+          "raw_active_fpr_among_detected_pct": 84.67,
+          "gated_active_count": 381,
+          "gated_active_fpr_among_detected_pct": 84.67
+        },
+        "batch_infer_ms_per_sample": 0.00034
+      },
+      "nb": {
+        "unfiltered_raw": {
+          "samples": 47812,
+          "accuracy_pct": 86.98,
+          "precision_macro_pct": 90.0,
+          "recall_macro_pct": 87.76,
+          "f1_macro_pct": 88.2,
+          "confusion_matrix_9x10": [
+            [
+              3546,
+              160,
+              197,
+              20,
+              11,
+              7,
+              47,
+              185,
+              1,
+              20
+            ],
+            [
+              3,
+              4167,
+              0,
+              2,
+              1,
+              4,
+              53,
+              296,
+              0,
+              3
+            ],
+            [
+              13,
+              303,
+              12,
+              7688,
+              1,
+              20,
+              106,
+              320,
+              2,
+              14
+            ],
+            [
+              10,
+              210,
+              9,
+              5,
+              4013,
+              1,
+              43,
+              222,
+              5,
+              3
+            ],
+            [
+              0,
+              129,
+              4,
+              35,
+              0,
+              3736,
+              195,
+              202,
+              0,
+              2
+            ],
+            [
+              4,
+              88,
+              1,
+              2,
+              0,
+              5,
+              4150,
+              193,
+              0,
+              1
+            ],
+            [
+              1,
+              153,
+              1,
+              4,
+              3,
+              1,
+              1932,
+              6949,
+              0,
+              0
+            ],
+            [
+              9,
+              257,
+              3,
+              0,
+              1,
+              8,
+              57,
+              188,
+              3619,
+              17
+            ],
+            [
+              6,
+              229,
+              1,
+              0,
+              0,
+              3,
+              44,
+              138,
+              0,
+              3718
+            ]
+          ],
+          "per_class": {
+            "POINT_POSE": {
+              "samples": 4194,
+              "accuracy_pct": 84.55
+            },
+            "PINCH_INDEX_POSE": {
+              "samples": 4529,
+              "accuracy_pct": 92.01
+            },
+            "TWO_FINGER_SCROLL_POSE": {
+              "samples": 8479,
+              "accuracy_pct": 90.67
+            },
+            "ZOOM_L_POSE": {
+              "samples": 4521,
+              "accuracy_pct": 88.76
+            },
+            "THREE_FINGER_POSE": {
+              "samples": 4303,
+              "accuracy_pct": 86.82
+            },
+            "FOUR_FINGER_POSE": {
+              "samples": 4444,
+              "accuracy_pct": 93.38
+            },
+            "OPEN_PALM_POSE": {
+              "samples": 9044,
+              "accuracy_pct": 76.84
+            },
+            "SHAKA_BRIGHTNESS_POSE": {
+              "samples": 4159,
+              "accuracy_pct": 87.02
+            },
+            "FIST_IDLE_POSE": {
+              "samples": 4139,
+              "accuracy_pct": 89.83
+            }
+          }
+        },
+        "clean_view_subset": {
+          "samples": 37864,
+          "share_pct": 79.19,
+          "accuracy_pct": 99.42
+        },
+        "hard_subset": {
+          "samples": 9948,
+          "share_pct": 20.81,
+          "accuracy_pct": 39.63
+        },
+        "no_gesture_fpr": {
+          "detected_hands": 450,
+          "raw_active_count": 447,
+          "raw_active_fpr_among_detected_pct": 99.33,
+          "gated_active_count": 446,
+          "gated_active_fpr_among_detected_pct": 99.11
+        },
+        "batch_infer_ms_per_sample": 0.00926
+      },
+      "lr": {
+        "unfiltered_raw": {
+          "samples": 47812,
+          "accuracy_pct": 87.81,
+          "precision_macro_pct": 91.13,
+          "recall_macro_pct": 88.21,
+          "f1_macro_pct": 89.13,
+          "confusion_matrix_9x10": [
+            [
+              3594,
+              58,
+              169,
+              24,
+              19,
+              1,
+              73,
+              228,
+              3,
+              25
+            ],
+            [
+              7,
+              3908,
+              16,
+              2,
+              2,
+              1,
+              126,
+              459,
+              2,
+              6
+            ],
+            [
+              26,
+              106,
+              40,
+              7703,
+              1,
+              17,
+              184,
+              378,
+              2,
+              22
+            ],
+            [
+              21,
+              92,
+              29,
+              2,
+              4022,
+              0,
+              71,
+              270,
+              7,
+              7
+            ],
+            [
+              7,
+              37,
+              18,
+              40,
+              1,
+              3733,
+              233,
+              229,
+              2,
+              3
+            ],
+            [
+              3,
+              25,
+              4,
+              6,
+              0,
+              5,
+              4196,
+              201,
+              0,
+              4
+            ],
+            [
+              0,
+              42,
+              15,
+              9,
+              4,
+              1,
+              1571,
+              7398,
+              2,
+              2
+            ],
+            [
+              14,
+              80,
+              17,
+              4,
+              4,
+              7,
+              90,
+              249,
+              3662,
+              32
+            ],
+            [
+              10,
+              91,
+              12,
+              2,
+              0,
+              2,
+              81,
+              170,
+              3,
+              3768
+            ]
+          ],
+          "per_class": {
+            "POINT_POSE": {
+              "samples": 4194,
+              "accuracy_pct": 85.69
+            },
+            "PINCH_INDEX_POSE": {
+              "samples": 4529,
+              "accuracy_pct": 86.29
+            },
+            "TWO_FINGER_SCROLL_POSE": {
+              "samples": 8479,
+              "accuracy_pct": 90.85
+            },
+            "ZOOM_L_POSE": {
+              "samples": 4521,
+              "accuracy_pct": 88.96
+            },
+            "THREE_FINGER_POSE": {
+              "samples": 4303,
+              "accuracy_pct": 86.75
+            },
+            "FOUR_FINGER_POSE": {
+              "samples": 4444,
+              "accuracy_pct": 94.42
+            },
+            "OPEN_PALM_POSE": {
+              "samples": 9044,
+              "accuracy_pct": 81.8
+            },
+            "SHAKA_BRIGHTNESS_POSE": {
+              "samples": 4159,
+              "accuracy_pct": 88.05
+            },
+            "FIST_IDLE_POSE": {
+              "samples": 4139,
+              "accuracy_pct": 91.04
+            }
+          }
+        },
+        "clean_view_subset": {
+          "samples": 37864,
+          "share_pct": 79.19,
+          "accuracy_pct": 99.78
+        },
+        "hard_subset": {
+          "samples": 9948,
+          "share_pct": 20.81,
+          "accuracy_pct": 42.27
+        },
+        "no_gesture_fpr": {
+          "detected_hands": 450,
+          "raw_active_count": 411,
+          "raw_active_fpr_among_detected_pct": 91.33,
+          "gated_active_count": 373,
+          "gated_active_fpr_among_detected_pct": 82.89
+        },
+        "batch_infer_ms_per_sample": 0.00038
+      },
+      "svm": {
+        "unfiltered_raw": {
+          "samples": 47812,
+          "accuracy_pct": 87.39,
+          "precision_macro_pct": 90.03,
+          "recall_macro_pct": 88.41,
+          "f1_macro_pct": 88.39,
+          "confusion_matrix_9x10": [
+            [
+              3601,
+              220,
+              149,
+              22,
+              21,
+              3,
+              45,
+              106,
+              4,
+              23
+            ],
+            [
+              4,
+              4321,
+              3,
+              2,
+              2,
+              4,
+              51,
+              133,
+              0,
+              9
+            ],
+            [
+              22,
+              413,
+              21,
+              7692,
+              2,
+              19,
+              109,
+              176,
+              3,
+              22
+            ],
+            [
+              18,
+              270,
+              21,
+              6,
+              4020,
+              1,
+              49,
+              117,
+              11,
+              8
+            ],
+            [
+              3,
+              185,
+              12,
+              39,
+              1,
+              3732,
+              202,
+              123,
+              1,
+              5
+            ],
+            [
+              3,
+              147,
+              1,
+              3,
+              1,
+              5,
+              4155,
+              122,
+              1,
+              6
+            ],
+            [
+              4,
+              228,
+              2,
+              6,
+              4,
+              1,
+              1954,
+              6841,
+              3,
+              1
+            ],
+            [
+              14,
+              252,
+              11,
+              1,
+              3,
+              7,
+              66,
+              117,
+              3657,
+              31
+            ],
+            [
+              9,
+              243,
+              5,
+              1,
+              0,
+              2,
+              48,
+              64,
+              1,
+              3766
+            ]
+          ],
+          "per_class": {
+            "POINT_POSE": {
+              "samples": 4194,
+              "accuracy_pct": 85.86
+            },
+            "PINCH_INDEX_POSE": {
+              "samples": 4529,
+              "accuracy_pct": 95.41
+            },
+            "TWO_FINGER_SCROLL_POSE": {
+              "samples": 8479,
+              "accuracy_pct": 90.72
+            },
+            "ZOOM_L_POSE": {
+              "samples": 4521,
+              "accuracy_pct": 88.92
+            },
+            "THREE_FINGER_POSE": {
+              "samples": 4303,
+              "accuracy_pct": 86.73
+            },
+            "FOUR_FINGER_POSE": {
+              "samples": 4444,
+              "accuracy_pct": 93.5
+            },
+            "OPEN_PALM_POSE": {
+              "samples": 9044,
+              "accuracy_pct": 75.64
+            },
+            "SHAKA_BRIGHTNESS_POSE": {
+              "samples": 4159,
+              "accuracy_pct": 87.93
+            },
+            "FIST_IDLE_POSE": {
+              "samples": 4139,
+              "accuracy_pct": 90.99
+            }
+          }
+        },
+        "clean_view_subset": {
+          "samples": 37864,
+          "share_pct": 79.19,
+          "accuracy_pct": 99.35
+        },
+        "hard_subset": {
+          "samples": 9948,
+          "share_pct": 20.81,
+          "accuracy_pct": 41.88
+        },
+        "no_gesture_fpr": {
+          "detected_hands": 450,
+          "raw_active_count": 426,
+          "raw_active_fpr_among_detected_pct": 94.67,
+          "gated_active_count": 422,
+          "gated_active_fpr_among_detected_pct": 93.78
+        },
+        "batch_infer_ms_per_sample": 0.08311,
+        "landmark_drift_vs_gt": {
+          "mean_norm_l2_correct": 0.2108,
+          "mean_norm_l2_wrong": 5.5124
+        }
+      }
+    }
+  },
+  "ipn_hand_video": {
+    "dataset": "IPN Hand Official Test Split (52 Continuous Videos)",
+    "videos_evaluated": 52,
+    "mediapipe_video_mean_ms": 17.784,
+    "mediapipe_video_fps": 56.2,
+    "overlay_videos": [
+      {
+        "video_name": "1CM1_1_R_#217",
+        "output_path": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\real_world_benchmark\\overlay_sample_1.mp4",
+        "frames_written": 3983,
+        "fps": 30.0
+      },
+      {
+        "video_name": "1CM42_15_R_#197",
+        "output_path": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\real_world_benchmark\\overlay_sample_2.mp4",
+        "frames_written": 4121,
+        "fps": 30.0
+      },
+      {
+        "video_name": "1CV12_12_R_#89",
+        "output_path": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\real_world_benchmark\\overlay_sample_3.mp4",
+        "frames_written": 4394,
+        "fps": 29.97
+      }
+    ],
+    "total_frames": 212478,
+    "detected_frames": 166525,
+    "overall_detection_rate_pct": 78.37,
+    "per_ipn_class_detection": {
+      "D0X": {
+        "description": "Non-gesture / Transition",
+        "total_frames": 56976,
+        "detected_frames": 32434,
+        "detection_rate_pct": 56.93
+      },
+      "B0A": {
+        "description": "Pointing 1 finger",
+        "total_frames": 59102,
+        "detected_frames": 50874,
+        "detection_rate_pct": 86.08
+      },
+      "B0B": {
+        "description": "Pointing 2 fingers",
+        "total_frames": 60663,
+        "detected_frames": 50476,
+        "detection_rate_pct": 83.21
+      },
+      "G01": {
+        "description": "Click 1 finger",
+        "total_frames": 2910,
+        "detected_frames": 2686,
+        "detection_rate_pct": 92.3
+      },
+      "G02": {
+        "description": "Click 2 fingers",
+        "total_frames": 2901,
+        "detected_frames": 2594,
+        "detection_rate_pct": 89.42
+      },
+      "G03": {
+        "description": "Throw up",
+        "total_frames": 3283,
+        "detected_frames": 2936,
+        "detection_rate_pct": 89.43
+      },
+      "G04": {
+        "description": "Throw down",
+        "total_frames": 3314,
+        "detected_frames": 2958,
+        "detection_rate_pct": 89.26
+      },
+      "G05": {
+        "description": "Throw left",
+        "total_frames": 3348,
+        "detected_frames": 3151,
+        "detection_rate_pct": 94.12
+      },
+      "G06": {
+        "description": "Throw right",
+        "total_frames": 3163,
+        "detected_frames": 2604,
+        "detection_rate_pct": 82.33
+      },
+      "G07": {
+        "description": "Open twice",
+        "total_frames": 3677,
+        "detected_frames": 3558,
+        "detection_rate_pct": 96.76
+      },
+      "G08": {
+        "description": "Double click 1 finger",
+        "total_frames": 3372,
+        "detected_frames": 2934,
+        "detection_rate_pct": 87.01
+      },
+      "G09": {
+        "description": "Double click 2 fingers",
+        "total_frames": 3347,
+        "detected_frames": 3237,
+        "detection_rate_pct": 96.71
+      },
+      "G10": {
+        "description": "Zoom in",
+        "total_frames": 3112,
+        "detected_frames": 2985,
+        "detection_rate_pct": 95.92
+      },
+      "G11": {
+        "description": "Zoom out",
+        "total_frames": 3310,
+        "detected_frames": 3098,
+        "detection_rate_pct": 93.6
+      }
+    },
+    "models": {
+      "knn": {
+        "semantic_overlap": {
+          "detected_frames": 107433,
+          "raw_accuracy_pct": 61.28,
+          "raw_macro_f1_pct": 49.52,
+          "ctrl_accuracy_pct": 64.03,
+          "zoom_including_pinch_pct": 9.34,
+          "per_ipn_class": {
+            "B0A": {
+              "target_pose": "POINT_POSE",
+              "detected_frames": 50874,
+              "raw_acc_pct": 68.92,
+              "ctrl_acc_pct": 72.35
+            },
+            "B0B": {
+              "target_pose": "TWO_FINGER_SCROLL_POSE",
+              "detected_frames": 50476,
+              "raw_acc_pct": 60.72,
+              "ctrl_acc_pct": 63.21
+            },
+            "G10": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 2985,
+              "raw_acc_pct": 1.64,
+              "ctrl_acc_pct": 1.01
+            },
+            "G11": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 3098,
+              "raw_acc_pct": 2.39,
+              "ctrl_acc_pct": 1.42
+            }
+          }
+        },
+        "d0x_non_gesture_fpr": {
+          "total_frames": 56976,
+          "detected_frames": 32434,
+          "raw_active_fpr_among_detected_pct": 61.9,
+          "gated_active_fpr_among_detected_pct": 53.78,
+          "ctrl_any_active_fpr_all_frames_pct": 13.64,
+          "ctrl_os_triggers_count": 974,
+          "ctrl_os_triggers_per_min": 30.76
+        },
+        "temporal_stability": {
+          "pointing_segments": 529,
+          "raw_switches_per_sec": 3.772,
+          "ctrl_switches_per_sec": 1.424,
+          "flicker_reduction_pct": 62.24
+        },
+        "dynamic_segment_action_rates": {
+          "B0A": {
+            "segments": 265,
+            "emitted_expected_action": 262,
+            "rate_pct": 98.87
+          },
+          "B0B": {
+            "segments": 264,
+            "emitted_expected_action": 261,
+            "rate_pct": 98.86
+          },
+          "G10": {
+            "segments": 52,
+            "emitted_expected_action": 6,
+            "rate_pct": 11.54
+          },
+          "G11": {
+            "segments": 52,
+            "emitted_expected_action": 6,
+            "rate_pct": 11.54
+          }
+        },
+        "ipn_14x10_distribution": [
+          [
+            1995,
+            5596,
+            156,
+            907,
+            1293,
+            138,
+            2605,
+            4366,
+            3021,
+            12357
+          ],
+          [
+            35063,
+            1652,
+            2351,
+            1677,
+            3345,
+            72,
+            387,
+            444,
+            507,
+            5376
+          ],
+          [
+            7645,
+            2284,
+            480,
+            30649,
+            699,
+            980,
+            860,
+            406,
+            473,
+            6000
+          ],
+          [
+            1712,
+            155,
+            181,
+            116,
+            104,
+            3,
+            16,
+            10,
+            8,
+            381
+          ],
+          [
+            59,
+            168,
+            26,
+            1723,
+            18,
+            34,
+            40,
+            14,
+            4,
+            508
+          ],
+          [
+            57,
+            374,
+            13,
+            129,
+            38,
+            14,
+            637,
+            981,
+            3,
+            690
+          ],
+          [
+            252,
+            609,
+            11,
+            74,
+            130,
+            7,
+            709,
+            724,
+            85,
+            357
+          ],
+          [
+            303,
+            675,
+            22,
+            125,
+            26,
+            80,
+            887,
+            321,
+            127,
+            585
+          ],
+          [
+            124,
+            751,
+            7,
+            55,
+            27,
+            6,
+            589,
+            469,
+            87,
+            489
+          ],
+          [
+            113,
+            423,
+            34,
+            134,
+            74,
+            39,
+            202,
+            1549,
+            2,
+            988
+          ],
+          [
+            1960,
+            107,
+            316,
+            162,
+            62,
+            0,
+            21,
+            22,
+            2,
+            282
+          ],
+          [
+            97,
+            172,
+            29,
+            2344,
+            18,
+            51,
+            41,
+            21,
+            6,
+            458
+          ],
+          [
+            83,
+            215,
+            27,
+            1828,
+            49,
+            11,
+            15,
+            159,
+            5,
+            593
+          ],
+          [
+            114,
+            230,
+            109,
+            1251,
+            74,
+            2,
+            27,
+            122,
+            3,
+            1166
+          ]
+        ],
+        "mean_infer_ms": 1.1985,
+        "pipeline_fps": 52.7
+      },
+      "dt": {
+        "semantic_overlap": {
+          "detected_frames": 107433,
+          "raw_accuracy_pct": 51.69,
+          "raw_macro_f1_pct": 44.98,
+          "ctrl_accuracy_pct": 53.42,
+          "zoom_including_pinch_pct": 25.6,
+          "per_ipn_class": {
+            "B0A": {
+              "target_pose": "POINT_POSE",
+              "detected_frames": 50874,
+              "raw_acc_pct": 40.72,
+              "ctrl_acc_pct": 41.78
+            },
+            "B0B": {
+              "target_pose": "TWO_FINGER_SCROLL_POSE",
+              "detected_frames": 50476,
+              "raw_acc_pct": 68.85,
+              "ctrl_acc_pct": 71.5
+            },
+            "G10": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 2985,
+              "raw_acc_pct": 1.04,
+              "ctrl_acc_pct": 0.67
+            },
+            "G11": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 3098,
+              "raw_acc_pct": 1.13,
+              "ctrl_acc_pct": 0.77
+            }
+          }
+        },
+        "d0x_non_gesture_fpr": {
+          "total_frames": 56976,
+          "detected_frames": 32434,
+          "raw_active_fpr_among_detected_pct": 67.49,
+          "gated_active_fpr_among_detected_pct": 67.49,
+          "ctrl_any_active_fpr_all_frames_pct": 20.42,
+          "ctrl_os_triggers_count": 1507,
+          "ctrl_os_triggers_per_min": 47.59
+        },
+        "temporal_stability": {
+          "pointing_segments": 529,
+          "raw_switches_per_sec": 5.029,
+          "ctrl_switches_per_sec": 1.82,
+          "flicker_reduction_pct": 63.81
+        },
+        "dynamic_segment_action_rates": {
+          "B0A": {
+            "segments": 265,
+            "emitted_expected_action": 262,
+            "rate_pct": 98.87
+          },
+          "B0B": {
+            "segments": 264,
+            "emitted_expected_action": 261,
+            "rate_pct": 98.86
+          },
+          "G10": {
+            "segments": 52,
+            "emitted_expected_action": 4,
+            "rate_pct": 7.69
+          },
+          "G11": {
+            "segments": 52,
+            "emitted_expected_action": 4,
+            "rate_pct": 7.69
+          }
+        },
+        "ipn_14x10_distribution": [
+          [
+            712,
+            9119,
+            737,
+            1310,
+            919,
+            112,
+            4438,
+            3577,
+            966,
+            10544
+          ],
+          [
+            20716,
+            2425,
+            17681,
+            2030,
+            3185,
+            125,
+            675,
+            287,
+            332,
+            3418
+          ],
+          [
+            1350,
+            2683,
+            1749,
+            34752,
+            426,
+            1086,
+            1124,
+            277,
+            123,
+            6906
+          ],
+          [
+            964,
+            158,
+            1108,
+            119,
+            58,
+            6,
+            22,
+            3,
+            5,
+            243
+          ],
+          [
+            36,
+            191,
+            99,
+            1726,
+            7,
+            34,
+            49,
+            5,
+            2,
+            445
+          ],
+          [
+            39,
+            514,
+            21,
+            149,
+            18,
+            15,
+            755,
+            859,
+            9,
+            557
+          ],
+          [
+            62,
+            553,
+            46,
+            134,
+            144,
+            4,
+            1226,
+            353,
+            107,
+            329
+          ],
+          [
+            47,
+            580,
+            49,
+            211,
+            34,
+            44,
+            1238,
+            334,
+            96,
+            518
+          ],
+          [
+            77,
+            717,
+            76,
+            104,
+            14,
+            35,
+            681,
+            385,
+            68,
+            447
+          ],
+          [
+            49,
+            689,
+            48,
+            165,
+            26,
+            46,
+            290,
+            1459,
+            29,
+            757
+          ],
+          [
+            920,
+            142,
+            1358,
+            168,
+            63,
+            1,
+            42,
+            2,
+            8,
+            230
+          ],
+          [
+            67,
+            190,
+            79,
+            2346,
+            11,
+            55,
+            58,
+            4,
+            1,
+            426
+          ],
+          [
+            11,
+            502,
+            47,
+            1901,
+            31,
+            5,
+            31,
+            112,
+            0,
+            345
+          ],
+          [
+            28,
+            989,
+            68,
+            1327,
+            35,
+            4,
+            34,
+            113,
+            5,
+            495
+          ]
+        ],
+        "mean_infer_ms": 0.0745,
+        "pipeline_fps": 56.0
+      },
+      "nb": {
+        "semantic_overlap": {
+          "detected_frames": 107433,
+          "raw_accuracy_pct": 46.74,
+          "raw_macro_f1_pct": 43.29,
+          "ctrl_accuracy_pct": 47.79,
+          "zoom_including_pinch_pct": 34.49,
+          "per_ipn_class": {
+            "B0A": {
+              "target_pose": "POINT_POSE",
+              "detected_frames": 50874,
+              "raw_acc_pct": 46.79,
+              "ctrl_acc_pct": 47.86
+            },
+            "B0B": {
+              "target_pose": "TWO_FINGER_SCROLL_POSE",
+              "detected_frames": 50476,
+              "raw_acc_pct": 52.21,
+              "ctrl_acc_pct": 53.41
+            },
+            "G10": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 2985,
+              "raw_acc_pct": 0.7,
+              "ctrl_acc_pct": 0.17
+            },
+            "G11": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 3098,
+              "raw_acc_pct": 1.36,
+              "ctrl_acc_pct": 1.07
+            }
+          }
+        },
+        "d0x_non_gesture_fpr": {
+          "total_frames": 56976,
+          "detected_frames": 32434,
+          "raw_active_fpr_among_detected_pct": 87.87,
+          "gated_active_fpr_among_detected_pct": 87.61,
+          "ctrl_any_active_fpr_all_frames_pct": 37.5,
+          "ctrl_os_triggers_count": 1284,
+          "ctrl_os_triggers_per_min": 40.54
+        },
+        "temporal_stability": {
+          "pointing_segments": 529,
+          "raw_switches_per_sec": 2.751,
+          "ctrl_switches_per_sec": 1.134,
+          "flicker_reduction_pct": 58.79
+        },
+        "dynamic_segment_action_rates": {
+          "B0A": {
+            "segments": 265,
+            "emitted_expected_action": 256,
+            "rate_pct": 96.6
+          },
+          "B0B": {
+            "segments": 264,
+            "emitted_expected_action": 261,
+            "rate_pct": 98.86
+          },
+          "G10": {
+            "segments": 52,
+            "emitted_expected_action": 1,
+            "rate_pct": 1.92
+          },
+          "G11": {
+            "segments": 52,
+            "emitted_expected_action": 5,
+            "rate_pct": 9.62
+          }
+        },
+        "ipn_14x10_distribution": [
+          [
+            482,
+            20029,
+            253,
+            653,
+            197,
+            131,
+            3018,
+            3560,
+            178,
+            3933
+          ],
+          [
+            23804,
+            18611,
+            5226,
+            1218,
+            376,
+            77,
+            424,
+            259,
+            83,
+            796
+          ],
+          [
+            1118,
+            18848,
+            782,
+            26352,
+            36,
+            993,
+            892,
+            278,
+            39,
+            1138
+          ],
+          [
+            1371,
+            761,
+            312,
+            102,
+            38,
+            4,
+            13,
+            7,
+            0,
+            78
+          ],
+          [
+            12,
+            668,
+            49,
+            1649,
+            5,
+            33,
+            46,
+            5,
+            0,
+            127
+          ],
+          [
+            35,
+            671,
+            11,
+            124,
+            13,
+            14,
+            728,
+            874,
+            0,
+            466
+          ],
+          [
+            8,
+            1600,
+            20,
+            45,
+            5,
+            5,
+            705,
+            394,
+            2,
+            174
+          ],
+          [
+            48,
+            1487,
+            16,
+            76,
+            6,
+            26,
+            851,
+            305,
+            0,
+            336
+          ],
+          [
+            48,
+            1230,
+            15,
+            38,
+            5,
+            13,
+            535,
+            443,
+            16,
+            261
+          ],
+          [
+            38,
+            904,
+            40,
+            102,
+            29,
+            51,
+            269,
+            1437,
+            1,
+            687
+          ],
+          [
+            1552,
+            566,
+            539,
+            125,
+            19,
+            0,
+            35,
+            3,
+            0,
+            95
+          ],
+          [
+            50,
+            584,
+            45,
+            2264,
+            3,
+            50,
+            54,
+            7,
+            0,
+            180
+          ],
+          [
+            13,
+            871,
+            47,
+            1662,
+            21,
+            10,
+            29,
+            131,
+            4,
+            197
+          ],
+          [
+            56,
+            1164,
+            35,
+            1119,
+            42,
+            4,
+            21,
+            108,
+            2,
+            547
+          ]
+        ],
+        "mean_infer_ms": 0.2181,
+        "pipeline_fps": 55.5
+      },
+      "lr": {
+        "semantic_overlap": {
+          "detected_frames": 107433,
+          "raw_accuracy_pct": 64.43,
+          "raw_macro_f1_pct": 55.98,
+          "ctrl_accuracy_pct": 66.92,
+          "zoom_including_pinch_pct": 31.76,
+          "per_ipn_class": {
+            "B0A": {
+              "target_pose": "POINT_POSE",
+              "detected_frames": 50874,
+              "raw_acc_pct": 65.62,
+              "ctrl_acc_pct": 68.58
+            },
+            "B0B": {
+              "target_pose": "TWO_FINGER_SCROLL_POSE",
+              "detected_frames": 50476,
+              "raw_acc_pct": 69.86,
+              "ctrl_acc_pct": 72.49
+            },
+            "G10": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 2985,
+              "raw_acc_pct": 11.16,
+              "ctrl_acc_pct": 7.94
+            },
+            "G11": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 3098,
+              "raw_acc_pct": 7.55,
+              "ctrl_acc_pct": 5.68
+            }
+          }
+        },
+        "d0x_non_gesture_fpr": {
+          "total_frames": 56976,
+          "detected_frames": 32434,
+          "raw_active_fpr_among_detected_pct": 64.95,
+          "gated_active_fpr_among_detected_pct": 57.98,
+          "ctrl_any_active_fpr_all_frames_pct": 16.38,
+          "ctrl_os_triggers_count": 1325,
+          "ctrl_os_triggers_per_min": 41.84
+        },
+        "temporal_stability": {
+          "pointing_segments": 529,
+          "raw_switches_per_sec": 3.699,
+          "ctrl_switches_per_sec": 1.43,
+          "flicker_reduction_pct": 61.36
+        },
+        "dynamic_segment_action_rates": {
+          "B0A": {
+            "segments": 265,
+            "emitted_expected_action": 262,
+            "rate_pct": 98.87
+          },
+          "B0B": {
+            "segments": 264,
+            "emitted_expected_action": 262,
+            "rate_pct": 99.24
+          },
+          "G10": {
+            "segments": 52,
+            "emitted_expected_action": 14,
+            "rate_pct": 26.92
+          },
+          "G11": {
+            "segments": 52,
+            "emitted_expected_action": 15,
+            "rate_pct": 28.85
+          }
+        },
+        "ipn_14x10_distribution": [
+          [
+            1401,
+            7732,
+            710,
+            1067,
+            1223,
+            45,
+            3781,
+            4481,
+            627,
+            11367
+          ],
+          [
+            33384,
+            2231,
+            4895,
+            1883,
+            2026,
+            92,
+            636,
+            422,
+            206,
+            5099
+          ],
+          [
+            1756,
+            3677,
+            1561,
+            35265,
+            538,
+            1050,
+            1035,
+            388,
+            146,
+            5060
+          ],
+          [
+            1490,
+            75,
+            462,
+            117,
+            78,
+            6,
+            28,
+            8,
+            11,
+            411
+          ],
+          [
+            32,
+            195,
+            148,
+            1731,
+            19,
+            35,
+            46,
+            8,
+            3,
+            377
+          ],
+          [
+            59,
+            571,
+            29,
+            135,
+            31,
+            10,
+            724,
+            897,
+            1,
+            479
+          ],
+          [
+            122,
+            683,
+            48,
+            93,
+            88,
+            8,
+            1191,
+            409,
+            22,
+            294
+          ],
+          [
+            117,
+            797,
+            83,
+            199,
+            27,
+            31,
+            1226,
+            343,
+            24,
+            304
+          ],
+          [
+            87,
+            901,
+            46,
+            69,
+            58,
+            21,
+            633,
+            430,
+            50,
+            309
+          ],
+          [
+            55,
+            713,
+            98,
+            130,
+            79,
+            55,
+            256,
+            1475,
+            0,
+            697
+          ],
+          [
+            1702,
+            110,
+            629,
+            150,
+            46,
+            0,
+            35,
+            12,
+            3,
+            247
+          ],
+          [
+            61,
+            192,
+            119,
+            2344,
+            22,
+            49,
+            51,
+            11,
+            1,
+            387
+          ],
+          [
+            21,
+            452,
+            89,
+            1582,
+            333,
+            9,
+            29,
+            134,
+            1,
+            335
+          ],
+          [
+            99,
+            913,
+            302,
+            1067,
+            234,
+            5,
+            28,
+            121,
+            1,
+            328
+          ]
+        ],
+        "mean_infer_ms": 0.1004,
+        "pipeline_fps": 55.9
+      },
+      "svm": {
+        "semantic_overlap": {
+          "detected_frames": 107433,
+          "raw_accuracy_pct": 51.2,
+          "raw_macro_f1_pct": 46.21,
+          "ctrl_accuracy_pct": 52.85,
+          "zoom_including_pinch_pct": 34.46,
+          "per_ipn_class": {
+            "B0A": {
+              "target_pose": "POINT_POSE",
+              "detected_frames": 50874,
+              "raw_acc_pct": 56.52,
+              "ctrl_acc_pct": 58.27
+            },
+            "B0B": {
+              "target_pose": "TWO_FINGER_SCROLL_POSE",
+              "detected_frames": 50476,
+              "raw_acc_pct": 51.81,
+              "ctrl_acc_pct": 53.68
+            },
+            "G10": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 2985,
+              "raw_acc_pct": 1.68,
+              "ctrl_acc_pct": 0.7
+            },
+            "G11": {
+              "target_pose": "ZOOM_L_POSE",
+              "detected_frames": 3098,
+              "raw_acc_pct": 1.65,
+              "ctrl_acc_pct": 0.77
+            }
+          }
+        },
+        "d0x_non_gesture_fpr": {
+          "total_frames": 56976,
+          "detected_frames": 32434,
+          "raw_active_fpr_among_detected_pct": 66.66,
+          "gated_active_fpr_among_detected_pct": 66.12,
+          "ctrl_any_active_fpr_all_frames_pct": 24.8,
+          "ctrl_os_triggers_count": 1279,
+          "ctrl_os_triggers_per_min": 40.39
+        },
+        "temporal_stability": {
+          "pointing_segments": 529,
+          "raw_switches_per_sec": 3.305,
+          "ctrl_switches_per_sec": 1.245,
+          "flicker_reduction_pct": 62.33
+        },
+        "dynamic_segment_action_rates": {
+          "B0A": {
+            "segments": 265,
+            "emitted_expected_action": 262,
+            "rate_pct": 98.87
+          },
+          "B0B": {
+            "segments": 264,
+            "emitted_expected_action": 261,
+            "rate_pct": 98.86
+          },
+          "G10": {
+            "segments": 52,
+            "emitted_expected_action": 5,
+            "rate_pct": 9.62
+          },
+          "G11": {
+            "segments": 52,
+            "emitted_expected_action": 5,
+            "rate_pct": 9.62
+          }
+        },
+        "ipn_14x10_distribution": [
+          [
+            864,
+            12478,
+            509,
+            708,
+            387,
+            57,
+            2863,
+            3029,
+            727,
+            10812
+          ],
+          [
+            28752,
+            14949,
+            3167,
+            1255,
+            405,
+            83,
+            441,
+            206,
+            35,
+            1581
+          ],
+          [
+            1482,
+            15911,
+            2579,
+            26152,
+            75,
+            1011,
+            914,
+            213,
+            16,
+            2123
+          ],
+          [
+            1431,
+            653,
+            320,
+            105,
+            31,
+            4,
+            19,
+            2,
+            0,
+            121
+          ],
+          [
+            25,
+            570,
+            73,
+            1648,
+            9,
+            35,
+            46,
+            3,
+            0,
+            185
+          ],
+          [
+            38,
+            629,
+            12,
+            129,
+            22,
+            17,
+            740,
+            855,
+            0,
+            494
+          ],
+          [
+            44,
+            1568,
+            27,
+            39,
+            17,
+            7,
+            748,
+            301,
+            1,
+            206
+          ],
+          [
+            89,
+            1518,
+            38,
+            89,
+            11,
+            28,
+            783,
+            234,
+            21,
+            340
+          ],
+          [
+            60,
+            1327,
+            25,
+            39,
+            17,
+            14,
+            513,
+            301,
+            4,
+            304
+          ],
+          [
+            53,
+            866,
+            66,
+            112,
+            28,
+            56,
+            265,
+            1426,
+            0,
+            686
+          ],
+          [
+            1624,
+            479,
+            485,
+            133,
+            28,
+            0,
+            36,
+            2,
+            0,
+            147
+          ],
+          [
+            62,
+            481,
+            62,
+            2275,
+            6,
+            52,
+            56,
+            4,
+            0,
+            239
+          ],
+          [
+            24,
+            775,
+            61,
+            1636,
+            50,
+            12,
+            30,
+            107,
+            0,
+            290
+          ],
+          [
+            84,
+            1220,
+            118,
+            1197,
+            51,
+            9,
+            21,
+            95,
+            0,
+            303
+          ]
+        ],
+        "mean_infer_ms": 1.353,
+        "pipeline_fps": 52.3
+      }
+    }
+  }
+}

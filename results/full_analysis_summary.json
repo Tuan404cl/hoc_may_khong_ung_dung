@@ -1,77 +1,77 @@
 {
-  "dataset_total_samples": 6000,
+  "dataset_total_samples": 16500,
   "dataset_features": 66,
-  "dataset_groups": 50,
+  "dataset_groups": 8773,
   "models": {
     "knn": {
-      "model_name": "K-Nearest Neighbors (KNN, k=5)",
-      "accuracy": 0.9567,
-      "precision_macro": 0.9573,
-      "recall_macro": 0.9567,
-      "f1_macro": 0.9567,
-      "cv_accuracy_mean": 0.9502,
-      "cv_accuracy_std": 0.0078,
-      "cv_f1_mean": 0.9503,
-      "train_time_ms": 0.7,
-      "inference_per_sample_ms": 0.0309,
-      "single_inference_ms": 1.0042,
-      "test_samples": 1200
+      "model_name": "K-Nearest Neighbors (KNN, k=7)",
+      "accuracy": 0.9818,
+      "precision_macro": 0.9819,
+      "recall_macro": 0.9818,
+      "f1_macro": 0.9817,
+      "cv_accuracy_mean": 0.9781,
+      "cv_accuracy_std": 0.0025,
+      "cv_f1_mean": 0.9779,
+      "train_time_ms": 1.89,
+      "inference_per_sample_ms": 0.0337,
+      "single_inference_ms": 1.4307,
+      "test_samples": 3300
     },
     "dt": {
-      "model_name": "Decision Tree (CART, max_depth=12)",
-      "accuracy": 0.925,
-      "precision_macro": 0.926,
-      "recall_macro": 0.925,
-      "f1_macro": 0.9251,
-      "cv_accuracy_mean": 0.924,
-      "cv_accuracy_std": 0.0066,
-      "cv_f1_mean": 0.924,
-      "train_time_ms": 168.1,
-      "inference_per_sample_ms": 0.0004,
-      "single_inference_ms": 0.0683,
-      "test_samples": 1200
+      "model_name": "Decision Tree (CART, depth=10, leaf>=10)",
+      "accuracy": 0.9597,
+      "precision_macro": 0.9598,
+      "recall_macro": 0.9597,
+      "f1_macro": 0.9595,
+      "cv_accuracy_mean": 0.9578,
+      "cv_accuracy_std": 0.0034,
+      "cv_f1_mean": 0.9576,
+      "train_time_ms": 748.79,
+      "inference_per_sample_ms": 0.0003,
+      "single_inference_ms": 0.1043,
+      "test_samples": 3300
     },
     "nb": {
       "model_name": "Gaussian Naive Bayes (GNB)",
-      "accuracy": 0.86,
-      "precision_macro": 0.8757,
-      "recall_macro": 0.86,
-      "f1_macro": 0.8593,
-      "cv_accuracy_mean": 0.864,
-      "cv_accuracy_std": 0.0135,
-      "cv_f1_mean": 0.863,
-      "train_time_ms": 3.56,
-      "inference_per_sample_ms": 0.0016,
-      "single_inference_ms": 0.1673,
-      "test_samples": 1200
+      "accuracy": 0.9485,
+      "precision_macro": 0.9481,
+      "recall_macro": 0.9485,
+      "f1_macro": 0.9471,
+      "cv_accuracy_mean": 0.9458,
+      "cv_accuracy_std": 0.0024,
+      "cv_f1_mean": 0.9445,
+      "train_time_ms": 12.61,
+      "inference_per_sample_ms": 0.0083,
+      "single_inference_ms": 0.4922,
+      "test_samples": 3300
     },
     "lr": {
       "model_name": "Logistic Regression (Multinomial L2)",
-      "accuracy": 0.9742,
-      "precision_macro": 0.9744,
-      "recall_macro": 0.9742,
-      "f1_macro": 0.9742,
-      "cv_accuracy_mean": 0.9705,
-      "cv_accuracy_std": 0.0044,
-      "cv_f1_mean": 0.9705,
-      "train_time_ms": 150.71,
-      "inference_per_sample_ms": 0.0004,
-      "single_inference_ms": 0.0846,
-      "test_samples": 1200
+      "accuracy": 0.9821,
+      "precision_macro": 0.9821,
+      "recall_macro": 0.9821,
+      "f1_macro": 0.9821,
+      "cv_accuracy_mean": 0.9812,
+      "cv_accuracy_std": 0.0025,
+      "cv_f1_mean": 0.9811,
+      "train_time_ms": 824.83,
+      "inference_per_sample_ms": 0.0005,
+      "single_inference_ms": 0.1604,
+      "test_samples": 3300
     },
     "svm": {
       "model_name": "Support Vector Machine (RBF Kernel)",
-      "accuracy": 0.9792,
-      "precision_macro": 0.9793,
-      "recall_macro": 0.9792,
-      "f1_macro": 0.9792,
-      "cv_accuracy_mean": 0.9742,
-      "cv_accuracy_std": 0.0063,
-      "cv_f1_mean": 0.9742,
-      "train_time_ms": 826.05,
-      "inference_per_sample_ms": 0.0867,
-      "single_inference_ms": 1.5457,
-      "test_samples": 1200
+      "accuracy": 0.9861,
+      "precision_macro": 0.9862,
+      "recall_macro": 0.9861,
+      "f1_macro": 0.9861,
+      "cv_accuracy_mean": 0.9836,
+      "cv_accuracy_std": 0.0022,
+      "cv_f1_mean": 0.9837,
+      "train_time_ms": 3333.89,
+      "inference_per_sample_ms": 0.1376,
+      "single_inference_ms": 2.6341,
+      "test_samples": 3300
     }
   },
   "hyperparameters": {
@@ -85,22 +85,22 @@
         11
       ],
       "cv_acc_mean_pct": [
-        94.68,
-        95.03,
-        95.02,
-        94.73,
-        94.93,
-        95.02
+        97.82,
+        97.96,
+        97.87,
+        97.81,
+        97.69,
+        97.58
       ],
       "cv_acc_std_pct": [
-        0.62,
-        0.75,
-        0.78,
-        0.71,
-        0.7,
-        0.65
+        0.19,
+        0.2,
+        0.26,
+        0.25,
+        0.25,
+        0.23
       ],
-      "selected": 5
+      "selected": 7
     },
     "Decision Tree (max_depth)": {
       "params": [
@@ -113,54 +113,51 @@
         20
       ],
       "cv_acc_mean_pct": [
-        89.7,
-        92.28,
-        92.6,
-        92.48,
-        92.4,
-        92.5,
-        92.43
+        70.93,
+        93.84,
+        95.18,
+        95.78,
+        95.82,
+        95.82,
+        95.82
       ],
       "cv_acc_std_pct": [
-        0.66,
-        0.32,
-        0.48,
-        0.8,
-        0.66,
-        0.69,
-        0.72
+        0.17,
+        0.22,
+        0.53,
+        0.34,
+        0.41,
+        0.38,
+        0.39
       ],
-      "selected": 12
+      "selected": 10
     },
     "Naive Bayes (var_smoothing)": {
       "params": [
-        0.0001,
         0.001,
         0.01,
         0.05,
-        0.08,
-        0.2,
+        0.12,
+        0.25,
         0.5
       ],
       "cv_acc_mean_pct": [
-        87.45,
-        87.53,
-        87.4,
-        86.78,
-        86.4,
-        84.98,
-        81.55
+        94.88,
+        94.96,
+        94.85,
+        94.58,
+        93.88,
+        92.76
       ],
       "cv_acc_std_pct": [
-        1.52,
-        1.51,
-        1.35,
-        1.31,
-        1.35,
-        1.46,
-        1.62
+        0.37,
+        0.34,
+        0.37,
+        0.24,
+        0.18,
+        0.19
       ],
-      "selected": 0.08
+      "selected": 0.12
     },
     "Logistic Reg (C)": {
       "params": [
@@ -172,22 +169,22 @@
         15.0
       ],
       "cv_acc_mean_pct": [
-        96.67,
-        96.82,
-        97.07,
-        97.05,
-        96.98,
-        96.92
+        97.68,
+        98.02,
+        98.12,
+        98.12,
+        98.1,
+        98.05
       ],
       "cv_acc_std_pct": [
-        0.45,
-        0.39,
-        0.4,
-        0.44,
-        0.49,
-        0.6
+        0.24,
+        0.26,
+        0.25,
+        0.2,
+        0.2,
+        0.18
       ],
-      "selected": 1.5
+      "selected": 0.5
     },
     "SVM RBF (C)": {
       "params": [
@@ -198,20 +195,20 @@
         10.0
       ],
       "cv_acc_mean_pct": [
-        95.27,
-        96.3,
-        97.07,
-        97.37,
-        97.52
+        97.65,
+        98.1,
+        98.37,
+        98.57,
+        98.58
       ],
       "cv_acc_std_pct": [
-        0.8,
-        0.54,
-        0.53,
-        0.58,
-        0.58
+        0.28,
+        0.24,
+        0.22,
+        0.16,
+        0.23
       ],
-      "selected": 3.0
+      "selected": 1.0
     }
   },
   "ablation": [
@@ -220,223 +217,223 @@
       "Tier Key": "tier1_coords_40d",
       "Feature Tier": "Tier 1: Palm Coords (40D)",
       "Dim": 40,
-      "CV Accuracy (%)": 89.23,
-      "CV Std (%)": 0.78
+      "CV Accuracy (%)": 97.88,
+      "CV Std (%)": 0.29
     },
     {
       "Model Key": "KNN",
       "Tier Key": "tier2_coords_fingers_dist_56d",
       "Feature Tier": "Tier 2: +Fingers & Dist (56D)",
       "Dim": 56,
-      "CV Accuracy (%)": 93.93,
-      "CV Std (%)": 0.61
+      "CV Accuracy (%)": 97.96,
+      "CV Std (%)": 0.25
     },
     {
       "Model Key": "KNN",
       "Tier Key": "tier3_full_66d",
       "Feature Tier": "Tier 3: +Joint Angles (66D)",
       "Dim": 66,
-      "CV Accuracy (%)": 95.02,
-      "CV Std (%)": 0.78
+      "CV Accuracy (%)": 97.81,
+      "CV Std (%)": 0.25
     },
     {
       "Model Key": "DT",
       "Tier Key": "tier1_coords_40d",
       "Feature Tier": "Tier 1: Palm Coords (40D)",
       "Dim": 40,
-      "CV Accuracy (%)": 83.05,
-      "CV Std (%)": 1.61
+      "CV Accuracy (%)": 95.01,
+      "CV Std (%)": 0.37
     },
     {
       "Model Key": "DT",
       "Tier Key": "tier2_coords_fingers_dist_56d",
       "Feature Tier": "Tier 2: +Fingers & Dist (56D)",
       "Dim": 56,
-      "CV Accuracy (%)": 92.97,
-      "CV Std (%)": 0.4
+      "CV Accuracy (%)": 95.7,
+      "CV Std (%)": 0.52
     },
     {
       "Model Key": "DT",
       "Tier Key": "tier3_full_66d",
       "Feature Tier": "Tier 3: +Joint Angles (66D)",
       "Dim": 66,
-      "CV Accuracy (%)": 92.4,
-      "CV Std (%)": 0.66
+      "CV Accuracy (%)": 95.78,
+      "CV Std (%)": 0.34
     },
     {
       "Model Key": "NB",
       "Tier Key": "tier1_coords_40d",
       "Feature Tier": "Tier 1: Palm Coords (40D)",
       "Dim": 40,
-      "CV Accuracy (%)": 58.3,
-      "CV Std (%)": 2.37
+      "CV Accuracy (%)": 91.7,
+      "CV Std (%)": 0.27
     },
     {
       "Model Key": "NB",
       "Tier Key": "tier2_coords_fingers_dist_56d",
       "Feature Tier": "Tier 2: +Fingers & Dist (56D)",
       "Dim": 56,
-      "CV Accuracy (%)": 82.9,
-      "CV Std (%)": 1.88
+      "CV Accuracy (%)": 94.65,
+      "CV Std (%)": 0.24
     },
     {
       "Model Key": "NB",
       "Tier Key": "tier3_full_66d",
       "Feature Tier": "Tier 3: +Joint Angles (66D)",
       "Dim": 66,
-      "CV Accuracy (%)": 86.4,
-      "CV Std (%)": 1.35
+      "CV Accuracy (%)": 94.58,
+      "CV Std (%)": 0.24
     },
     {
       "Model Key": "LR",
       "Tier Key": "tier1_coords_40d",
       "Feature Tier": "Tier 1: Palm Coords (40D)",
       "Dim": 40,
-      "CV Accuracy (%)": 95.18,
-      "CV Std (%)": 0.31
+      "CV Accuracy (%)": 97.59,
+      "CV Std (%)": 0.24
     },
     {
       "Model Key": "LR",
       "Tier Key": "tier2_coords_fingers_dist_56d",
       "Feature Tier": "Tier 2: +Fingers & Dist (56D)",
       "Dim": 56,
-      "CV Accuracy (%)": 96.95,
-      "CV Std (%)": 0.59
+      "CV Accuracy (%)": 97.99,
+      "CV Std (%)": 0.22
     },
     {
       "Model Key": "LR",
       "Tier Key": "tier3_full_66d",
       "Feature Tier": "Tier 3: +Joint Angles (66D)",
       "Dim": 66,
-      "CV Accuracy (%)": 97.05,
-      "CV Std (%)": 0.44
+      "CV Accuracy (%)": 98.12,
+      "CV Std (%)": 0.25
     },
     {
       "Model Key": "SVM",
       "Tier Key": "tier1_coords_40d",
       "Feature Tier": "Tier 1: Palm Coords (40D)",
       "Dim": 40,
-      "CV Accuracy (%)": 96.17,
-      "CV Std (%)": 0.61
+      "CV Accuracy (%)": 98.5,
+      "CV Std (%)": 0.17
     },
     {
       "Model Key": "SVM",
       "Tier Key": "tier2_coords_fingers_dist_56d",
       "Feature Tier": "Tier 2: +Fingers & Dist (56D)",
       "Dim": 56,
-      "CV Accuracy (%)": 96.75,
-      "CV Std (%)": 0.61
+      "CV Accuracy (%)": 98.47,
+      "CV Std (%)": 0.19
     },
     {
       "Model Key": "SVM",
       "Tier Key": "tier3_full_66d",
       "Feature Tier": "Tier 3: +Joint Angles (66D)",
       "Dim": 66,
-      "CV Accuracy (%)": 97.42,
-      "CV Std (%)": 0.63
+      "CV Accuracy (%)": 98.36,
+      "CV Std (%)": 0.22
     }
   ],
   "feature_importance": {
     "top_permutation_features": [
       {
-        "feature": "lm3_v",
-        "drop_pct": 6.417
+        "feature": "dist_thumb_index_norm",
+        "drop_pct": 6.886
       },
       {
-        "feature": "pinch_index_vs_middle_ratio",
-        "drop_pct": 6.146
+        "feature": "pinky_ext",
+        "drop_pct": 5.034
+      },
+      {
+        "feature": "lm12_v",
+        "drop_pct": 4.534
+      },
+      {
+        "feature": "lm8_v",
+        "drop_pct": 4.064
+      },
+      {
+        "feature": "lm4_u",
+        "drop_pct": 2.644
+      },
+      {
+        "feature": "dist_thumb_middle_norm",
+        "drop_pct": 2.027
+      },
+      {
+        "feature": "lm3_v",
+        "drop_pct": 2.0
       },
       {
         "feature": "lm6_v",
-        "drop_pct": 4.479
+        "drop_pct": 1.659
       },
       {
-        "feature": "lm11_v",
-        "drop_pct": 3.948
+        "feature": "lm14_v",
+        "drop_pct": 1.606
       },
       {
-        "feature": "lm2_v",
-        "drop_pct": 3.562
-      },
-      {
-        "feature": "lm18_v",
-        "drop_pct": 2.792
-      },
-      {
-        "feature": "lm20_v",
-        "drop_pct": 2.719
-      },
-      {
-        "feature": "middle_up",
-        "drop_pct": 2.552
-      },
-      {
-        "feature": "lm3_u",
-        "drop_pct": 2.542
-      },
-      {
-        "feature": "lm5_v",
-        "drop_pct": 2.49
+        "feature": "lm17_u",
+        "drop_pct": 1.595
       }
     ],
     "top_gini_features": [
       {
-        "feature": "pinky_up",
-        "importance_pct": 17.901
+        "feature": "dist_thumb_index_norm",
+        "importance_pct": 12.36
       },
       {
-        "feature": "index_up",
-        "importance_pct": 10.308
+        "feature": "ring_ext",
+        "importance_pct": 10.148
       },
       {
-        "feature": "middle_up",
-        "importance_pct": 10.294
+        "feature": "thumb_ext",
+        "importance_pct": 9.701
       },
       {
-        "feature": "dist_thumb_middle_norm",
-        "importance_pct": 10.288
+        "feature": "dist_middle_ring_norm",
+        "importance_pct": 9.586
       },
       {
-        "feature": "lm4_u",
-        "importance_pct": 10.224
+        "feature": "pinky_ext",
+        "importance_pct": 9.581
       },
       {
-        "feature": "ring_up",
-        "importance_pct": 9.314
+        "feature": "dist_ring_pinky_norm",
+        "importance_pct": 9.54
       },
       {
-        "feature": "pinch_index_vs_middle_ratio",
-        "importance_pct": 7.998
+        "feature": "middle_ext",
+        "importance_pct": 9.451
       },
       {
-        "feature": "angle_cos_thumb_ip",
-        "importance_pct": 7.157
+        "feature": "angle_cos_index_pip",
+        "importance_pct": 9.121
       },
       {
         "feature": "thumb_outward_ratio",
-        "importance_pct": 2.623
+        "importance_pct": 8.516
       },
       {
-        "feature": "angle_cos_pinky_pip",
-        "importance_pct": 1.515
+        "feature": "index_tip_palm_ratio",
+        "importance_pct": 3.895
       }
     ]
   },
   "clusters": {
-    "pca_2d_explained_variance_pct": 31.82
+    "pca_2d_explained_variance_pct": 39.6
   },
   "misclassified_gallery_count": 8,
   "mcnemar_pvalues": {
-    "KNN_vs_DT": 0.000156,
+    "KNN_vs_DT": 0.0,
     "KNN_vs_NB": 0.0,
-    "KNN_vs_LR": 0.008641,
-    "KNN_vs_SVM": 4.2e-05,
-    "DT_vs_NB": 0.0,
+    "KNN_vs_LR": 1.0,
+    "KNN_vs_SVM": 0.020062,
+    "DT_vs_NB": 0.003693,
     "DT_vs_LR": 0.0,
     "DT_vs_SVM": 0.0,
     "NB_vs_LR": 0.0,
     "NB_vs_SVM": 0.0,
-    "LR_vs_SVM": 0.32694
+    "LR_vs_SVM": 0.047031
   },
   "smoothing_benchmark": {
     "raw": {

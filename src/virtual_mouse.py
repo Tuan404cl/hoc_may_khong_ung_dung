@@ -10,6 +10,12 @@ Supports independent execution and live hot-swapping across all 5 Machine Learni
   Key 'q' / ESC -> Exit
 """
 
+import os
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+os.environ.setdefault("GLOG_minloglevel", "2")
+os.environ.setdefault("ABSL_MIN_LOG_LEVEL", "2")
+
 import argparse
 import time
 from pathlib import Path
@@ -23,6 +29,7 @@ from src.config import (
     MIN_DETECTION_CONFIDENCE,
     MIN_TRACKING_CONFIDENCE,
     AVAILABLE_MODELS,
+    DEFAULT_INTERACTION_PROFILE,
     DEFAULT_MODEL_KEY,
     RESULTS_DIR,
 )
@@ -49,6 +56,7 @@ class TouchlessVirtualMouseApp:
         dry_run: bool = False,
         smoother_mode: str = "one_euro",
         use_roi: bool = True,
+        interaction_profile: str = DEFAULT_INTERACTION_PROFILE,
     ):
         self.camera_index = camera_index
         self.dry_run = dry_run
@@ -80,6 +88,7 @@ class TouchlessVirtualMouseApp:
             dry_run=dry_run,
             smoother_mode=smoother_mode,
             use_roi=use_roi,
+            interaction_profile=interaction_profile,
         )
         self.last_active_action: str = "NONE"
 
@@ -174,16 +183,16 @@ class TouchlessVirtualMouseApp:
         )
         cv2.putText(
             frame,
-            f"Mode: {mode_str} | Filter: {self.controller.smoother_mode.upper()} | Drag: {'ON' if self.controller.is_dragging else 'OFF'}",
+            f"Mode: {mode_str} | Prof: {self.controller.interaction_profile.upper()} | Filter: {self.controller.smoother_mode.upper()} | Drag: {'ON' if self.controller.is_dragging else 'OFF'}",
             (12, 86),
             cv2.FONT_HERSHEY_SIMPLEX,
-            0.48,
+            0.45,
             mode_color,
             2,
         )
         cv2.putText(
             frame,
-            "Hotkeys: [1]KNN [2]DT [3]NB [4]LR [5]SVM | [d]DryRun [s]Smoother [q]Quit",
+            "Hotkeys: [1..5]Model | [d]DryRun [m]Profile [s]Smoother [q]Quit",
             (12, h - 12),
             cv2.FONT_HERSHEY_SIMPLEX,
             0.45,
@@ -249,6 +258,9 @@ class TouchlessVirtualMouseApp:
                 self.switch_model(HOTKEY_TO_MODEL[key])
             elif key == ord("d"):
                 self.controller.set_dry_run(not self.controller.dry_run)
+            elif key == ord("m"):
+                next_p = "minimal" if self.controller.interaction_profile == "full" else "full"
+                self.controller.set_interaction_profile(next_p)
             elif key == ord("s"):
                 next_mode = "ema" if self.controller.smoother_mode == "one_euro" else "one_euro"
                 self.controller.set_smoother_mode(next_mode)
@@ -299,6 +311,13 @@ if __name__ == "__main__":
         help="Generate HUD preview image without opening webcam",
     )
     parser.add_argument(
+        "--profile",
+        type=str,
+        default=DEFAULT_INTERACTION_PROFILE,
+        choices=["full", "minimal"],
+        help="Interaction profile: 'full' (11 classes) or 'minimal' (Point/Pinch/Scroll/Idle)",
+    )
+    parser.add_argument(
         "--classic-cv",
         action="store_true",
         help="Use basic OpenCV window instead of the Always-On-Top Floating Windows Debug UI",
@@ -308,12 +327,14 @@ if __name__ == "__main__":
     if args.benchmark_demo:
         generate_demo_preview_image()
     else:
+        print(f"[App] Đang tải 5 mô hình ML (chọn: {args.model.upper()}) & khởi động giao diện Debug UI...", flush=True)
         app = TouchlessVirtualMouseApp(
             initial_model_key=args.model,
             camera_index=args.camera,
             dry_run=args.dry_run,
             smoother_mode=args.smoother,
             use_roi=not args.no_roi,
+            interaction_profile=args.profile,
         )
         if args.classic_cv:
             app.run_webcam()

@@ -46,9 +46,24 @@ ONE_EURO_MIN_CUTOFF: float = 1.2
 ONE_EURO_BETA: float = 0.015
 ONE_EURO_D_CUTOFF: float = 1.0
 CV_N_SPLITS: int = 5
-DEFAULT_MODEL_KEY: str = "svm"
+DEFAULT_MODEL_KEY: str = "lr"
 
-# 10 Orthogonal Natural Ergonomic Hand Pose Classes (Point & Pinch + Windows Touch)
+# Balanced v2.1 Interaction Safeguards & Profiles
+WRIST_VELOCITY_GATE_MAX: float = 2.5   # palm_ref / sec above which click/pinch/hold entry is locked
+PINCH_INDEX_MAX_RATIO: float = 0.42     # d(4,8)/palm_ref upper bound to accept PINCH_INDEX entry
+PINCH_MIDDLE_MAX_RATIO: float = 0.45    # d(4,12)/palm_ref upper bound to accept PINCH_MIDDLE right-click
+PINCH_RELEASE_RATIO: float = 0.44       # d(4,8)/palm_ref threshold for 1-frame tap pinch release
+DRAG_RELEASE_RATIO: float = 0.50        # Wider d(4,8)/palm_ref threshold to prevent accidental drag drop
+ZOOM_MIN_START_RATIO: float = 0.65      # Min d(4,8)/palm_ref to arm ZOOM_L_POSE anchor
+ZOOM_OUT_GRACE_SEC: float = 0.25        # Grace window after entering ZOOM_L_POSE to suppress pre-click ZOOM_OUT
+ZOOM_PINCH_SUPPRESS_RATIO: float = 0.45 # Suppress ZOOM_OUT if d(4,8)/palm_ref plunges into pinch zone during grace window
+INTERACTION_PROFILES: dict[str, frozenset[int]] = {
+    "full": frozenset(range(11)),
+    "minimal": frozenset({0, 1, 2, 3, 9, 10}),
+}
+DEFAULT_INTERACTION_PROFILE: str = "full"
+
+# 11 Natural Ergonomic Hand Pose Classes (10 Point & Pinch + Windows Touch poses + NO_GESTURE_IDLE)
 POSE_CLASSES: dict[int, str] = {
     0: "POINT_POSE",              # [0,1,0,0,0] Index finger pointing -> Cursor Move (+ Pinch-Approach Freeze)
     1: "PINCH_INDEX_POSE",        # Thumb+Index pinched, other fingers curled -> Tap=LeftClick, 2x=DoubleClick, Hold>=0.35s=Drag
@@ -60,7 +75,10 @@ POSE_CLASSES: dict[int, str] = {
     7: "OPEN_PALM_POSE",          # [1,1,1,1,1] All 5 fingers open -> Volume Up/Down & Win Widgets Swipe
     8: "SHAKA_BRIGHTNESS_POSE",   # [1,0,0,0,1] Thumb+Pinky extended -> Brightness Up/Down (zero conflict with Zoom)
     9: "FIST_IDLE_POSE",          # [0,0,0,0,0] Closed fist -> Safe Rest / Clutch (no OS action)
+    10: "NO_GESTURE_IDLE",        # Natural resting/transitional non-gesture hand -> Midas Touch Shield (no OS action)
 }
+
+IDLE_POSE_IDS: frozenset[int] = frozenset({9, 10})
 
 POSE_NAME_TO_ID: dict[str, int] = {v: k for k, v in POSE_CLASSES.items()}
 
@@ -75,6 +93,7 @@ POSE_GUIDE_VI: dict[int, tuple[str, str]] = {
     7: ("[1,1,1,1,1] Xòe 5 Ngón", "Lên/Xuống: Tăng/Giảm Âm lượng | Vuốt Phải: Widgets (Win+W)"),
     8: ("[1,0,0,0,1] Shaka (Cái+Út)", "Đưa Lên/Xuống: Tăng/Giảm Độ sáng màn hình +-10%"),
     9: ("[0,0,0,0,0] Nắm đấm", "Nghỉ tay an toàn (Clutch Idle) - khóa mọi lệnh OS"),
+    10: ("Tay nghỉ / Chuyển tiếp", "Không cử chỉ - chống chạm nhầm Midas Touch, khóa mọi lệnh OS"),
 }
 
 # 5 Independent Machine Learning Models required by the course syllabus

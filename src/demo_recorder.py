@@ -93,15 +93,16 @@ def render_hud_frame(
     cv2.rectangle(overlay, (0, h - bar_bottom_h), (w, h), (15, 23, 42), -1)
     cv2.addWeighted(overlay, 0.80, canvas, 0.20, 0, canvas)
 
-    mkey = info.get("model_key", "SVM")
-    mname = info.get("model_name", "Support Vector Machine")
+    mkey = info.get("model_key", "LR")
+    mname = info.get("model_name", "Logistic Regression")
+    prof = str(info.get("profile", "full")).upper()
     conf_pct = float(info.get("confidence", 0.0)) * 100.0
     pose_name = info.get("pose_name", "NO_HAND")
     action = info.get("action", "NONE")
 
     cv2.putText(
         canvas,
-        f"[{mkey}] {mname} | FPS: {fps:.1f}",
+        f"[{mkey}][{prof}] {mname} | FPS: {fps:.1f}",
         (12, 24),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.54,
@@ -207,8 +208,8 @@ def generate_demo_showcase(
 ) -> tuple[Path, Path]:
     """
     Generate an animated showcase video (`demo_showcase.mp4`) and lightweight GIF (`demo_showcase.gif`)
-    demonstrating all 10 orthogonal poses, live 5-Model Arena inference, ROI cursor path,
-    Hold Progress Ring, and Windows action triggers.
+    demonstrating all 11 poses (10 control gestures + NO_GESTURE_IDLE), live 5-Model Arena inference,
+    ROI cursor path, Hold Progress Ring, and Windows action triggers.
     """
     from src.virtual_mouse import TouchlessVirtualMouseApp
     from src.floating_ui import build_debug_telemetry
@@ -219,7 +220,7 @@ def generate_demo_showcase(
     app.controller.debouncer.time_fn = lambda: clock[0]
     app.controller.one_euro_smoother.time_fn = lambda: clock[0]
 
-    # Scripted realistic sequence covering all 10 classes + motions
+    # Scripted realistic sequence covering all 11 classes + motions
     sequence = [
         (0, (250, 290), (380, 270), 16, "1. POINT_POSE: Di chuot & Pinch Freeze"),
         (1, (380, 270), (380, 270), 6, "2. PINCH_INDEX: Cham nhanh = Left Click"),
@@ -227,12 +228,13 @@ def generate_demo_showcase(
         (1, (350, 295), (385, 310), 14, "   Giu >= 0.35s = Drag & Drop"),
         (2, (320, 300), (320, 300), 10, "3. PINCH_MIDDLE: Right Click"),
         (3, (320, 320), (320, 250), 12, "4. TWO_FINGER_SCROLL: Cuon trang Touchpad"),
-        (4, (320, 300), (320, 300), 12, "5. ZOOM_L_POSE: Khép/Mo Zoom In-Out"),
+        (4, (320, 300), (320, 300), 12, "5. ZOOM_L_POSE: Khep/Mo Zoom In-Out"),
         (5, (320, 325), (320, 255), 14, "6. THREE_FINGER: Win Task View / Hold Search"),
         (6, (275, 300), (365, 300), 14, "7. FOUR_FINGER: Virtual Desktop / Action Center"),
         (7, (320, 325), (320, 260), 12, "8. OPEN_PALM: Am luong / Widgets"),
         (8, (320, 325), (320, 260), 12, "9. SHAKA_BRIGHTNESS: Do sang man hinh"),
         (9, (320, 300), (320, 300), 10, "10. FIST_IDLE: Nghi tay an toan (Clutch)"),
+        (10, (320, 300), (320, 300), 10, "11. NO_GESTURE_IDLE: Chong cham nham Midas Touch"),
     ]
 
     recorder = FrameVideoRecorder()

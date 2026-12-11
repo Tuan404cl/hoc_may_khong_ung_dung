@@ -9,7 +9,7 @@ class LogisticRegressionModelModule(BaseGestureModelModule):
     model_display_name = "Logistic Regression (Multinomial L2)"
 
     def build_estimator(self):
-        return LogisticRegression(C=1.5, max_iter=1000, random_state=42)
+        return LogisticRegression(C=0.5, max_iter=1500, random_state=42)
 
 
 if __name__ == "__main__":

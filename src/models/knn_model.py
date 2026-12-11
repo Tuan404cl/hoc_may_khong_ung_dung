@@ -6,10 +6,10 @@ from src.models.base_evaluator import BaseGestureModelModule
 
 class KNNModelModule(BaseGestureModelModule):
     model_key = "knn"
-    model_display_name = "K-Nearest Neighbors (KNN, k=5)"
+    model_display_name = "K-Nearest Neighbors (KNN, k=7)"
 
     def build_estimator(self):
-        return KNeighborsClassifier(n_neighbors=5, weights="distance", metric="minkowski", p=2)
+        return KNeighborsClassifier(n_neighbors=7, weights="distance", metric="minkowski", p=2)
 
 
 if __name__ == "__main__":

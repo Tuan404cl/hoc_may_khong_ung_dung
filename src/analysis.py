@@ -57,31 +57,39 @@ def run_hyperparameter_study(df: pd.DataFrame, results_dir: Path = RESULTS_DIR) 
     grids = {
         "KNN (n_neighbors)": {
             "params": [1, 3, 5, 7, 9, 11],
-            "chosen": 5,
+            "chosen": 7,
             "fn": lambda p: (lambda: KNeighborsClassifier(n_neighbors=p, weights="distance")),
             "log_x": False,
         },
         "Decision Tree (max_depth)": {
             "params": [4, 6, 8, 10, 12, 16, 20],
-            "chosen": 12,
-            "fn": lambda p: (lambda: DecisionTreeClassifier(criterion="gini", max_depth=p, min_samples_split=4, random_state=42)),
+            "chosen": 10,
+            "fn": lambda p: (
+                lambda: DecisionTreeClassifier(
+                    criterion="gini",
+                    max_depth=p,
+                    min_samples_leaf=10,
+                    min_samples_split=20,
+                    random_state=42,
+                )
+            ),
             "log_x": False,
         },
         "Naive Bayes (var_smoothing)": {
-            "params": [1e-4, 1e-3, 1e-2, 0.05, 0.08, 0.2, 0.5],
-            "chosen": 0.08,
+            "params": [1e-3, 1e-2, 0.05, 0.12, 0.25, 0.5],
+            "chosen": 0.12,
             "fn": lambda p: (lambda: GaussianNB(var_smoothing=p)),
             "log_x": True,
         },
         "Logistic Reg (C)": {
             "params": [0.05, 0.2, 0.5, 1.5, 5.0, 15.0],
-            "chosen": 1.5,
-            "fn": lambda p: (lambda: LogisticRegression(C=p, max_iter=1000, random_state=42)),
+            "chosen": 0.5,
+            "fn": lambda p: (lambda: LogisticRegression(C=p, max_iter=1500, random_state=42)),
             "log_x": True,
         },
         "SVM RBF (C)": {
             "params": [0.2, 0.5, 1.0, 3.0, 10.0],
-            "chosen": 3.0,
+            "chosen": 1.0,
             "fn": lambda p: (lambda: SVC(kernel="rbf", C=p, gamma="scale", random_state=42)),
             "log_x": True,
         },
@@ -229,11 +237,13 @@ def run_feature_importance_study(df: pd.DataFrame, results_dir: Path = RESULTS_D
     X_tr = scaler.fit_transform(X[tr_idx])
     X_te = scaler.transform(X[te_idx])
 
-    lr = LogisticRegression(C=1.5, max_iter=1000, random_state=42).fit(X_tr, y[tr_idx])
+    lr = LogisticRegression(C=0.5, max_iter=1500, random_state=42).fit(X_tr, y[tr_idx])
     perm = permutation_importance(lr, X_te, y[te_idx], n_repeats=8, random_state=42, n_jobs=-1)
     perm_idx = np.argsort(perm.importances_mean)[::-1][:15]
 
-    dt = DecisionTreeClassifier(criterion="gini", max_depth=12, min_samples_split=4, random_state=42).fit(X_tr, y[tr_idx])
+    dt = DecisionTreeClassifier(
+        criterion="gini", max_depth=10, min_samples_leaf=10, min_samples_split=20, random_state=42
+    ).fit(X_tr, y[tr_idx])
     gini_idx = np.argsort(dt.feature_importances_)[::-1][:15]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.5))
@@ -271,9 +281,9 @@ def run_feature_importance_study(df: pd.DataFrame, results_dir: Path = RESULTS_D
 
 
 def run_cluster_visualization(df: pd.DataFrame, results_dir: Path = RESULTS_DIR) -> dict:
-    """Generate 2D PCA and 2D t-SNE projections of the 10-class 66-D feature space."""
+    """Generate 2D PCA and 2D t-SNE projections of the 11-class 66-D feature space."""
     feature_cols = get_feature_names()
-    # Stratified sample of 1,500 points for crisp t-SNE runtime and clear scatter plot
+    # Stratified sample of ~1,650 points for crisp t-SNE runtime and clear scatter plot
     sample_df = pd.concat(
         [g.sample(n=min(150, len(g)), random_state=42) for _, g in df.groupby("label")],
         ignore_index=True,
@@ -287,14 +297,14 @@ def run_cluster_visualization(df: pd.DataFrame, results_dir: Path = RESULTS_DIR)
     tsne = TSNE(n_components=2, perplexity=30, max_iter=600, init="pca", learning_rate="auto", random_state=42)
     X_tsne = tsne.fit_transform(X)
 
-    cmap = plt.get_cmap("tab10")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6.5))
+    cmap = plt.get_cmap("tab20")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.5, 6.5))
 
     for cid, cname in POSE_CLASSES.items():
         mask = y == cid
         short = f"{cid}: {cname.replace('_POSE', '')}"
-        ax1.scatter(X_pca[mask, 0], X_pca[mask, 1], s=14, alpha=0.72, color=cmap(cid), label=short)
-        ax2.scatter(X_tsne[mask, 0], X_tsne[mask, 1], s=14, alpha=0.72, color=cmap(cid), label=short)
+        ax1.scatter(X_pca[mask, 0], X_pca[mask, 1], s=14, alpha=0.72, color=cmap(cid % 20), label=short)
+        ax2.scatter(X_tsne[mask, 0], X_tsne[mask, 1], s=14, alpha=0.72, color=cmap(cid % 20), label=short)
 
     var_sum = 100.0 * float(np.sum(pca.explained_variance_ratio_))
     ax1.set_title(f"2D PCA Projection (Explained Variance: {var_sum:.1f}%)", fontsize=11.5, fontweight="bold")
@@ -302,7 +312,7 @@ def run_cluster_visualization(df: pd.DataFrame, results_dir: Path = RESULTS_DIR)
     ax1.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]*100:.1f}%)")
     ax1.grid(True, linestyle="--", alpha=0.35)
 
-    ax2.set_title("2D t-SNE Manifold Projection (10 Orthogonal Gesture Classes)", fontsize=11.5, fontweight="bold")
+    ax2.set_title(f"2D t-SNE Manifold Projection ({len(POSE_CLASSES)} Hand Pose Classes)", fontsize=11.5, fontweight="bold")
     ax2.set_xlabel("t-SNE Dim 1")
     ax2.set_ylabel("t-SNE Dim 2")
     ax2.grid(True, linestyle="--", alpha=0.35)

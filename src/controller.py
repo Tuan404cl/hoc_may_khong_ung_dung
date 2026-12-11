@@ -30,9 +30,19 @@ from src.config import (
     ONE_EURO_MIN_CUTOFF,
     ONE_EURO_BETA,
     ONE_EURO_D_CUTOFF,
+    WRIST_VELOCITY_GATE_MAX,
+    PINCH_INDEX_MAX_RATIO,
+    PINCH_MIDDLE_MAX_RATIO,
+    PINCH_RELEASE_RATIO,
+    DRAG_RELEASE_RATIO,
+    ZOOM_MIN_START_RATIO,
+    ZOOM_OUT_GRACE_SEC,
+    ZOOM_PINCH_SUPPRESS_RATIO,
+    INTERACTION_PROFILES,
+    DEFAULT_INTERACTION_PROFILE,
     POSE_CLASSES,
 )
-from src.features import euclidean_distance
+from src.features import euclidean_distance, soft_finger_extensions
 from src.smoothing import CursorSmoother, OneEuroCursorSmoother
 
 __all__ = ["CursorSmoother", "OneEuroCursorSmoother", "ActionDebouncer", "VirtualMouseController"]
@@ -59,7 +69,7 @@ class ActionDebouncer:
 
 class VirtualMouseController:
     """
-    Maps the 10 stabilized Natural Ergonomic Hand Poses + Temporal States into System Actions:
+    Maps the 11 stabilized Natural Ergonomic Hand Poses + Temporal States into System Actions:
     - 0: POINT_POSE              -> CURSOR_MOVE (One-Euro / EMA + Pinch-Approach Freeze + Active ROI)
     - 1: PINCH_INDEX_POSE        -> Quick Tap=LEFT_CLICK, Double Tap=DOUBLE_CLICK, Hold>=0.35s=DRAG_START/MOVE/RELEASE
     - 2: PINCH_MIDDLE_POSE       -> RIGHT_CLICK (latched once per pinch)
@@ -70,6 +80,7 @@ class VirtualMouseController:
     - 7: OPEN_PALM_POSE          -> VOLUME_INCREASE, VOLUME_DECREASE, WIN_WIDGETS_PANEL
     - 8: SHAKA_BRIGHTNESS_POSE   -> BRIGHTNESS_INCREASE, BRIGHTNESS_DECREASE (no Zoom conflict)
     - 9: FIST_IDLE_POSE          -> CLUTCH_IDLE (Safe Rest / Pause cursor)
+    - 10: NO_GESTURE_IDLE        -> NO_GESTURE_IDLE (Resting/Transitional Midas Touch Shield)
     """
 
     def __init__(
@@ -87,6 +98,12 @@ class VirtualMouseController:
         roi_margin_y: float = ROI_MARGIN_Y,
         min_confidence: float = MIN_ML_CONFIDENCE,
         hand_loss_grace_sec: float = HAND_LOSS_GRACE_SEC,
+        interaction_profile: str = DEFAULT_INTERACTION_PROFILE,
+        wrist_velocity_gate_max: float = WRIST_VELOCITY_GATE_MAX,
+        pinch_index_max_ratio: float = PINCH_INDEX_MAX_RATIO,
+        pinch_middle_max_ratio: float = PINCH_MIDDLE_MAX_RATIO,
+        enable_velocity_gate: bool = True,
+        enable_pinch_guard: bool = True,
     ):
         self.screen_width = int(screen_width)
         self.screen_height = int(screen_height)
@@ -102,6 +119,18 @@ class VirtualMouseController:
         self.roi_margin_y = float(np.clip(roi_margin_y, 0.0, 0.35))
         self.min_confidence = float(np.clip(min_confidence, 0.0, 0.99))
         self.hand_loss_grace_sec = max(float(hand_loss_grace_sec), 0.0)
+
+        self.interaction_profile = (
+            interaction_profile if interaction_profile in INTERACTION_PROFILES else DEFAULT_INTERACTION_PROFILE
+        )
+        self.wrist_velocity_gate_max = max(float(wrist_velocity_gate_max), 0.1)
+        self.pinch_index_max_ratio = max(float(pinch_index_max_ratio), 0.05)
+        self.pinch_middle_max_ratio = max(float(pinch_middle_max_ratio), 0.05)
+        self.enable_velocity_gate = bool(enable_velocity_gate)
+        self.enable_pinch_guard = bool(enable_pinch_guard)
+        self._prev_wrist_pos: Optional[tuple[float, float]] = None
+        self._prev_wrist_time: Optional[float] = None
+        self.last_wrist_velocity_norm: float = 0.0
 
         self.ema_smoother = CursorSmoother(alpha=SMOOTHING_ALPHA)
         self.one_euro_smoother = OneEuroCursorSmoother(
@@ -133,6 +162,7 @@ class VirtualMouseController:
         self.scroll_start: Optional[tuple[float, float]] = None
         self.motion_start_pos: Optional[tuple[float, float]] = None
         self.zoom_start_span: Optional[float] = None
+        self.zoom_enter_time: float = 0.0
         self.motion_pose_id: Optional[int] = None
         self.hold_start_time: float = 0.0
         self.hold_triggered: bool = False
@@ -189,6 +219,12 @@ class VirtualMouseController:
         self.roi_margin_x = float(np.clip(margin_x, 0.0, 0.35))
         self.roi_margin_y = float(np.clip(margin_x if margin_y is None else margin_y, 0.0, 0.35))
 
+    def set_interaction_profile(self, profile: str):
+        """Switch between 'full' (all 11 classes) and 'minimal' (Point/Pinch/Scroll/Idle)."""
+        if profile in INTERACTION_PROFILES and profile != self.interaction_profile:
+            self.interaction_profile = profile
+            self.reset_states()
+
     def get_roi_box(self) -> tuple[int, int, int, int]:
         """Return active control ROI (x1, y1, x2, y2) in camera pixel coordinates."""
         if not self.use_roi:
@@ -203,9 +239,50 @@ class VirtualMouseController:
         self.scroll_start = None
         self.motion_start_pos = None
         self.zoom_start_span = None
+        self.zoom_enter_time = 0.0
         self.hold_start_time = 0.0
         self.hold_triggered = False
         self.right_click_latched = False
+
+    def _complete_pinch_exit(self, now: float, result: dict, next_pose: Optional[int]) -> dict:
+        """Complete pinch exit (Drag Release vs Left/Double Click) and synchronize stabilizer."""
+        self.pinch_active = False
+        self._reset_motion_anchors()
+        if next_pose is not None:
+            self._candidate_pose = next_pose
+            self._candidate_streak = 1
+            self._confirmed_pose = next_pose
+            self.motion_pose_id = next_pose
+            result["pose_id"] = next_pose
+            result["pose_name"] = POSE_CLASSES.get(next_pose, "NO_HAND")
+        else:
+            self._candidate_pose = None
+            self._candidate_streak = 0
+            self._confirmed_pose = None
+            self.motion_pose_id = None
+            result["pose_id"] = None
+            result["pose_name"] = "TRANSITIONAL_RELEASE"
+
+        if self.is_dragging:
+            self._os_mouse_up()
+            self.is_dragging = False
+            self.pinch_anchor_cursor = None
+            result["drag_released"] = True
+            result["action"] = "DRAG_RELEASE"
+        else:
+            if self.pinch_anchor_cursor is not None:
+                self._os_move_to(*self.pinch_anchor_cursor)
+                result["cursor_pos"] = self.pinch_anchor_cursor
+            self.pinch_anchor_cursor = None
+            if now - self.last_pinch_tap_time <= DOUBLE_PINCH_WINDOW:
+                self._os_double_click()
+                self.last_pinch_tap_time = -1e9
+                result["action"] = "DOUBLE_CLICK"
+            else:
+                self._os_click("left")
+                self.last_pinch_tap_time = now
+                result["action"] = "LEFT_CLICK"
+        return result
 
     def reset_states(self):
         """Reset all stabilizer, pinch, smoother, and multi-frame motion tracking states."""
@@ -220,6 +297,9 @@ class VirtualMouseController:
         self._candidate_streak = 0
         self._confirmed_pose = None
         self.motion_pose_id = None
+        self._prev_wrist_pos = None
+        self._prev_wrist_time = None
+        self.last_wrist_velocity_norm = 0.0
         self._reset_motion_anchors()
 
     def map_to_screen(
@@ -272,6 +352,10 @@ class VirtualMouseController:
             "hold_progress": 0.0,
             "pinch_frozen": False,
             "confidence_gated": False,
+            "velocity_gated": False,
+            "pinch_guarded": False,
+            "wrist_velocity_norm": 0.0,
+            "profile": self.interaction_profile,
             "roi_box": self.get_roi_box(),
         }
 
@@ -289,6 +373,28 @@ class VirtualMouseController:
             return result
 
         self._hand_lost_since = None
+
+        palm_ref = max(euclidean_distance(landmarks_px[0], landmarks_px[9]), 1e-6)
+        wrist_xy = (float(landmarks_px[0][0]), float(landmarks_px[0][1]))
+        v_norm = 0.0
+        if self._prev_wrist_pos is not None and self._prev_wrist_time is not None:
+            dt = now - self._prev_wrist_time
+            if 1e-4 < dt <= 0.5:
+                v_norm = euclidean_distance(wrist_xy, self._prev_wrist_pos) / (palm_ref * dt)
+        self._prev_wrist_pos = wrist_xy
+        self._prev_wrist_time = now
+        self.last_wrist_velocity_norm = v_norm
+        result["wrist_velocity_norm"] = round(v_norm, 3)
+        is_fast_wrist = self.enable_velocity_gate and (v_norm > self.wrist_velocity_gate_max)
+
+        # Asymmetric Pinch Hysteresis Release: keep 3-frame ML confirmation to ENTER pinch,
+        # but release in 1 frame when thumb-index opens clearly past hysteresis threshold.
+        if self.pinch_active and pose_id != 1:
+            d48_ratio = euclidean_distance(landmarks_px[4], landmarks_px[8]) / palm_ref
+            release_ratio = DRAG_RELEASE_RATIO if self.is_dragging else PINCH_RELEASE_RATIO
+            if d48_ratio > release_ratio:
+                next_pose = pose_id if float(confidence) >= self.min_confidence else None
+                return self._complete_pinch_exit(now, result, next_pose=next_pose)
 
         # ML Confidence Gating: ignore low-confidence transitional predictions
         if float(confidence) < self.min_confidence:
@@ -320,28 +426,14 @@ class VirtualMouseController:
 
         # Handle exit from PINCH_INDEX_POSE (Class 1): Drag Release vs Tap Left/Double Click
         if self.pinch_active and active_pose != 1:
-            self.pinch_active = False
+            return self._complete_pinch_exit(now, result, next_pose=active_pose)
+
+        # Interaction Profile Filter (after pinch release so un-pinching never gets stuck)
+        allowed_poses = INTERACTION_PROFILES.get(self.interaction_profile, INTERACTION_PROFILES["full"])
+        if active_pose not in allowed_poses:
             self._reset_motion_anchors()
             self.motion_pose_id = active_pose
-            if self.is_dragging:
-                self._os_mouse_up()
-                self.is_dragging = False
-                self.pinch_anchor_cursor = None
-                result["drag_released"] = True
-                result["action"] = "DRAG_RELEASE"
-            else:
-                if self.pinch_anchor_cursor is not None:
-                    self._os_move_to(*self.pinch_anchor_cursor)
-                    result["cursor_pos"] = self.pinch_anchor_cursor
-                self.pinch_anchor_cursor = None
-                if now - self.last_pinch_tap_time <= DOUBLE_PINCH_WINDOW:
-                    self._os_double_click()
-                    self.last_pinch_tap_time = -1e9
-                    result["action"] = "DOUBLE_CLICK"
-                else:
-                    self._os_click("left")
-                    self.last_pinch_tap_time = now
-                    result["action"] = "LEFT_CLICK"
+            result["action"] = "PROFILE_IDLE"
             return result
 
         # Reset motion anchors if stabilized pose changed
@@ -351,7 +443,6 @@ class VirtualMouseController:
 
         index_tip = (float(landmarks_px[8][0]), float(landmarks_px[8][1]))
         palm_center = (float(landmarks_px[9][0]), float(landmarks_px[9][1]))
-        palm_ref = max(euclidean_distance(landmarks_px[0], landmarks_px[9]), 1e-6)
         scale_factor = float(np.clip(palm_ref / NOMINAL_PALM_REF_PX, 0.5, 2.2))
 
         v_thresh = VERTICAL_MOTION_THRESHOLD * scale_factor
@@ -383,6 +474,24 @@ class VirtualMouseController:
         # ---------------------------------------------------------------------
         if active_pose == 1:
             if not self.pinch_active:
+                d48_px = euclidean_distance(landmarks_px[4], landmarks_px[8])
+                d412_px = euclidean_distance(landmarks_px[4], landmarks_px[12])
+                pinch_idx_ratio = d48_px / palm_ref
+                f_ext = soft_finger_extensions(landmarks_px)
+                invalid_pinch_geom = (
+                    pinch_idx_ratio > self.pinch_index_max_ratio
+                    or (d412_px > 1e-6 and d48_px >= d412_px)
+                    or f_ext[2] >= 0.35
+                    or f_ext[3] >= 0.35
+                )
+                if self.enable_pinch_guard and invalid_pinch_geom:
+                    result["pinch_guarded"] = True
+                    result["action"] = "PINCH_GUARDED"
+                    return result
+                if is_fast_wrist:
+                    result["velocity_gated"] = True
+                    result["action"] = "VELOCITY_GATED"
+                    return result
                 self.pinch_active = True
                 self.pinch_start_time = now
                 if self.last_cursor_pos is None:
@@ -419,10 +528,20 @@ class VirtualMouseController:
         # CLASS 2: PINCH_MIDDLE_POSE -> Right Click (latched once per pinch)
         # ---------------------------------------------------------------------
         if active_pose == 2:
-            if not self.right_click_latched and self.debouncer.allow_action():
-                self._os_click("right")
-                self.right_click_latched = True
-                result["action"] = "RIGHT_CLICK"
+            if not self.right_click_latched:
+                pinch_mid_ratio = euclidean_distance(landmarks_px[4], landmarks_px[12]) / palm_ref
+                if self.enable_pinch_guard and pinch_mid_ratio > self.pinch_middle_max_ratio:
+                    result["pinch_guarded"] = True
+                    result["action"] = "PINCH_GUARDED"
+                    return result
+                if is_fast_wrist:
+                    result["velocity_gated"] = True
+                    result["action"] = "VELOCITY_GATED"
+                    return result
+                if self.debouncer.allow_action():
+                    self._os_click("right")
+                    self.right_click_latched = True
+                    result["action"] = "RIGHT_CLICK"
             return result
 
         # ---------------------------------------------------------------------
@@ -458,12 +577,22 @@ class VirtualMouseController:
         # ---------------------------------------------------------------------
         if active_pose == 4:
             d_4_8 = euclidean_distance(landmarks_px[4], landmarks_px[8])
+            d_4_8_ratio = d_4_8 / palm_ref
             if self.zoom_start_span is None:
+                if d_4_8_ratio < ZOOM_MIN_START_RATIO:
+                    return result
                 self.zoom_start_span = d_4_8
+                self.zoom_enter_time = now
                 result["action"] = "ZOOM_READY"
                 return result
 
             delta_d = d_4_8 - self.zoom_start_span
+            if (
+                delta_d < 0
+                and (now - self.zoom_enter_time) < ZOOM_OUT_GRACE_SEC
+                and d_4_8_ratio < ZOOM_PINCH_SUPPRESS_RATIO
+            ):
+                return result
             if abs(delta_d) >= zoom_thresh and self.debouncer.allow_action():
                 if delta_d > 0:
                     self._os_hotkey("ctrl", "+")
@@ -498,6 +627,7 @@ class VirtualMouseController:
                         result["action"] = "WIN_SHOW_DESKTOP"
                     self.motion_start_pos = palm_center
                     self.hold_start_time = now
+                    self.hold_triggered = True
                 return result
 
             if abs(dx) >= h_thresh and abs(dx) > abs(dy):
@@ -510,11 +640,14 @@ class VirtualMouseController:
                         result["action"] = "WIN_SWITCH_WINDOW_PREV"
                     self.motion_start_pos = palm_center
                     self.hold_start_time = now
+                    self.hold_triggered = True
                 return result
 
-            if math.hypot(dx, dy) >= static_jitter_thresh:
+            if is_fast_wrist or math.hypot(dx, dy) >= static_jitter_thresh:
                 self.hold_start_time = now
                 result["hold_progress"] = 0.0
+                if is_fast_wrist:
+                    result["velocity_gated"] = True
             elif not self.hold_triggered:
                 held = now - self.hold_start_time
                 result["hold_progress"] = float(np.clip(held / max(STATIC_HOLD_DURATION, 1e-6), 0.0, 1.0))
@@ -549,6 +682,7 @@ class VirtualMouseController:
                         result["action"] = "WIN_VIRTUAL_DESKTOP_LEFT"
                     self.motion_start_pos = palm_center
                     self.hold_start_time = now
+                    self.hold_triggered = True
                 return result
 
             if abs(dy) >= v_thresh and abs(dy) > abs(dx):
@@ -561,11 +695,14 @@ class VirtualMouseController:
                         result["action"] = "WIN_SNAP_MINIMIZE"
                     self.motion_start_pos = palm_center
                     self.hold_start_time = now
+                    self.hold_triggered = True
                 return result
 
-            if math.hypot(dx, dy) >= static_jitter_thresh:
+            if is_fast_wrist or math.hypot(dx, dy) >= static_jitter_thresh:
                 self.hold_start_time = now
                 result["hold_progress"] = 0.0
+                if is_fast_wrist:
+                    result["velocity_gated"] = True
             elif not self.hold_triggered:
                 held = now - self.hold_start_time
                 result["hold_progress"] = float(np.clip(held / max(STATIC_HOLD_DURATION, 1e-6), 0.0, 1.0))
@@ -634,6 +771,13 @@ class VirtualMouseController:
         # ---------------------------------------------------------------------
         if active_pose == 9:
             result["action"] = "CLUTCH_IDLE"
+            return result
+
+        # ---------------------------------------------------------------------
+        # CLASS 10: NO_GESTURE_IDLE -> Midas Touch Shield (Zero OS Actions)
+        # ---------------------------------------------------------------------
+        if active_pose == 10:
+            result["action"] = "NO_GESTURE_IDLE"
             return result
 
         return result

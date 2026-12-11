@@ -1,31 +1,31 @@
-# BỘ 15 CÂU HỎI PHẢN BIỆN & TRẢ LỜI MẪU (VNU-UET HMI)
+# BỘ 20 CÂU HỎI PHẢN BIỆN & TRẢ LỜI MẪU (VNU-UET HMI)
 
 1. **Vì sao không dùng Deep Learning (CNN/LSTM) mà dùng 5 thuật toán ML cổ điển?**  
-   - Đúng yêu cầu học phần (`KNN`, `DT`, `NB`, `LR`, `SVM`), đồng thời dữ liệu đầu vào đã được MediaPipe trích xuất thành 21 điểm mốc xương gọn nhẹ. Trên 66 đặc trưng hình học, `SVM` đạt **97.92%** và `LR` đạt **97.42%** với độ trễ chỉ **`0.0846 ms/frame`** trên CPU.
+   - Đúng yêu cầu học phần (`KNN`, `DT`, `NB`, `LR`, `SVM`), đồng thời dữ liệu đầu vào đã được MediaPipe trích xuất thành 21 điểm mốc xương gọn nhẹ. Trên 66 đặc trưng hình học liên tục, `SVM` đạt **97.94%** và `LR` đạt **97.58%** với độ trễ chỉ **`0.0952 ms/frame`** trên CPU.
 
 2. **Skeleton Leakage là gì và nhóm đã xử lý triệt để ra sao?**  
-   - Nếu sinh nhiều biến thể từ cùng một bàn tay gốc rồi chia `train_test_split` ngẫu nhiên, cùng một bàn tay sẽ lọt vào cả Train và Test gây ảo giác độ chính xác cao. Nhóm đã chia 4,787 bàn tay thật từ GitHub thành **50 nhóm `skeleton_group_id` tách biệt hoàn toàn trước khi tổng hợp** và dùng `StratifiedGroupKFold` cho cả Holdout và 5-Fold CV.
+   - Nếu nhiều mẫu của cùng một người dùng xuất hiện ở cả Train và Test, mô hình sẽ "học thuộc" tỷ lệ bàn tay người đó và cho điểm cao giả tạo. Nhóm trích xuất chỉ từ split `train` của HaGRIDv2: **`16,500` mẫu từ `8,979` người dùng thật (`user_id`) khác nhau**, tách biệt 100% khỏi 55,500 ảnh HaGRIDv2 Test & 52 video IPN Hand, và đánh giá bằng `StratifiedGroupKFold`.
 
-3. **Tại sao nâng cấp từ 54 lên 66 đặc trưng? Khác biệt lớn nhất là gì?**  
-   - Thứ nhất, hệ trục trực giao Gram-Schmidt $(\mathbf{u}, \mathbf{v})$ thay cho `x > x_17` giúp bất biến không chỉ với lật gương/tay trái-phải mà cả **góc xoay cổ tay $\pm 35^\circ$**. Thứ hai, bổ sung **10 góc gập khớp ($\cos\theta$)** và tỷ lệ `pinch_index_vs_middle_ratio` giúp phân biệt sắc nét `POINT_POSE`, `PINCH_INDEX` và `PINCH_MIDDLE`. Kết quả Ablation Study xác nhận độ chính xác Group-CV tăng rõ rệt từ 40D $\to$ 56D $\to$ 66D ở cả 5 mô hình.
+3. **Tại sao nâng cấp lên 66 đặc trưng liên tục hoàn toàn? Khác biệt lớn nhất là gì?**  
+   - Thứ nhất, hệ trục trực giao Gram-Schmidt $(\mathbf{u}, \mathbf{v})$ thay cho `x > x_17` giúp bất biến với cả lật gương/tay trái-phải và **góc xoay cổ tay $\pm 35^\circ$**. Thứ hai, nhóm thay thế 5 cờ nhị phân `0/1` cứng nhắc bằng **5 chỉ số duỗi ngón liên tục `soft_finger_extensions` ($\tanh \in [-1, 1]$)** cùng **10 góc gập khớp ($\cos\theta$)** và tỷ lệ `pinch_index_vs_middle_ratio`, giúp mô hình không bị gãy ngưỡng trên các bàn tay gập lửng ngoài đời.
 
-4. **Vì sao Naive Bayes chỉ đạt `86.00%` trong khi SVM đạt `97.92%`?**  
-   - Gaussian Naive Bayes giả định 66 đặc trưng độc lập có điều kiện với nhau. Thực tế 40 tọa độ khớp và 10 góc khớp tương quan rất mạnh, khiến các cặp có cấu hình ngón giống nhau (`FIST_IDLE` vs `PINCH_INDEX`, `POINT` vs `PINCH_MIDDLE`) bị nhiễu khi tính tích xác suất. Ngược lại `SVM (RBF)` học ranh giới phi tuyến trên không gian tương quan đầy đủ.
+4. **Vì sao Naive Bayes yếu hơn SVM/LR ở tầng 40D tọa độ nhưng lại tăng vọt khi lên 66 đặc trưng?**  
+   - Gaussian Naive Bayes giả định các đặc trưng độc lập có điều kiện với nhau. Trên 40 tọa độ khớp tương quan mạnh (Tier 1), giả định này bị vi phạm; khi bổ sung 5 chỉ số `soft_finger_extensions`, tỷ lệ khoảng cách và 10 góc gập khớp (Tier 3 = 66D), các lớp trở nên tách biệt rõ ràng giúp GNB đạt **`93.94%`**, vẫn thấp hơn `SVM` (**`97.94%`**) và `LR` (**`97.58%`**).
 
-5. **Tại sao Decision Tree đạt `92.50%`, thấp hơn LR (`97.42%`)?**  
-   - Cây quyết định CART chia không gian bằng các lát cắt song song trục tọa độ (axis-aligned), tạo biên bậc thang nên nhạy cảm khi bàn tay xoay nghiêng liên tục và tỷ lệ xương biến thiên.
+5. **Điểm hạn chế của Decision Tree (`94.36%`) so với Logistic Regression (`97.58%`) là gì?**  
+   - Cây quyết định CART chia không gian bằng các lát cắt song song trục tọa độ (axis-aligned), tạo biên bậc thang nên kém mượt hơn trước biến thiên liên tục của tỷ lệ bàn tay và góc xoay cổ tay. Khi được cắt tỉa chống overfitting (`max_depth=10, min_samples_leaf=10`) và dùng 66 đặc trưng liên tục, độ chính xác nhóm khó trên HaGRIDv2 của DT đã tăng mạnh từ `7.96%` lên `56.39%`.
 
-6. **Nếu chỉ chọn 1 mô hình để chạy thực tế trên laptop yếu, chọn SVM hay LR?**  
-   - Chọn **SVM** khi ưu tiên độ chính xác tối đa (`97.42%` CV), và chọn **Logistic Regression** khi ưu tiên độ trễ cực thấp (`0.0846 ms/frame`, nhanh hơn SVM ~15 lần mà Accuracy vẫn đạt `97.42%`, $p$-value McNemar không chênh lệch đáng kể).
+6. **Vì sao chọn Logistic Regression (`LR`) làm mô hình mặc định thay vì SVM dù SVM cao hơn ở Holdout CSV?**  
+   - Chọn mô hình mặc định dựa trên **kiểm chứng thực tế (Zero-Shot Benchmark)** chứ không nhìn mỗi CSV nội bộ: `LR` đạt độ chính xác HaGRIDv2 Raw cao nhất (**`90.38%`**), FPR trên `no_gesture` thấp nhất (**`13.33%`**), độ chính xác IPN Hand Semantic+Ctrl cao nhất (**`70.61%`**), phương sai 5-Fold CV nhỏ nhất (`0.17%`) và suy luận chỉ **`0.0952 ms/frame`** (~16.5× nhanh hơn `SVM`).
 
 7. **Làm sao biết sự chênh lệch giữa 5 mô hình không phải do may mắn ngẫu nhiên?**  
-   - Nhóm sử dụng đồng thời **5-Fold `StratifiedGroupKFold` CV (`mean ± std`)** và **kiểm định McNemar** trên cùng tập Test tách nhóm (`results/pareto_accuracy_latency.png`).
+   - Nhóm sử dụng đồng thời **5-Fold `StratifiedGroupKFold` CV (`mean ± std`)**, **kiểm định McNemar** trên tập Test tách nhóm (`results/pareto_accuracy_latency.png`), và kiểm chứng lại trên 55,500 ảnh Test HaGRIDv2 + 52 video IPN Hand.
 
 8. **One-Euro Filter tốt hơn EMA ($lpha=8$) của bài báo gốc ở điểm nào?**  
    - EMA cố định hệ số làm mượt nên mượt lúc đứng yên thì bị trễ lúc lia nhanh. One-Euro tự động hạ tần số cắt khi tốc độ thấp (hover jitter chỉ **`0.82 px`**) và nâng tần số cắt khi lia nhanh (step lag giảm từ **`204.8 px`** xuống **`16.7 px`**).
 
 9. **Làm sao chống lỗi "bấm nhầm / trôi chuột" (Midas Touch & Pinch Drift)?**  
-   - Kết hợp 4 lớp bảo vệ: (1) `FIST_IDLE_POSE` làm khóa nghỉ an toàn, (2) Temporal Stabilizer 3 frame + Confidence Gate `0.60`, (3) Pinch-Approach Freeze tự giảm cutoff khi ngón cái tiến sát ngón trỏ, và (4) **Pinch-Anchor Lock** giữ nguyên tọa độ bấm lúc chạm nhanh.
+   - Kết hợp 5 lớp bảo vệ: (1) Lớp `10: NO_GESTURE_IDLE` cho tay thả lỏng tự nhiên, (2) `FIST_IDLE_POSE` làm khóa nghỉ an toàn, (3) Temporal Stabilizer 3 frame + Confidence Gate `0.60`, (4) Pinch-Approach Freeze tự giảm cutoff khi ngón cái tiến sát ngón trỏ, và (5) **Pinch-Anchor Lock** giữ nguyên tọa độ bấm lúc chạm nhanh.
 
 10. **Nếu tay đang kéo thả (Drag) mà mất nhận diện 1–2 khung hình thì sao?**  
     - Cơ chế **Hand-Loss Grace Period (`150 ms`)** giữ trạng thái kéo thả an toàn qua các chớp mất tracking ngắn và chỉ nhả chuột an toàn nếu tay rời camera hẳn.
@@ -43,4 +43,19 @@
     - Thực thi chuẩn **ISO 9241-9** với 9 mục tiêu vòng tròn luân phiên để đo định lượng **Hit Rate (%)**, **Movement Time (ms)** và **Throughput (bits/s)** của thao tác Point & Pinch.
 
 15. **Kiểm chứng phần mềm được đảm bảo như thế nào?**  
-    - Toàn bộ tính chất bất biến (tịnh tiến, lật gương, xoay $\pm 25^\circ$), Group-CV 5 mô hình, máy trạng thái Controller, One-Euro, ROI, Confidence Gate và Demo HUD đều có Unit/Integration Tests tự động trong `tests/` chạy bằng `pytest`.
+    - Toàn bộ tính chất bất biến (tịnh tiến, lật gương, xoay $\pm 25^\circ$, `soft_finger_extensions`), Group-CV 5 mô hình (11 lớp), máy trạng thái Controller (gồm `NO_GESTURE_IDLE`), One-Euro, ROI, Confidence Gate và Real-World Benchmark đều có Unit/Integration Tests tự động trong `tests/` chạy bằng `pytest`.
+
+16. **Sim-to-Real Gap trên 55,500 ảnh HaGRIDv2 và 52 video IPN Hand cho thấy điều gì?**  
+    - Độ chính xác trên góc nhìn chuẩn giải phẫu đạt ~98.6%, nhưng giảm ở ~20.8% ảnh nghiêng nặng/bị che khuất hoặc khung hình mờ chuyển động webcam 30fps trên IPN Hand — chứng minh tầm quan trọng của Controller (`CONFIRM_FRAMES=3` + `MIN_ML_CONFIDENCE=0.60`), vốn giúp giảm >58% hiện tượng rung nhãn (*flicker*).
+
+17. **Overfitting ở phiên bản v1 xuất phát từ đâu và nhóm đã xử lý như thế nào ở v2?**  
+    - Xuất phát từ 3 nguyên nhân: (1) lọc trước dữ liệu train bằng điều kiện `fingers_up` nhị phân (*Selection-Bias*) khiến mô hình không học các góc nghiêng/gập lửng; (2) Class 1 (`PINCH_INDEX`) trộn 50% mẫu tổng hợp trực diện rộng tạo "hố hút OOD"; (3) thiếu lớp nền `no_gesture`. Phiên bản v2 bỏ lọc cứng, thay 5 bit nhị phân bằng `soft_finger_extensions` liên tục, đưa Class 1 về 85% `grip` thật + 15% chụm chặt, áp dụng Regularization cho cả 5 mô hình và bổ sung Lớp 10 `NO_GESTURE_IDLE`.
+
+18. **Tại sao phải thêm Lớp `10: NO_GESTURE_IDLE` khi đã có Confidence Gate `0.60` và `FIST_IDLE`?**  
+    - Với hệ phân loại đóng 10 lớp, các bàn tay thả lỏng/đưa ngang trong IPN `D0X` hoặc HaGRID `no_gesture` vẫn dễ rơi sâu vào một lớp điều khiển với xác suất >0.60 (gây `no_gesture` Gated FPR tới 82–99% ở v1). Bổ sung Lớp `10: NO_GESTURE_IDLE` từ 55,844 bàn tay không cử chỉ thật tạo một "vùng hấp thụ an toàn", kéo FPR xuống chỉ còn **`13.33%`** trên HaGRID `no_gesture` và **`7.71%`** (`Full`) / **`7.16%`** (`Minimal`) trên IPN `D0X` (`LR`).
+
+19. **Cách chia hành động của nhóm khác gì so với AirMouse, Proton, Ultraleap TouchFree và Apple visionOS?**  
+    - So với *AI Virtual Mouse* hay *kinivi* (chỉ 3–4 lệnh cơ bản, thiếu lớp nghỉ), hệ thống v2.1 cung cấp đủ 10 cử chỉ điều khiển + lớp `NO_GESTURE_IDLE`. So với *Proton* (dùng 2 tay dễ gây mỏi *Gorilla Arm*), hệ thống thao tác bằng **1 tay** theo chuẩn *Point & Pinch* (giống *AirMouse* / *visionOS* khi nén Click/Double-Click/Drag vào cùng động tác chụm cái–trỏ) kết hợp phân tầng số ngón của *Windows Precision Touchpad* và lớp nền `D0X` của *IPN Hand*, đồng thời hỗ trợ chế độ **Minimal Mouse** khi chỉ cần chuột cơ bản.
+
+20. **Wrist-Velocity Gate và Geometric Pinch Guard hoạt động ra sao để kéo giảm `D0X` FPR mà không ảnh hưởng tốc độ di chuột?**  
+    - *Wrist-Velocity Gate* đo vận tốc chuẩn hóa của cổ tay (`||LM0_t - LM0_{t-1}|| / (palm_ref * dt)`): nếu vượt **`2.5 palm_ref/s`** (tay đang đưa lên/hạ xuống), hệ thống chỉ khóa việc **bắt đầu** bấm/giữ rời rạc (`PINCH_INDEX`, `PINCH_MIDDLE`, `Static Hold`), hoàn toàn không cản `POINT_POSE` hay `DRAG_MOVE` đã giữ trước đó. Kết hợp với *Geometric Pinch Guard* (`d(4,8)/palm_ref <= 0.42`, `d(4,12)/palm_ref <= 0.45`), tỷ lệ chạm nhầm trên `D0X` ở `LR` giảm xuống **`7.71%`** (`Full`) và **`7.16%`** (`16.89` OS triggers/phút ở `Minimal`).
