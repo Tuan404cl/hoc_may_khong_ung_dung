@@ -4,8 +4,16 @@ pyautogui>=0.9.54
 screen-brightness-control>=0.22.0
 numpy>=1.24.0
 pandas>=2.0.0
+scipy>=1.11.0
 scikit-learn>=1.3.0
 matplotlib>=3.7.0
 seaborn>=0.12.0
+pillow>=10.0.0
 requests>=2.31.0
+tqdm>=4.66.0
+gdown>=5.2.0
+python-docx>=1.1.0
+python-pptx>=1.0.0
 pytest>=7.4.0
+# Optional GPU hand-tracker acceleration on Windows (falls back to CPU MediaPipe if absent):
+# onnxruntime-directml>=1.19.0

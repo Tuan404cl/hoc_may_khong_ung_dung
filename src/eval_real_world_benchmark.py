@@ -38,7 +38,11 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except ImportError:
+    def tqdm(iterable=None, *args, **kwargs):
+        return iterable
 
 from src.benchmark_datasets import (
     HAGRID_TEST_ROOT,
