@@ -1,0 +1,10 @@
+clip_id,label_type,label_key,n_frames,detected_frames,detection_rate_pct,primary_model,passed,prediction_detail,time_to_trigger_sec,spurious_trigger_count
+clip_0001,action,CURSOR_MOVE,132,132,100.0,lr,True,"{""NONE"": 2, ""CURSOR_MOVE"": 130}",0.061,0
+clip_0003,action,RIGHT_CLICK,133,133,100.0,lr,True,"{""NONE"": 126, ""CURSOR_MOVE"": 6, ""RIGHT_CLICK"": 1}",0.332,0
+clip_0004,action,SCROLL_VERTICAL,136,136,100.0,lr,True,"{""NONE"": 115, ""SCROLL_READY"": 1, ""SCROLL_VERTICAL"": 20}",0.593,0
+clip_0005,action,SCROLL_HORIZONTAL,133,133,100.0,lr,True,"{""NONE"": 102, ""SCROLL_READY"": 3, ""SCROLL_HORIZONTAL"": 17, ""SCROLL_VERTICAL"": 5, ""CURSOR_MOVE"": 6}",0.634,5
+clip_0006,action,ZOOM_IN,133,133,100.0,lr,True,"{""NONE"": 127, ""ZOOM_READY"": 1, ""ZOOM_OUT"": 2, ""ZOOM_IN"": 3}",2.477,2
+clip_0007,action,ZOOM_OUT,136,136,100.0,lr,True,"{""NONE"": 133, ""ZOOM_READY"": 1, ""ZOOM_OUT"": 2}",0.652,0
+clip_0008,action,LEFT_CLICK,133,133,100.0,lr,False,"{""NONE"": 133}",,0
+clip_0009,action,DOUBLE_CLICK,134,134,100.0,lr,False,"{""NONE"": 122, ""PINCH_HOLDING"": 5, ""DRAG_START"": 1, ""DRAG_MOVE"": 6}",,1
+clip_0010,action,DRAG_DROP,137,137,100.0,lr,True,"{""NONE"": 106, ""PINCH_HOLDING"": 7, ""DRAG_START"": 2, ""DRAG_MOVE"": 1, ""DRAG_RELEASE"": 1, ""NO_GESTURE_IDLE"": 20}",1.026,0

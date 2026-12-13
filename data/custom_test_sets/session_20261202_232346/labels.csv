@@ -1,0 +1,10 @@
+clip_id,video_relpath,label_type,label_key,pose_id,pose_name,action_name,fps,width,height,frame_count,duration_sec,mirrored,subject,lighting,notes,recorded_at
+clip_0001,clips/clip_0001_action_CURSOR_MOVE.mp4,action,CURSOR_MOVE,0,POINT_POSE,CURSOR_MOVE,32.895,640,480,132,4.013,True,Tuan,normal,,2026-12-02T23:24:43
+clip_0003,clips/clip_0003_action_RIGHT_CLICK.mp4,action,RIGHT_CLICK,2,PINCH_MIDDLE_POSE,RIGHT_CLICK,33.121,640,480,133,4.016,True,Tuan,normal,,2026-12-02T23:26:28
+clip_0004,clips/clip_0004_action_SCROLL_VERTICAL.mp4,action,SCROLL_VERTICAL,3,TWO_FINGER_SCROLL_POSE,SCROLL_VERTICAL,33.748,640,480,136,4.03,True,Tuan,normal,,2026-12-02T23:26:43
+clip_0005,clips/clip_0005_action_SCROLL_HORIZONTAL.mp4,action,SCROLL_HORIZONTAL,3,TWO_FINGER_SCROLL_POSE,SCROLL_HORIZONTAL,33.138,640,480,133,4.014,True,Tuan,normal,,2026-12-02T23:26:54
+clip_0006,clips/clip_0006_action_ZOOM_IN.mp4,action,ZOOM_IN,4,ZOOM_L_POSE,ZOOM_IN,33.111,640,480,133,4.017,True,Tuan,normal,,2026-12-02T23:27:09
+clip_0007,clips/clip_0007_action_ZOOM_OUT.mp4,action,ZOOM_OUT,4,ZOOM_L_POSE,ZOOM_OUT,33.753,640,480,136,4.029,True,Tuan,normal,,2026-12-02T23:27:20
+clip_0008,clips/clip_0008_action_LEFT_CLICK.mp4,action,LEFT_CLICK,1,PINCH_INDEX_POSE,LEFT_CLICK,33.219,640,480,133,4.004,True,Tuan,normal,,2026-12-02T23:27:33
+clip_0009,clips/clip_0009_action_DOUBLE_CLICK.mp4,action,DOUBLE_CLICK,1,PINCH_INDEX_POSE,DOUBLE_CLICK,33.431,640,480,134,4.008,True,Tuan,normal,,2026-12-02T23:27:43
+clip_0010,clips/clip_0010_action_DRAG_DROP.mp4,action,DRAG_DROP,1,PINCH_INDEX_POSE,DRAG_DROP,34.117,640,480,137,4.016,True,Tuan,normal,,2026-12-02T23:27:58

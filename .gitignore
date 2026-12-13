@@ -4,10 +4,3 @@ __pycache__/
 data/hagrid_v2_annotations.zip
 data/hagrid_annotations/
 data/benchmarks/
-results/recordings/
-data/custom_test_sets/
-data/user_settings.json
-results/custom_test_eval/
-
-backup_pre_gpu/
-models/*.onnx

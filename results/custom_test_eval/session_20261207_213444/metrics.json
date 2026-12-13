@@ -1,0 +1,5180 @@
+{
+  "session_name": "session_20261207_213444",
+  "dataset_dir": "data\\custom_test_sets\\session_20261207_213444",
+  "output_dir": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444",
+  "primary_model": "lr",
+  "total_clips": 36,
+  "pose_eval": {
+    "gesture_clip_count": 10,
+    "gesture_total_frames": 722,
+    "gesture_detected_frames": 722,
+    "present_pose_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "models": {
+      "knn": {
+        "model_name": "K-Nearest Neighbors (KNN)",
+        "frame_accuracy_pct": 74.65,
+        "macro_f1_pct": 72.8,
+        "clip_majority_accuracy_pct": 80.0,
+        "mean_confidence_pct": 93.73,
+        "hand_detection_rate_pct": 100.0,
+        "mean_ml_ms_per_frame": 0.505,
+        "per_class_recall_pct": {
+          "POINT_POSE": 100.0,
+          "PINCH_INDEX_POSE": 1.41,
+          "PINCH_MIDDLE_POSE": 84.42,
+          "TWO_FINGER_SCROLL_POSE": 0.0,
+          "ZOOM_L_POSE": 100.0,
+          "THREE_FINGER_POSE": 100.0,
+          "FOUR_FINGER_POSE": 100.0,
+          "OPEN_PALM_POSE": 100.0,
+          "SHAKA_BRIGHTNESS_POSE": 100.0,
+          "FIST_IDLE_POSE": 57.97
+        },
+        "confusion_matrix": [
+          [
+            76,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70
+          ],
+          [
+            12,
+            0,
+            65,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            72,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            75,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            40,
+            29
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "dt": {
+        "model_name": "Decision Tree",
+        "frame_accuracy_pct": 87.53,
+        "macro_f1_pct": 85.06,
+        "clip_majority_accuracy_pct": 90.0,
+        "mean_confidence_pct": 95.84,
+        "hand_detection_rate_pct": 100.0,
+        "mean_ml_ms_per_frame": 0.005,
+        "per_class_recall_pct": {
+          "POINT_POSE": 100.0,
+          "PINCH_INDEX_POSE": 100.0,
+          "PINCH_MIDDLE_POSE": 100.0,
+          "TWO_FINGER_SCROLL_POSE": 0.0,
+          "ZOOM_L_POSE": 100.0,
+          "THREE_FINGER_POSE": 100.0,
+          "FOUR_FINGER_POSE": 100.0,
+          "OPEN_PALM_POSE": 100.0,
+          "SHAKA_BRIGHTNESS_POSE": 100.0,
+          "FIST_IDLE_POSE": 73.91
+        },
+        "confusion_matrix": [
+          [
+            76,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            71,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            77,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            72,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            75,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            51,
+            15
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "nb": {
+        "model_name": "Gaussian Naive Bayes",
+        "frame_accuracy_pct": 81.72,
+        "macro_f1_pct": 78.99,
+        "clip_majority_accuracy_pct": 80.0,
+        "mean_confidence_pct": 99.66,
+        "hand_detection_rate_pct": 100.0,
+        "mean_ml_ms_per_frame": 0.016,
+        "per_class_recall_pct": {
+          "POINT_POSE": 100.0,
+          "PINCH_INDEX_POSE": 100.0,
+          "PINCH_MIDDLE_POSE": 100.0,
+          "TWO_FINGER_SCROLL_POSE": 0.0,
+          "ZOOM_L_POSE": 100.0,
+          "THREE_FINGER_POSE": 100.0,
+          "FOUR_FINGER_POSE": 100.0,
+          "OPEN_PALM_POSE": 100.0,
+          "SHAKA_BRIGHTNESS_POSE": 100.0,
+          "FIST_IDLE_POSE": 13.04
+        },
+        "confusion_matrix": [
+          [
+            76,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            71,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            77,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            72,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            75,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            9,
+            59
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "lr": {
+        "model_name": "Logistic Regression",
+        "frame_accuracy_pct": 87.4,
+        "macro_f1_pct": 84.95,
+        "clip_majority_accuracy_pct": 90.0,
+        "mean_confidence_pct": 93.89,
+        "hand_detection_rate_pct": 100.0,
+        "mean_ml_ms_per_frame": 0.006,
+        "per_class_recall_pct": {
+          "POINT_POSE": 100.0,
+          "PINCH_INDEX_POSE": 100.0,
+          "PINCH_MIDDLE_POSE": 100.0,
+          "TWO_FINGER_SCROLL_POSE": 0.0,
+          "ZOOM_L_POSE": 100.0,
+          "THREE_FINGER_POSE": 100.0,
+          "FOUR_FINGER_POSE": 100.0,
+          "OPEN_PALM_POSE": 100.0,
+          "SHAKA_BRIGHTNESS_POSE": 100.0,
+          "FIST_IDLE_POSE": 72.46
+        },
+        "confusion_matrix": [
+          [
+            76,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            71,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            77,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            72,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            75,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            50,
+            16
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      "svm": {
+        "model_name": "Support Vector Machine (SVM)",
+        "frame_accuracy_pct": 76.04,
+        "macro_f1_pct": 74.14,
+        "clip_majority_accuracy_pct": 80.0,
+        "mean_confidence_pct": 95.63,
+        "hand_detection_rate_pct": 100.0,
+        "mean_ml_ms_per_frame": 0.339,
+        "per_class_recall_pct": {
+          "POINT_POSE": 100.0,
+          "PINCH_INDEX_POSE": 1.41,
+          "PINCH_MIDDLE_POSE": 100.0,
+          "TWO_FINGER_SCROLL_POSE": 0.0,
+          "ZOOM_L_POSE": 100.0,
+          "THREE_FINGER_POSE": 100.0,
+          "FOUR_FINGER_POSE": 100.0,
+          "OPEN_PALM_POSE": 100.0,
+          "SHAKA_BRIGHTNESS_POSE": 100.0,
+          "FIST_IDLE_POSE": 55.07
+        },
+        "confusion_matrix": [
+          [
+            76,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70
+          ],
+          [
+            0,
+            0,
+            77,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            72,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            75,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            70,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            71,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            38,
+            31
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "no_gesture": {
+      "clip_count": 1,
+      "total_frames": 75,
+      "detected_frames": 75,
+      "hand_false_detection_rate_pct": 100.0,
+      "by_model": {
+        "knn": {
+          "raw_active_rate_pct": 5.33,
+          "gated_active_rate_pct": 0.0,
+          "os_trigger_rate_pct": 0.0,
+          "os_trigger_count": 0
+        },
+        "dt": {
+          "raw_active_rate_pct": 6.67,
+          "gated_active_rate_pct": 5.33,
+          "os_trigger_rate_pct": 0.0,
+          "os_trigger_count": 0
+        },
+        "nb": {
+          "raw_active_rate_pct": 37.33,
+          "gated_active_rate_pct": 37.33,
+          "os_trigger_rate_pct": 0.0,
+          "os_trigger_count": 0
+        },
+        "lr": {
+          "raw_active_rate_pct": 4.0,
+          "gated_active_rate_pct": 4.0,
+          "os_trigger_rate_pct": 0.0,
+          "os_trigger_count": 0
+        },
+        "svm": {
+          "raw_active_rate_pct": 0.0,
+          "gated_active_rate_pct": 0.0,
+          "os_trigger_rate_pct": 0.0,
+          "os_trigger_count": 0
+        }
+      }
+    },
+    "per_clip": [
+      {
+        "clip_id": "clip_0001",
+        "label_type": "pose",
+        "label_key": "POINT_POSE",
+        "pose_id": 0,
+        "n_frames": 76,
+        "detected_frames": 76,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 0,
+            "majority_pose_name": "POINT_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 0,
+            "majority_pose_name": "POINT_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9938
+          },
+          "nb": {
+            "majority_pose_id": 0,
+            "majority_pose_name": "POINT_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 0,
+            "majority_pose_name": "POINT_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9958
+          },
+          "svm": {
+            "majority_pose_id": 0,
+            "majority_pose_name": "POINT_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.8829
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0002",
+        "label_type": "pose",
+        "label_key": "PINCH_INDEX_POSE",
+        "pose_id": 1,
+        "n_frames": 71,
+        "detected_frames": 71,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 10,
+            "majority_pose_name": "NO_GESTURE_IDLE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 1.41,
+            "mean_confidence": 0.8664
+          },
+          "dt": {
+            "majority_pose_id": 1,
+            "majority_pose_name": "PINCH_INDEX_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.8451
+          },
+          "nb": {
+            "majority_pose_id": 1,
+            "majority_pose_name": "PINCH_INDEX_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 1,
+            "majority_pose_name": "PINCH_INDEX_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.7532
+          },
+          "svm": {
+            "majority_pose_id": 10,
+            "majority_pose_name": "NO_GESTURE_IDLE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 1.41,
+            "mean_confidence": 0.9022
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0003",
+        "label_type": "pose",
+        "label_key": "PINCH_MIDDLE_POSE",
+        "pose_id": 2,
+        "n_frames": 77,
+        "detected_frames": 77,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 2,
+            "majority_pose_name": "PINCH_MIDDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 84.42,
+            "mean_confidence": 0.5388
+          },
+          "dt": {
+            "majority_pose_id": 2,
+            "majority_pose_name": "PINCH_MIDDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "nb": {
+            "majority_pose_id": 2,
+            "majority_pose_name": "PINCH_MIDDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 2,
+            "majority_pose_name": "PINCH_MIDDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9767
+          },
+          "svm": {
+            "majority_pose_id": 2,
+            "majority_pose_name": "PINCH_MIDDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9773
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0004",
+        "label_type": "pose",
+        "label_key": "TWO_FINGER_SCROLL_POSE",
+        "pose_id": 3,
+        "n_frames": 72,
+        "detected_frames": 72,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 0.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 0.0,
+            "mean_confidence": 1.0
+          },
+          "nb": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 0.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 0.0,
+            "mean_confidence": 0.9997
+          },
+          "svm": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 0.0,
+            "mean_confidence": 0.9711
+          }
+        },
+        "svm_correct": false
+      },
+      {
+        "clip_id": "clip_0005",
+        "label_type": "pose",
+        "label_key": "ZOOM_L_POSE",
+        "pose_id": 4,
+        "n_frames": 70,
+        "detected_frames": 70,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 4,
+            "majority_pose_name": "ZOOM_L_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 4,
+            "majority_pose_name": "ZOOM_L_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9991
+          },
+          "nb": {
+            "majority_pose_id": 4,
+            "majority_pose_name": "ZOOM_L_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 4,
+            "majority_pose_name": "ZOOM_L_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9325
+          },
+          "svm": {
+            "majority_pose_id": 4,
+            "majority_pose_name": "ZOOM_L_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9761
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0006",
+        "label_type": "pose",
+        "label_key": "THREE_FINGER_POSE",
+        "pose_id": 5,
+        "n_frames": 75,
+        "detected_frames": 75,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "nb": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9996
+          },
+          "svm": {
+            "majority_pose_id": 5,
+            "majority_pose_name": "THREE_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9698
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0007",
+        "label_type": "pose",
+        "label_key": "FOUR_FINGER_POSE",
+        "pose_id": 6,
+        "n_frames": 70,
+        "detected_frames": 70,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 6,
+            "majority_pose_name": "FOUR_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 6,
+            "majority_pose_name": "FOUR_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9963
+          },
+          "nb": {
+            "majority_pose_id": 6,
+            "majority_pose_name": "FOUR_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 6,
+            "majority_pose_name": "FOUR_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9966
+          },
+          "svm": {
+            "majority_pose_id": 6,
+            "majority_pose_name": "FOUR_FINGER_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9751
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0008",
+        "label_type": "pose",
+        "label_key": "OPEN_PALM_POSE",
+        "pose_id": 7,
+        "n_frames": 71,
+        "detected_frames": 71,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 7,
+            "majority_pose_name": "OPEN_PALM_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 7,
+            "majority_pose_name": "OPEN_PALM_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "nb": {
+            "majority_pose_id": 7,
+            "majority_pose_name": "OPEN_PALM_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 7,
+            "majority_pose_name": "OPEN_PALM_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9653
+          },
+          "svm": {
+            "majority_pose_id": 7,
+            "majority_pose_name": "OPEN_PALM_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9796
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0009",
+        "label_type": "pose",
+        "label_key": "SHAKA_BRIGHTNESS_POSE",
+        "pose_id": 8,
+        "n_frames": 71,
+        "detected_frames": 71,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 8,
+            "majority_pose_name": "SHAKA_BRIGHTNESS_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "dt": {
+            "majority_pose_id": 8,
+            "majority_pose_name": "SHAKA_BRIGHTNESS_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "nb": {
+            "majority_pose_id": 8,
+            "majority_pose_name": "SHAKA_BRIGHTNESS_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 1.0
+          },
+          "lr": {
+            "majority_pose_id": 8,
+            "majority_pose_name": "SHAKA_BRIGHTNESS_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.9979
+          },
+          "svm": {
+            "majority_pose_id": 8,
+            "majority_pose_name": "SHAKA_BRIGHTNESS_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 100.0,
+            "mean_confidence": 0.98
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0010",
+        "label_type": "pose",
+        "label_key": "FIST_IDLE_POSE",
+        "pose_id": 9,
+        "n_frames": 69,
+        "detected_frames": 69,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "majority_pose_id": 9,
+            "majority_pose_name": "FIST_IDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 57.97,
+            "mean_confidence": 0.9964
+          },
+          "dt": {
+            "majority_pose_id": 9,
+            "majority_pose_name": "FIST_IDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 73.91,
+            "mean_confidence": 0.7352
+          },
+          "nb": {
+            "majority_pose_id": 10,
+            "majority_pose_name": "NO_GESTURE_IDLE",
+            "majority_correct": false,
+            "frame_accuracy_pct": 13.04,
+            "mean_confidence": 0.9645
+          },
+          "lr": {
+            "majority_pose_id": 9,
+            "majority_pose_name": "FIST_IDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 72.46,
+            "mean_confidence": 0.7556
+          },
+          "svm": {
+            "majority_pose_id": 9,
+            "majority_pose_name": "FIST_IDLE_POSE",
+            "majority_correct": true,
+            "frame_accuracy_pct": 55.07,
+            "mean_confidence": 0.9513
+          }
+        },
+        "svm_correct": true
+      },
+      {
+        "clip_id": "clip_0011",
+        "label_type": "pose",
+        "label_key": "NO_GESTURE",
+        "pose_id": -1,
+        "n_frames": 75,
+        "detected_frames": 75,
+        "detection_rate_pct": 100.0,
+        "models": {
+          "knn": {
+            "raw_active_frames": 4,
+            "gated_active_frames": 0,
+            "os_trigger_frames": 0
+          },
+          "dt": {
+            "raw_active_frames": 5,
+            "gated_active_frames": 4,
+            "os_trigger_frames": 0
+          },
+          "nb": {
+            "raw_active_frames": 28,
+            "gated_active_frames": 28,
+            "os_trigger_frames": 0
+          },
+          "lr": {
+            "raw_active_frames": 3,
+            "gated_active_frames": 3,
+            "os_trigger_frames": 0
+          },
+          "svm": {
+            "raw_active_frames": 0,
+            "gated_active_frames": 0,
+            "os_trigger_frames": 0
+          }
+        },
+        "svm_correct": false
+      }
+    ]
+  },
+  "action_eval": {
+    "action_clip_count": 25,
+    "by_model": {
+      "knn": {
+        "model_name": "K-Nearest Neighbors (KNN)",
+        "total_clips": 25,
+        "total_hits": 22,
+        "overall_hit_rate_pct": 88.0,
+        "spurious_clip_rate_pct": 28.0,
+        "mean_time_to_trigger_sec": 0.846,
+        "per_action": {
+          "CURSOR_MOVE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          },
+          "LEFT_CLICK": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "DOUBLE_CLICK": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "DRAG_DROP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.243
+          },
+          "RIGHT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.617
+          },
+          "SCROLL_VERTICAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.552
+          },
+          "SCROLL_HORIZONTAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.512
+          },
+          "ZOOM_IN": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.492
+          },
+          "ZOOM_OUT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.555
+          },
+          "WIN_TASK_VIEW": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.752
+          },
+          "WIN_SHOW_DESKTOP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.382
+          },
+          "WIN_SWITCH_WINDOW_NEXT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.838
+          },
+          "WIN_SWITCH_WINDOW_PREV": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.383
+          },
+          "WIN_SEARCH": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "WIN_VIRTUAL_DESKTOP_RIGHT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.629
+          },
+          "WIN_VIRTUAL_DESKTOP_LEFT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.361
+          },
+          "WIN_SNAP_MAXIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 0.758
+          },
+          "WIN_SNAP_MINIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.872
+          },
+          "WIN_ACTION_CENTER": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.935
+          },
+          "VOLUME_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.864
+          },
+          "VOLUME_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.473
+          },
+          "WIN_WIDGETS_PANEL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.665
+          },
+          "BRIGHTNESS_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.938
+          },
+          "BRIGHTNESS_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.621
+          },
+          "CLUTCH_IDLE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          }
+        },
+        "per_clip": [
+          {
+            "clip_id": "clip_0012",
+            "label_type": "action",
+            "label_key": "CURSOR_MOVE",
+            "expected_actions": [
+              "CURSOR_MOVE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CURSOR_MOVE": 92
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0013",
+            "label_type": "action",
+            "label_key": "LEFT_CLICK",
+            "expected_actions": [
+              "LEFT_CLICK"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 34,
+              "CURSOR_MOVE": 58,
+              "ZOOM_READY": 2,
+              "ZOOM_OUT": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0014",
+            "label_type": "action",
+            "label_key": "DOUBLE_CLICK",
+            "expected_actions": [
+              "DOUBLE_CLICK"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 20,
+              "CURSOR_MOVE": 74,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0015",
+            "label_type": "action",
+            "label_key": "DRAG_DROP",
+            "expected_actions": [
+              "DRAG_MOVE",
+              "DRAG_RELEASE",
+              "DRAG_START"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.243,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 12,
+              "CURSOR_MOVE": 34,
+              "PINCH_HOLDING": 9,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 23,
+              "DRAG_RELEASE": 1,
+              "NO_GESTURE_IDLE": 14
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0016",
+            "label_type": "action",
+            "label_key": "RIGHT_CLICK",
+            "expected_actions": [
+              "RIGHT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.617,
+            "n_frames": 91,
+            "detected_frames": 91,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 30,
+              "CURSOR_MOVE": 53,
+              "PINCH_GUARDED": 5,
+              "RIGHT_CLICK": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0018",
+            "label_type": "action",
+            "label_key": "SCROLL_VERTICAL",
+            "expected_actions": [
+              "SCROLL_VERTICAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.552,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 71,
+              "SCROLL_READY": 1,
+              "SCROLL_VERTICAL": 23
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0019",
+            "label_type": "action",
+            "label_key": "SCROLL_HORIZONTAL",
+            "expected_actions": [
+              "SCROLL_HORIZONTAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.512,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 65,
+              "SCROLL_READY": 1,
+              "SCROLL_HORIZONTAL": 28
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0020",
+            "label_type": "action",
+            "label_key": "ZOOM_IN",
+            "expected_actions": [
+              "ZOOM_IN"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.492,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_IN": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0021",
+            "label_type": "action",
+            "label_key": "ZOOM_OUT",
+            "expected_actions": [
+              "ZOOM_OUT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.555,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0022",
+            "label_type": "action",
+            "label_key": "WIN_TASK_VIEW",
+            "expected_actions": [
+              "WIN_TASK_VIEW"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.752,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_TASK_VIEW": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0023",
+            "label_type": "action",
+            "label_key": "WIN_SHOW_DESKTOP",
+            "expected_actions": [
+              "WIN_SHOW_DESKTOP"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.382,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SHOW_DESKTOP": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0024",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_NEXT",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_NEXT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.838,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_NEXT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0025",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_PREV",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_PREV"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.383,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 88,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SWITCH_WINDOW_PREV": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0026",
+            "label_type": "action",
+            "label_key": "WIN_SEARCH",
+            "expected_actions": [
+              "WIN_SEARCH"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "LEFT_CLICK": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 79,
+              "PINCH_GUARDED": 3,
+              "PINCH_HOLDING": 9,
+              "LEFT_CLICK": 1,
+              "SCROLL_READY": 1,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0027",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_RIGHT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_RIGHT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.629,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_VIRTUAL_DESKTOP_RIGHT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0028",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_LEFT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_LEFT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_ACTION_CENTER": 1
+            },
+            "time_to_trigger_sec": 1.361,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1,
+              "WIN_VIRTUAL_DESKTOP_LEFT": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0029",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MAXIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MAXIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SNAP_MINIMIZE": 1
+            },
+            "time_to_trigger_sec": 0.758,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 92,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 1,
+              "WIN_SNAP_MAXIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0030",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MINIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MINIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.872,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 94,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0031",
+            "label_type": "action",
+            "label_key": "WIN_ACTION_CENTER",
+            "expected_actions": [
+              "WIN_ACTION_CENTER"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.935,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0032",
+            "label_type": "action",
+            "label_key": "VOLUME_INCREASE",
+            "expected_actions": [
+              "VOLUME_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.864,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_INCREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0033",
+            "label_type": "action",
+            "label_key": "VOLUME_DECREASE",
+            "expected_actions": [
+              "VOLUME_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.473,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0034",
+            "label_type": "action",
+            "label_key": "WIN_WIDGETS_PANEL",
+            "expected_actions": [
+              "WIN_WIDGETS_PANEL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.665,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "OPEN_PALM_READY": 1,
+              "WIN_WIDGETS_PANEL": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0035",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_INCREASE",
+            "expected_actions": [
+              "BRIGHTNESS_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.938,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 77,
+              "NO_GESTURE_IDLE": 13,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_INCREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0036",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_DECREASE",
+            "expected_actions": [
+              "BRIGHTNESS_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.621,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0037",
+            "label_type": "action",
+            "label_key": "CLUTCH_IDLE",
+            "expected_actions": [
+              "CLUTCH_IDLE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CLUTCH_IDLE": 93
+            },
+            "drag_released": false
+          }
+        ]
+      },
+      "dt": {
+        "model_name": "Decision Tree",
+        "total_clips": 25,
+        "total_hits": 24,
+        "overall_hit_rate_pct": 96.0,
+        "spurious_clip_rate_pct": 28.0,
+        "mean_time_to_trigger_sec": 0.89,
+        "per_action": {
+          "CURSOR_MOVE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          },
+          "LEFT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.223
+          },
+          "DOUBLE_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.053
+          },
+          "DRAG_DROP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.285
+          },
+          "RIGHT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.617
+          },
+          "SCROLL_VERTICAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.552
+          },
+          "SCROLL_HORIZONTAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.512
+          },
+          "ZOOM_IN": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.492
+          },
+          "ZOOM_OUT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.555
+          },
+          "WIN_TASK_VIEW": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.752
+          },
+          "WIN_SHOW_DESKTOP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.382
+          },
+          "WIN_SWITCH_WINDOW_NEXT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.838
+          },
+          "WIN_SWITCH_WINDOW_PREV": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.383
+          },
+          "WIN_SEARCH": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "WIN_VIRTUAL_DESKTOP_RIGHT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.629
+          },
+          "WIN_VIRTUAL_DESKTOP_LEFT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.361
+          },
+          "WIN_SNAP_MAXIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 0.758
+          },
+          "WIN_SNAP_MINIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.872
+          },
+          "WIN_ACTION_CENTER": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.935
+          },
+          "VOLUME_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.864
+          },
+          "VOLUME_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.473
+          },
+          "WIN_WIDGETS_PANEL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.665
+          },
+          "BRIGHTNESS_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 2.368
+          },
+          "BRIGHTNESS_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.621
+          },
+          "CLUTCH_IDLE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          }
+        },
+        "per_clip": [
+          {
+            "clip_id": "clip_0012",
+            "label_type": "action",
+            "label_key": "CURSOR_MOVE",
+            "expected_actions": [
+              "CURSOR_MOVE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CURSOR_MOVE": 92
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0013",
+            "label_type": "action",
+            "label_key": "LEFT_CLICK",
+            "expected_actions": [
+              "LEFT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 3,
+            "spurious_actions": {
+              "ZOOM_OUT": 2,
+              "ZOOM_IN": 1
+            },
+            "time_to_trigger_sec": 1.223,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 24,
+              "CURSOR_MOVE": 56,
+              "ZOOM_READY": 4,
+              "ZOOM_OUT": 2,
+              "PINCH_HOLDING": 4,
+              "LEFT_CLICK": 2,
+              "ZOOM_IN": 1,
+              "NO_GESTURE_IDLE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0014",
+            "label_type": "action",
+            "label_key": "DOUBLE_CLICK",
+            "expected_actions": [
+              "DOUBLE_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 3,
+            "spurious_actions": {
+              "ZOOM_OUT": 1,
+              "LEFT_CLICK": 2
+            },
+            "time_to_trigger_sec": 1.053,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 14,
+              "CURSOR_MOVE": 70,
+              "ZOOM_READY": 2,
+              "ZOOM_OUT": 1,
+              "PINCH_HOLDING": 3,
+              "LEFT_CLICK": 2,
+              "NO_GESTURE_IDLE": 3,
+              "DOUBLE_CLICK": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0015",
+            "label_type": "action",
+            "label_key": "DRAG_DROP",
+            "expected_actions": [
+              "DRAG_MOVE",
+              "DRAG_RELEASE",
+              "DRAG_START"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": 1.285,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 23,
+              "CURSOR_MOVE": 18,
+              "PINCH_HOLDING": 13,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 36,
+              "DRAG_RELEASE": 1,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 1
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0016",
+            "label_type": "action",
+            "label_key": "RIGHT_CLICK",
+            "expected_actions": [
+              "RIGHT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.617,
+            "n_frames": 91,
+            "detected_frames": 91,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 35,
+              "CURSOR_MOVE": 51,
+              "PINCH_GUARDED": 2,
+              "RIGHT_CLICK": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0018",
+            "label_type": "action",
+            "label_key": "SCROLL_VERTICAL",
+            "expected_actions": [
+              "SCROLL_VERTICAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.552,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 71,
+              "SCROLL_READY": 1,
+              "SCROLL_VERTICAL": 23
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0019",
+            "label_type": "action",
+            "label_key": "SCROLL_HORIZONTAL",
+            "expected_actions": [
+              "SCROLL_HORIZONTAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.512,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 65,
+              "SCROLL_READY": 1,
+              "SCROLL_HORIZONTAL": 28
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0020",
+            "label_type": "action",
+            "label_key": "ZOOM_IN",
+            "expected_actions": [
+              "ZOOM_IN"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.492,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_IN": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0021",
+            "label_type": "action",
+            "label_key": "ZOOM_OUT",
+            "expected_actions": [
+              "ZOOM_OUT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.555,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0022",
+            "label_type": "action",
+            "label_key": "WIN_TASK_VIEW",
+            "expected_actions": [
+              "WIN_TASK_VIEW"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.752,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_TASK_VIEW": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0023",
+            "label_type": "action",
+            "label_key": "WIN_SHOW_DESKTOP",
+            "expected_actions": [
+              "WIN_SHOW_DESKTOP"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.382,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SHOW_DESKTOP": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0024",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_NEXT",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_NEXT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.838,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 23,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_NEXT": 1,
+              "NO_GESTURE_IDLE": 71
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0025",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_PREV",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_PREV"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.383,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 88,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SWITCH_WINDOW_PREV": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0026",
+            "label_type": "action",
+            "label_key": "WIN_SEARCH",
+            "expected_actions": [
+              "WIN_SEARCH"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": null,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 80,
+              "NO_GESTURE_IDLE": 14,
+              "THREE_FINGER_READY": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0027",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_RIGHT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_RIGHT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.629,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_VIRTUAL_DESKTOP_RIGHT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0028",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_LEFT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_LEFT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_ACTION_CENTER": 1
+            },
+            "time_to_trigger_sec": 1.361,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1,
+              "WIN_VIRTUAL_DESKTOP_LEFT": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0029",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MAXIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MAXIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SNAP_MINIMIZE": 1
+            },
+            "time_to_trigger_sec": 0.758,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 92,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 1,
+              "WIN_SNAP_MAXIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0030",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MINIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MINIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.872,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 94,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0031",
+            "label_type": "action",
+            "label_key": "WIN_ACTION_CENTER",
+            "expected_actions": [
+              "WIN_ACTION_CENTER"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.935,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0032",
+            "label_type": "action",
+            "label_key": "VOLUME_INCREASE",
+            "expected_actions": [
+              "VOLUME_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.864,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_INCREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0033",
+            "label_type": "action",
+            "label_key": "VOLUME_DECREASE",
+            "expected_actions": [
+              "VOLUME_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.473,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0034",
+            "label_type": "action",
+            "label_key": "WIN_WIDGETS_PANEL",
+            "expected_actions": [
+              "WIN_WIDGETS_PANEL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.665,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "OPEN_PALM_READY": 1,
+              "WIN_WIDGETS_PANEL": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0035",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_INCREASE",
+            "expected_actions": [
+              "BRIGHTNESS_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 2.368,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 91,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_INCREASE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0036",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_DECREASE",
+            "expected_actions": [
+              "BRIGHTNESS_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.621,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0037",
+            "label_type": "action",
+            "label_key": "CLUTCH_IDLE",
+            "expected_actions": [
+              "CLUTCH_IDLE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CLUTCH_IDLE": 93
+            },
+            "drag_released": false
+          }
+        ]
+      },
+      "nb": {
+        "model_name": "Gaussian Naive Bayes",
+        "total_clips": 25,
+        "total_hits": 23,
+        "overall_hit_rate_pct": 92.0,
+        "spurious_clip_rate_pct": 32.0,
+        "mean_time_to_trigger_sec": 0.885,
+        "per_action": {
+          "CURSOR_MOVE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          },
+          "LEFT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.223
+          },
+          "DOUBLE_CLICK": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "DRAG_DROP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.757
+          },
+          "RIGHT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.617
+          },
+          "SCROLL_VERTICAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.552
+          },
+          "SCROLL_HORIZONTAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.512
+          },
+          "ZOOM_IN": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.492
+          },
+          "ZOOM_OUT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.555
+          },
+          "WIN_TASK_VIEW": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.752
+          },
+          "WIN_SHOW_DESKTOP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.382
+          },
+          "WIN_SWITCH_WINDOW_NEXT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.838
+          },
+          "WIN_SWITCH_WINDOW_PREV": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.383
+          },
+          "WIN_SEARCH": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "WIN_VIRTUAL_DESKTOP_RIGHT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.629
+          },
+          "WIN_VIRTUAL_DESKTOP_LEFT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.361
+          },
+          "WIN_SNAP_MAXIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 0.758
+          },
+          "WIN_SNAP_MINIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.872
+          },
+          "WIN_ACTION_CENTER": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.935
+          },
+          "VOLUME_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.864
+          },
+          "VOLUME_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.473
+          },
+          "WIN_WIDGETS_PANEL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.665
+          },
+          "BRIGHTNESS_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.938
+          },
+          "BRIGHTNESS_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.621
+          },
+          "CLUTCH_IDLE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          }
+        },
+        "per_clip": [
+          {
+            "clip_id": "clip_0012",
+            "label_type": "action",
+            "label_key": "CURSOR_MOVE",
+            "expected_actions": [
+              "CURSOR_MOVE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CURSOR_MOVE": 92
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0013",
+            "label_type": "action",
+            "label_key": "LEFT_CLICK",
+            "expected_actions": [
+              "LEFT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": 1.223,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 15,
+              "CURSOR_MOVE": 67,
+              "ZOOM_READY": 2,
+              "ZOOM_OUT": 1,
+              "PINCH_HOLDING": 8,
+              "LEFT_CLICK": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0014",
+            "label_type": "action",
+            "label_key": "DOUBLE_CLICK",
+            "expected_actions": [
+              "DOUBLE_CLICK"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 3,
+            "spurious_actions": {
+              "ZOOM_OUT": 1,
+              "LEFT_CLICK": 2
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 4,
+              "CURSOR_MOVE": 74,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 1,
+              "PINCH_HOLDING": 14,
+              "LEFT_CLICK": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0015",
+            "label_type": "action",
+            "label_key": "DRAG_DROP",
+            "expected_actions": [
+              "DRAG_MOVE",
+              "DRAG_RELEASE",
+              "DRAG_START"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.757,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 4,
+              "CURSOR_MOVE": 42,
+              "CLUTCH_IDLE": 5,
+              "PINCH_HOLDING": 15,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 26,
+              "DRAG_RELEASE": 1
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0016",
+            "label_type": "action",
+            "label_key": "RIGHT_CLICK",
+            "expected_actions": [
+              "RIGHT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.617,
+            "n_frames": 91,
+            "detected_frames": 91,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 29,
+              "CURSOR_MOVE": 51,
+              "PINCH_GUARDED": 8,
+              "RIGHT_CLICK": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0018",
+            "label_type": "action",
+            "label_key": "SCROLL_VERTICAL",
+            "expected_actions": [
+              "SCROLL_VERTICAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.552,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 71,
+              "SCROLL_READY": 1,
+              "SCROLL_VERTICAL": 23
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0019",
+            "label_type": "action",
+            "label_key": "SCROLL_HORIZONTAL",
+            "expected_actions": [
+              "SCROLL_HORIZONTAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.512,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 65,
+              "SCROLL_READY": 1,
+              "SCROLL_HORIZONTAL": 28
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0020",
+            "label_type": "action",
+            "label_key": "ZOOM_IN",
+            "expected_actions": [
+              "ZOOM_IN"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.492,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_IN": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0021",
+            "label_type": "action",
+            "label_key": "ZOOM_OUT",
+            "expected_actions": [
+              "ZOOM_OUT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.555,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0022",
+            "label_type": "action",
+            "label_key": "WIN_TASK_VIEW",
+            "expected_actions": [
+              "WIN_TASK_VIEW"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.752,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_TASK_VIEW": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0023",
+            "label_type": "action",
+            "label_key": "WIN_SHOW_DESKTOP",
+            "expected_actions": [
+              "WIN_SHOW_DESKTOP"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.382,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SHOW_DESKTOP": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0024",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_NEXT",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_NEXT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.838,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_NEXT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0025",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_PREV",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_PREV"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.383,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 88,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SWITCH_WINDOW_PREV": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0026",
+            "label_type": "action",
+            "label_key": "WIN_SEARCH",
+            "expected_actions": [
+              "WIN_SEARCH"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "LEFT_CLICK": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 79,
+              "PINCH_GUARDED": 3,
+              "PINCH_HOLDING": 9,
+              "LEFT_CLICK": 1,
+              "SCROLL_READY": 1,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0027",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_RIGHT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_RIGHT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.629,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_VIRTUAL_DESKTOP_RIGHT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0028",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_LEFT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_LEFT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_ACTION_CENTER": 1
+            },
+            "time_to_trigger_sec": 1.361,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1,
+              "WIN_VIRTUAL_DESKTOP_LEFT": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0029",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MAXIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MAXIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SNAP_MINIMIZE": 1
+            },
+            "time_to_trigger_sec": 0.758,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 92,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 1,
+              "WIN_SNAP_MAXIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0030",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MINIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MINIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.872,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 94,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0031",
+            "label_type": "action",
+            "label_key": "WIN_ACTION_CENTER",
+            "expected_actions": [
+              "WIN_ACTION_CENTER"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.935,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0032",
+            "label_type": "action",
+            "label_key": "VOLUME_INCREASE",
+            "expected_actions": [
+              "VOLUME_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.864,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_INCREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0033",
+            "label_type": "action",
+            "label_key": "VOLUME_DECREASE",
+            "expected_actions": [
+              "VOLUME_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.473,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0034",
+            "label_type": "action",
+            "label_key": "WIN_WIDGETS_PANEL",
+            "expected_actions": [
+              "WIN_WIDGETS_PANEL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.665,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "OPEN_PALM_READY": 1,
+              "WIN_WIDGETS_PANEL": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0035",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_INCREASE",
+            "expected_actions": [
+              "BRIGHTNESS_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "DRAG_START": 1,
+              "DRAG_RELEASE": 1
+            },
+            "time_to_trigger_sec": 1.938,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 78,
+              "PINCH_HOLDING": 9,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 1,
+              "DRAG_RELEASE": 1,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_INCREASE": 3
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0036",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_DECREASE",
+            "expected_actions": [
+              "BRIGHTNESS_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.621,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0037",
+            "label_type": "action",
+            "label_key": "CLUTCH_IDLE",
+            "expected_actions": [
+              "CLUTCH_IDLE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CLUTCH_IDLE": 93
+            },
+            "drag_released": false
+          }
+        ]
+      },
+      "lr": {
+        "model_name": "Logistic Regression",
+        "total_clips": 25,
+        "total_hits": 24,
+        "overall_hit_rate_pct": 96.0,
+        "spurious_clip_rate_pct": 36.0,
+        "mean_time_to_trigger_sec": 0.89,
+        "per_action": {
+          "CURSOR_MOVE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          },
+          "LEFT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.223
+          },
+          "DOUBLE_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.053
+          },
+          "DRAG_DROP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.243
+          },
+          "RIGHT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.617
+          },
+          "SCROLL_VERTICAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.552
+          },
+          "SCROLL_HORIZONTAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.512
+          },
+          "ZOOM_IN": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.961
+          },
+          "ZOOM_OUT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.555
+          },
+          "WIN_TASK_VIEW": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.752
+          },
+          "WIN_SHOW_DESKTOP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.382
+          },
+          "WIN_SWITCH_WINDOW_NEXT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.838
+          },
+          "WIN_SWITCH_WINDOW_PREV": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.383
+          },
+          "WIN_SEARCH": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "WIN_VIRTUAL_DESKTOP_RIGHT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.629
+          },
+          "WIN_VIRTUAL_DESKTOP_LEFT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.361
+          },
+          "WIN_SNAP_MAXIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 0.758
+          },
+          "WIN_SNAP_MINIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.872
+          },
+          "WIN_ACTION_CENTER": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.935
+          },
+          "VOLUME_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.864
+          },
+          "VOLUME_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.473
+          },
+          "WIN_WIDGETS_PANEL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.665
+          },
+          "BRIGHTNESS_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.938
+          },
+          "BRIGHTNESS_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.621
+          },
+          "CLUTCH_IDLE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          }
+        },
+        "per_clip": [
+          {
+            "clip_id": "clip_0012",
+            "label_type": "action",
+            "label_key": "CURSOR_MOVE",
+            "expected_actions": [
+              "CURSOR_MOVE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CURSOR_MOVE": 92
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0013",
+            "label_type": "action",
+            "label_key": "LEFT_CLICK",
+            "expected_actions": [
+              "LEFT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": 1.223,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 29,
+              "CURSOR_MOVE": 55,
+              "ZOOM_READY": 2,
+              "ZOOM_OUT": 1,
+              "PINCH_HOLDING": 6,
+              "LEFT_CLICK": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0014",
+            "label_type": "action",
+            "label_key": "DOUBLE_CLICK",
+            "expected_actions": [
+              "DOUBLE_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "LEFT_CLICK": 2
+            },
+            "time_to_trigger_sec": 1.053,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 19,
+              "CURSOR_MOVE": 68,
+              "ZOOM_READY": 1,
+              "PINCH_HOLDING": 4,
+              "LEFT_CLICK": 2,
+              "DOUBLE_CLICK": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0015",
+            "label_type": "action",
+            "label_key": "DRAG_DROP",
+            "expected_actions": [
+              "DRAG_MOVE",
+              "DRAG_RELEASE",
+              "DRAG_START"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": 1.243,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 26,
+              "CURSOR_MOVE": 18,
+              "PINCH_HOLDING": 9,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 37,
+              "DRAG_RELEASE": 1,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 1
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0016",
+            "label_type": "action",
+            "label_key": "RIGHT_CLICK",
+            "expected_actions": [
+              "RIGHT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.617,
+            "n_frames": 91,
+            "detected_frames": 91,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 38,
+              "CURSOR_MOVE": 50,
+              "RIGHT_CLICK": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0018",
+            "label_type": "action",
+            "label_key": "SCROLL_VERTICAL",
+            "expected_actions": [
+              "SCROLL_VERTICAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.552,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 71,
+              "SCROLL_READY": 1,
+              "SCROLL_VERTICAL": 23
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0019",
+            "label_type": "action",
+            "label_key": "SCROLL_HORIZONTAL",
+            "expected_actions": [
+              "SCROLL_HORIZONTAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.512,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 65,
+              "SCROLL_READY": 1,
+              "SCROLL_HORIZONTAL": 28
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0020",
+            "label_type": "action",
+            "label_key": "ZOOM_IN",
+            "expected_actions": [
+              "ZOOM_IN"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.961,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 91,
+              "ZOOM_READY": 1,
+              "ZOOM_IN": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0021",
+            "label_type": "action",
+            "label_key": "ZOOM_OUT",
+            "expected_actions": [
+              "ZOOM_OUT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.555,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0022",
+            "label_type": "action",
+            "label_key": "WIN_TASK_VIEW",
+            "expected_actions": [
+              "WIN_TASK_VIEW"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.752,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_TASK_VIEW": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0023",
+            "label_type": "action",
+            "label_key": "WIN_SHOW_DESKTOP",
+            "expected_actions": [
+              "WIN_SHOW_DESKTOP"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.382,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SHOW_DESKTOP": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0024",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_NEXT",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_NEXT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.838,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_NEXT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0025",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_PREV",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_PREV"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.383,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 88,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SWITCH_WINDOW_PREV": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0026",
+            "label_type": "action",
+            "label_key": "WIN_SEARCH",
+            "expected_actions": [
+              "WIN_SEARCH"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "LEFT_CLICK": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 79,
+              "PINCH_GUARDED": 3,
+              "PINCH_HOLDING": 9,
+              "LEFT_CLICK": 1,
+              "SCROLL_READY": 1,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0027",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_RIGHT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_RIGHT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.629,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_VIRTUAL_DESKTOP_RIGHT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0028",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_LEFT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_LEFT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_ACTION_CENTER": 1
+            },
+            "time_to_trigger_sec": 1.361,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1,
+              "WIN_VIRTUAL_DESKTOP_LEFT": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0029",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MAXIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MAXIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SNAP_MINIMIZE": 1
+            },
+            "time_to_trigger_sec": 0.758,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 92,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 1,
+              "WIN_SNAP_MAXIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0030",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MINIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MINIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.872,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 94,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0031",
+            "label_type": "action",
+            "label_key": "WIN_ACTION_CENTER",
+            "expected_actions": [
+              "WIN_ACTION_CENTER"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.935,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0032",
+            "label_type": "action",
+            "label_key": "VOLUME_INCREASE",
+            "expected_actions": [
+              "VOLUME_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.864,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_INCREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0033",
+            "label_type": "action",
+            "label_key": "VOLUME_DECREASE",
+            "expected_actions": [
+              "VOLUME_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.473,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0034",
+            "label_type": "action",
+            "label_key": "WIN_WIDGETS_PANEL",
+            "expected_actions": [
+              "WIN_WIDGETS_PANEL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.665,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "OPEN_PALM_READY": 1,
+              "WIN_WIDGETS_PANEL": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0035",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_INCREASE",
+            "expected_actions": [
+              "BRIGHTNESS_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "DRAG_START": 1,
+              "DRAG_RELEASE": 1
+            },
+            "time_to_trigger_sec": 1.938,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 78,
+              "PINCH_HOLDING": 9,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 1,
+              "DRAG_RELEASE": 1,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_INCREASE": 3
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0036",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_DECREASE",
+            "expected_actions": [
+              "BRIGHTNESS_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.621,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0037",
+            "label_type": "action",
+            "label_key": "CLUTCH_IDLE",
+            "expected_actions": [
+              "CLUTCH_IDLE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CLUTCH_IDLE": 93
+            },
+            "drag_released": false
+          }
+        ]
+      },
+      "svm": {
+        "model_name": "Support Vector Machine (SVM)",
+        "total_clips": 25,
+        "total_hits": 23,
+        "overall_hit_rate_pct": 92.0,
+        "spurious_clip_rate_pct": 36.0,
+        "mean_time_to_trigger_sec": 0.874,
+        "per_action": {
+          "CURSOR_MOVE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          },
+          "LEFT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.223
+          },
+          "DOUBLE_CLICK": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "DRAG_DROP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.243
+          },
+          "RIGHT_CLICK": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.617
+          },
+          "SCROLL_VERTICAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.552
+          },
+          "SCROLL_HORIZONTAL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.512
+          },
+          "ZOOM_IN": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 1.748
+          },
+          "ZOOM_OUT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.555
+          },
+          "WIN_TASK_VIEW": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.752
+          },
+          "WIN_SHOW_DESKTOP": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.382
+          },
+          "WIN_SWITCH_WINDOW_NEXT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.838
+          },
+          "WIN_SWITCH_WINDOW_PREV": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.383
+          },
+          "WIN_SEARCH": {
+            "total_clips": 1,
+            "hits": 0,
+            "hit_rate_pct": 0.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": null
+          },
+          "WIN_VIRTUAL_DESKTOP_RIGHT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.629
+          },
+          "WIN_VIRTUAL_DESKTOP_LEFT": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.361
+          },
+          "WIN_SNAP_MAXIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 0.758
+          },
+          "WIN_SNAP_MINIMIZE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.872
+          },
+          "WIN_ACTION_CENTER": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.935
+          },
+          "VOLUME_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.864
+          },
+          "VOLUME_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.473
+          },
+          "WIN_WIDGETS_PANEL": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.665
+          },
+          "BRIGHTNESS_INCREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 100.0,
+            "mean_time_to_trigger_sec": 1.938
+          },
+          "BRIGHTNESS_DECREASE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.621
+          },
+          "CLUTCH_IDLE": {
+            "total_clips": 1,
+            "hits": 1,
+            "hit_rate_pct": 100.0,
+            "spurious_clip_rate_pct": 0.0,
+            "mean_time_to_trigger_sec": 0.085
+          }
+        },
+        "per_clip": [
+          {
+            "clip_id": "clip_0012",
+            "label_type": "action",
+            "label_key": "CURSOR_MOVE",
+            "expected_actions": [
+              "CURSOR_MOVE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CURSOR_MOVE": 92
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0013",
+            "label_type": "action",
+            "label_key": "LEFT_CLICK",
+            "expected_actions": [
+              "LEFT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": 1.223,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 12,
+              "CURSOR_MOVE": 71,
+              "ZOOM_READY": 2,
+              "ZOOM_OUT": 1,
+              "PINCH_HOLDING": 7,
+              "LEFT_CLICK": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0014",
+            "label_type": "action",
+            "label_key": "DOUBLE_CLICK",
+            "expected_actions": [
+              "DOUBLE_CLICK"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "ZOOM_OUT": 1,
+              "LEFT_CLICK": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 4,
+              "CURSOR_MOVE": 74,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 1,
+              "PINCH_HOLDING": 7,
+              "LEFT_CLICK": 1,
+              "NO_GESTURE_IDLE": 8
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0015",
+            "label_type": "action",
+            "label_key": "DRAG_DROP",
+            "expected_actions": [
+              "DRAG_MOVE",
+              "DRAG_RELEASE",
+              "DRAG_START"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "ZOOM_OUT": 1
+            },
+            "time_to_trigger_sec": 1.243,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 16,
+              "CURSOR_MOVE": 21,
+              "PINCH_HOLDING": 15,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 24,
+              "DRAG_RELEASE": 1,
+              "NO_GESTURE_IDLE": 14,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 1
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0016",
+            "label_type": "action",
+            "label_key": "RIGHT_CLICK",
+            "expected_actions": [
+              "RIGHT_CLICK"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.617,
+            "n_frames": 91,
+            "detected_frames": 91,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 28,
+              "CURSOR_MOVE": 52,
+              "PINCH_GUARDED": 8,
+              "RIGHT_CLICK": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0018",
+            "label_type": "action",
+            "label_key": "SCROLL_VERTICAL",
+            "expected_actions": [
+              "SCROLL_VERTICAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.552,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 71,
+              "SCROLL_READY": 1,
+              "SCROLL_VERTICAL": 23
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0019",
+            "label_type": "action",
+            "label_key": "SCROLL_HORIZONTAL",
+            "expected_actions": [
+              "SCROLL_HORIZONTAL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.512,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 65,
+              "SCROLL_READY": 1,
+              "SCROLL_HORIZONTAL": 28
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0020",
+            "label_type": "action",
+            "label_key": "ZOOM_IN",
+            "expected_actions": [
+              "ZOOM_IN"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 1.748,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 65,
+              "CURSOR_MOVE": 26,
+              "ZOOM_READY": 1,
+              "ZOOM_IN": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0021",
+            "label_type": "action",
+            "label_key": "ZOOM_OUT",
+            "expected_actions": [
+              "ZOOM_OUT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.555,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 40,
+              "ZOOM_READY": 1,
+              "ZOOM_OUT": 3,
+              "CURSOR_MOVE": 50
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0022",
+            "label_type": "action",
+            "label_key": "WIN_TASK_VIEW",
+            "expected_actions": [
+              "WIN_TASK_VIEW"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.752,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_TASK_VIEW": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0023",
+            "label_type": "action",
+            "label_key": "WIN_SHOW_DESKTOP",
+            "expected_actions": [
+              "WIN_SHOW_DESKTOP"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.382,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SHOW_DESKTOP": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0024",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_NEXT",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_NEXT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.838,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_NEXT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0025",
+            "label_type": "action",
+            "label_key": "WIN_SWITCH_WINDOW_PREV",
+            "expected_actions": [
+              "WIN_SWITCH_WINDOW_PREV"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SEARCH": 1
+            },
+            "time_to_trigger_sec": 1.383,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 88,
+              "THREE_FINGER_READY": 1,
+              "WIN_SEARCH": 1,
+              "WIN_SWITCH_WINDOW_PREV": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0026",
+            "label_type": "action",
+            "label_key": "WIN_SEARCH",
+            "expected_actions": [
+              "WIN_SEARCH"
+            ],
+            "hit": false,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "LEFT_CLICK": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "time_to_trigger_sec": null,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 79,
+              "PINCH_GUARDED": 3,
+              "PINCH_HOLDING": 9,
+              "LEFT_CLICK": 1,
+              "SCROLL_READY": 1,
+              "THREE_FINGER_READY": 1,
+              "WIN_SWITCH_WINDOW_PREV": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0027",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_RIGHT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_RIGHT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.629,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_VIRTUAL_DESKTOP_RIGHT": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0028",
+            "label_type": "action",
+            "label_key": "WIN_VIRTUAL_DESKTOP_LEFT",
+            "expected_actions": [
+              "WIN_VIRTUAL_DESKTOP_LEFT"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_ACTION_CENTER": 1
+            },
+            "time_to_trigger_sec": 1.361,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1,
+              "WIN_VIRTUAL_DESKTOP_LEFT": 4
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0029",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MAXIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MAXIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 1,
+            "spurious_actions": {
+              "WIN_SNAP_MINIMIZE": 1
+            },
+            "time_to_trigger_sec": 0.758,
+            "n_frames": 96,
+            "detected_frames": 96,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 92,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 1,
+              "WIN_SNAP_MAXIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0030",
+            "label_type": "action",
+            "label_key": "WIN_SNAP_MINIMIZE",
+            "expected_actions": [
+              "WIN_SNAP_MINIMIZE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.872,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 94,
+              "FOUR_FINGER_READY": 1,
+              "WIN_SNAP_MINIMIZE": 2
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0031",
+            "label_type": "action",
+            "label_key": "WIN_ACTION_CENTER",
+            "expected_actions": [
+              "WIN_ACTION_CENTER"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.935,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "FOUR_FINGER_READY": 1,
+              "WIN_ACTION_CENTER": 1
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0032",
+            "label_type": "action",
+            "label_key": "VOLUME_INCREASE",
+            "expected_actions": [
+              "VOLUME_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.864,
+            "n_frames": 93,
+            "detected_frames": 93,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 89,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_INCREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0033",
+            "label_type": "action",
+            "label_key": "VOLUME_DECREASE",
+            "expected_actions": [
+              "VOLUME_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.473,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 90,
+              "OPEN_PALM_READY": 1,
+              "VOLUME_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0034",
+            "label_type": "action",
+            "label_key": "WIN_WIDGETS_PANEL",
+            "expected_actions": [
+              "WIN_WIDGETS_PANEL"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.665,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "OPEN_PALM_READY": 1,
+              "WIN_WIDGETS_PANEL": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0035",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_INCREASE",
+            "expected_actions": [
+              "BRIGHTNESS_INCREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 2,
+            "spurious_actions": {
+              "DRAG_START": 1,
+              "DRAG_RELEASE": 1
+            },
+            "time_to_trigger_sec": 1.938,
+            "n_frames": 94,
+            "detected_frames": 94,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 78,
+              "PINCH_HOLDING": 9,
+              "DRAG_START": 1,
+              "DRAG_MOVE": 1,
+              "DRAG_RELEASE": 1,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_INCREASE": 3
+            },
+            "drag_released": true
+          },
+          {
+            "clip_id": "clip_0036",
+            "label_type": "action",
+            "label_key": "BRIGHTNESS_DECREASE",
+            "expected_actions": [
+              "BRIGHTNESS_DECREASE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.621,
+            "n_frames": 97,
+            "detected_frames": 97,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 93,
+              "BRIGHTNESS_READY": 1,
+              "BRIGHTNESS_DECREASE": 3
+            },
+            "drag_released": false
+          },
+          {
+            "clip_id": "clip_0037",
+            "label_type": "action",
+            "label_key": "CLUTCH_IDLE",
+            "expected_actions": [
+              "CLUTCH_IDLE"
+            ],
+            "hit": true,
+            "spurious_trigger_count": 0,
+            "spurious_actions": {},
+            "time_to_trigger_sec": 0.085,
+            "n_frames": 95,
+            "detected_frames": 95,
+            "detection_rate_pct": 100.0,
+            "emitted_actions": {
+              "NONE": 2,
+              "CLUTCH_IDLE": 93
+            },
+            "drag_released": false
+          }
+        ]
+      }
+    }
+  },
+  "charts": {
+    "confusion_matrices_5models": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444\\confusion_matrices_5models.png",
+    "action_hit_rate": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444\\action_hit_rate.png",
+    "action_models_comparison": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444\\action_models_comparison.png"
+  },
+  "clip_predictions_csv": "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444\\clip_predictions.csv",
+  "exported_overlays": [
+    "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444\\overlays\\clip_0004_TWO_FINGER_SCROLL_POSE_failed.mp4",
+    "E:\\Hoc tap\\Hoc_tap\\Hoc_ki_7\\HMI\\Touch_less_screen_cuoi_ki\\results\\custom_test_eval\\session_20261207_213444\\overlays\\clip_0026_WIN_SEARCH_failed.mp4"
+  ]
+}
