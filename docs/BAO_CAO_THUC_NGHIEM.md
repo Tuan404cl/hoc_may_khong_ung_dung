@@ -23,8 +23,8 @@ Các thiết bị trỏ truyền thống (chuột, touchpad, màn hình cảm �
 | Mã | Tên Lớp (`Pose Class`) | Cấu hình Ngón tay | Hành động Hệ thống (`System Action`) |
 | :---: | :--- | :--- | :--- |
 | **0** | `POINT_POSE` | [0,1,0,0,0] Chỉ 1 ngón Trỏ | Di chuyển chuột mượt + tự đóng băng khi chuẩn bị chụm |
-| **1** | `PINCH_INDEX_POSE` | Chụm Cái + Trỏ | Chạm=Left Click | Chụm 2 lần=Double Click | Giữ >=0.35s=Kéo thả |
-| **2** | `PINCH_MIDDLE_POSE` | Chụm Cái + Giữa (Trỏ duỗi) | Click Chuột Phải (1 lần mỗi nhịp chụm) |
+| **1** | `PINCH_INDEX_POSE` | Chụm Cái + Trỏ (3 ngón Giữa+Áp+Út duỗi - OK) | Chạm=Left Click | Chụm 2 lần=Double Click | Giữ >=0.35s=Kéo thả |
+| **2** | `PINCH_MIDDLE_POSE` | Chụm Cái + Giữa (3 ngón Trỏ+Áp+Út duỗi) | Click Chuột Phải (1 lần mỗi nhịp chụm) |
 | **3** | `TWO_FINGER_SCROLL_POSE` | [0,1,1,0,0] Trỏ + Giữa | Cuộn Dọc & Cuộn Ngang chuẩn Precision Touchpad |
 | **4** | `ZOOM_L_POSE` | [1,1,0,0,0] Chữ L (Cái+Trỏ) | Khép/Mở khoảng cách Cái-Trỏ để Zoom Out / Zoom In |
 | **5** | `THREE_FINGER_POSE` | [0,1,1,1,0] 3 Ngón | Lên: Task View | Xuống: Desktop | Trái/Phải: Alt+Tab | Giữ 0.85s: Search |
@@ -51,10 +51,10 @@ Các thiết bị trỏ truyền thống (chuột, touchpad, màn hình cảm �
 ## BƯỚC 2: THU THẬP VÀ CHUẨN HÓA DỮ LIỆU THẬT CHỐNG RÒ RỈ & ANTI-OVERFITTING (HAGRIDV2 TRAIN SPLIT)
 
 ### 2.1. Quy trình Xây dựng Bộ Dữ liệu v2 (`src/download_dataset.py` & `src/collect_data.py`)
-- **Nguồn dữ liệu người thật quy mô lớn (chỉ tách từ split `train` của HaGRIDv2):** Trích xuất trực tiếp từ **HaGRIDv2 `annotations/train/*.json`** qua [`hukenovs/hagrid`](https://github.com/hukenovs/hagrid), tách biệt hoàn toàn với 55,500 ảnh `test` và 52 video IPN Hand Test. Bao gồm 9 nguồn cử chỉ thật (`one`, `grip`, `two_up`/`peace`, `thumb_index`, `three`, `four`, `palm`/`stop`, `call`, `fist`), lớp `PINCH_MIDDLE_POSE` neo trên bàn tay thật `one`, và lớp **10 (`NO_GESTURE_IDLE`)** lấy từ **55,844 bàn tay `no_gesture` / tay phụ không cử chỉ thật**.
+- **Nguồn dữ liệu người thật quy mô lớn (chỉ tách từ split `train` của HaGRIDv2):** Trích xuất trực tiếp từ **HaGRIDv2 `annotations/train/*.json`** qua [`hukenovs/hagrid`](https://github.com/hukenovs/hagrid), tách biệt hoàn toàn với 55,500 ảnh `test` và 52 video IPN Hand Test. Bao gồm 9 nguồn cử chỉ thật (`one`, `ok` cho dáng OK của `PINCH_INDEX_POSE`, `two_up`/`peace`, `thumb_index`, `three`, `four`, `palm`/`stop`, `call`, `fist`), lớp `PINCH_MIDDLE_POSE` (Middle-OK: chụm Cái+Giữa, 3 ngón Trỏ/Áp/Út duỗi) neo trên lát cắt `user_id` tách biệt của `palm`/`stop`, và lớp **10 (`NO_GESTURE_IDLE`)** lấy từ **55,844 bàn tay `no_gesture` / tay phụ không cử chỉ thật**.
 - **Loại bỏ *Selection-Bias Overfitting*:** Bỏ bộ lọc cứng theo `fingers_up` trong bước lấy mẫu (vốn cắt bỏ các bàn tay nghiêng/gập lửng ngoài đời), giữ lại cả các mẫu góc nghiêng thực tế + `30%` nhiễu vị trí khớp (`1.6px`), giúp tập huấn luyện phản ánh đúng phân bố webcam thật.
-- **Siết chặt biên `PINCH_INDEX_POSE` (`85%` `grip` thật + `15%` chụm trực diện chặt):** Triệt tiêu "hố hút OOD" khiến các cử chỉ mờ trước đây dễ bị hút nhầm vào Click trái.
-- **Chống Leakage theo Người dùng thật (`user_id`):** Toàn bộ **`16,500` mẫu** (`1,500 mẫu/lớp x 11 lớp`) được lấy từ **`8,979` người dùng thật khác nhau (`skeleton_group_id`)**, lật gương 50% trái/phải và đánh giá bằng `StratifiedGroupKFold` — bảo đảm **100% người ở tập Test chưa từng xuất hiện ở Train**.
+- **Chuẩn hóa `PINCH_INDEX_POSE` & `PINCH_MIDDLE_POSE` sang dáng 3 ngón duỗi (OK / Middle-OK):** `PINCH_INDEX_POSE` sử dụng **100% ảnh người thật HaGRIDv2 `ok`** (Cái+Trỏ chạm, Giữa+Áp+Út duỗi) ở cả Train và Test, trong khi `PINCH_MIDDLE_POSE` dùng lát cắt `user_id` tách biệt của `palm`/`stop` (0% rò rỉ người dùng với `OPEN_PALM_POSE`), giúp tay tự nhiên khi chuyển từ `POINT` sang `OPEN_PALM` rồi chụm nhẹ.
+- **Chống Leakage theo Người dùng thật (`user_id`):** Toàn bộ **`16,500` mẫu** (`1,500 mẫu/lớp x 11 lớp`) được lấy từ **`9,388` người dùng thật khác nhau (`skeleton_group_id`)**, lật gương 50% trái/phải và đánh giá bằng `StratifiedGroupKFold` — bảo đảm **100% người ở tập Test chưa từng xuất hiện ở Train**.
 - **Công cụ hiệu chuẩn cá nhân (`collect_data.py`):** Hỗ trợ chế độ chụp nhanh `SPACE` burst 25 khung hình/tư thế và tái huấn luyện ngay (`--retrain`).
 
 ---
@@ -71,16 +71,16 @@ Vector đặc trưng liên tục hoàn toàn **`66` chiều** gồm 3 tầng:
 ### Kết quả Nghiên cứu Cắt lớp Đặc trưng (Feature Ablation — 5-Fold Group CV)
 | Mô hình | Tier 1: Tọa độ 40D (%) | Tier 2: +Ngón & Khoảng cách 56D (%) | Tier 3: +Góc gập khớp 66D (%) | Tăng trưởng (40D → 66D) |
 | :---: | :---: | :---: | :---: | :---: |
-| **KNN** | 97.62% | 97.50% | **97.36%** | `+-0.26%` |
-| **DT** | 94.65% | 94.97% | **94.97%** | `+0.32%` |
-| **NB** | 91.32% | 93.45% | **93.45%** | `+2.13%` |
-| **LR** | 97.35% | 97.84% | **97.75%** | `+0.40%` |
-| **SVM** | 98.33% | 98.25% | **98.17%** | `+-0.16%` |
+| **KNN** | 98.28% | 98.36% | **98.22%** | `+-0.06%` |
+| **DT** | 96.49% | 96.67% | **96.65%** | `+0.16%` |
+| **NB** | 95.26% | 96.81% | **96.56%** | `+1.30%` |
+| **LR** | 98.32% | 98.56% | **98.52%** | `+0.20%` |
+| **SVM** | 98.70% | 98.80% | **98.66%** | `+-0.04%` |
 
 - **Độ quan trọng đặc trưng (`results/feature_importance.png`):**
-  - *Top Permutation Importance (LR):* `dist_thumb_index_norm` (6.12%), `pinky_ext` (5.04%), `lm12_v` (4.83%), `lm8_v` (3.73%), `lm2_v` (3.68%).
-  - *Top Gini Split Importance (DT):* `dist_middle_ring_norm` (16.89%), `dist_ring_pinky_norm` (10.49%), `thumb_ext` (9.75%), `dist_index_middle_norm` (9.68%), `index_tip_palm_ratio` (9.50%).
-- **Khả năng phân tách không gian ẩn (`results/pca_tsne_clusters.png`):** 2 thành phần PCA đầu giải thích **39.76%** phương sai; phép chiếu t-SNE cho thấy 11 cụm tư thế tách biệt rõ rệt (bao gồm `NO_GESTURE_IDLE`).
+  - *Top Permutation Importance (LR):* `middle_tip_palm_ratio` (5.74%), `lm12_v` (4.30%), `lm8_v` (3.32%), `index_ext` (2.31%), `pinky_ext` (2.25%).
+  - *Top Gini Split Importance (DT):* `pinch_index_vs_middle_ratio` (19.91%), `thumb_ext` (19.66%), `middle_tip_palm_ratio` (11.07%), `dist_middle_ring_norm` (9.76%), `index_tip_palm_ratio` (9.69%).
+- **Khả năng phân tách không gian ẩn (`results/pca_tsne_clusters.png`):** 2 thành phần PCA đầu giải thích **36.96%** phương sai; phép chiếu t-SNE cho thấy 11 cụm tư thế tách biệt rõ rệt (bao gồm `NO_GESTURE_IDLE`).
 
 ---
 
@@ -91,7 +91,7 @@ Vector đặc trưng liên tục hoàn toàn **`66` chiều** gồm 3 tầng:
 | `knn_model.py` | **KNN** | `n_neighbors=7`, `weights='distance'`, Euclid: mở rộng lân cận so với `k=5` để giảm nhạy nhiễu ngoài thực tế. |
 | `decision_tree_model.py` | **Decision Tree** | CART `gini`, `max_depth=10`, `min_samples_leaf=10`, `min_samples_split=20`: cắt tỉa mạnh chống học vẹt nhánh sâu. |
 | `naive_bayes_model.py` | **Gaussian NB** | `var_smoothing=0.12`: tăng làm mượt phương sai giảm quá tự tin khi khớp bị che khuất. |
-| `logistic_regression_model.py` | **Logistic Reg (Mặc định `LR`)** | Multinomial L2, `C=0.5`, `max_iter=1500`: biên tuyến tính mượt tổng quát hóa thực tế tốt nhất & độ trễ nhỏ nhất (`0.0952 ms`). |
+| `logistic_regression_model.py` | **Logistic Reg (Mặc định `LR`)** | Multinomial L2, `C=0.5`, `max_iter=1500`: biên tuyến tính mượt tổng quát hóa thực tế tốt nhất & độ trễ nhỏ nhất (`0.0810 ms`). |
 | `svm_model.py` | **SVM (RBF)** | `SVC(kernel='rbf', C=1.0, gamma='scale')` + `CalibratedClassifierCV(cv=3)`: giảm `C` từ `3.0` xuống `1.0` để tránh ôm sát ngoại lai. |
 
 ---
@@ -100,13 +100,13 @@ Vector đặc trưng liên tục hoàn toàn **`66` chiều** gồm 3 tầng:
 
 | Mã | Mô hình Học máy | Holdout Acc (%) | 5-Fold Group CV (%) | Precision (%) | Recall (%) | F1 Macro (%) | Single Infer (ms) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **KNN** | K-Nearest Neighbors (KNN, k=7) | **96.97%** | `97.36% ± 0.41%` | 97.00% | 96.97% | 96.95% | `1.0109` |
-| **DT** | Decision Tree (CART, depth=10, leaf>=10) | **94.36%** | `94.97% ± 0.57%` | 94.40% | 94.36% | 94.37% | `0.0796` |
-| **NB** | Gaussian Naive Bayes (GNB) | **93.94%** | `93.45% ± 0.61%` | 93.96% | 93.94% | 93.84% | `0.1713` |
-| **LR** | Logistic Regression (Multinomial L2) | **97.58%** | `97.75% ± 0.17%` | 97.57% | 97.58% | 97.56% | `0.0952` |
-| **SVM** | Support Vector Machine (RBF Kernel) | **97.94%** | `98.17% ± 0.37%` | 97.94% | 97.94% | 97.94% | `1.5749` |
+| **KNN** | K-Nearest Neighbors (KNN, k=7) | **98.18%** | `98.22% ± 0.12%` | 98.22% | 98.18% | 98.17% | `0.9736` |
+| **DT** | Decision Tree (CART, depth=10, leaf>=10) | **96.61%** | `96.65% ± 0.15%` | 96.65% | 96.61% | 96.62% | `0.0724` |
+| **NB** | Gaussian Naive Bayes (GNB) | **96.58%** | `96.56% ± 0.24%` | 96.74% | 96.58% | 96.55% | `0.1892` |
+| **LR** | Logistic Regression (Multinomial L2) | **98.52%** | `98.52% ± 0.22%` | 98.56% | 98.52% | 98.51% | `0.0810` |
+| **SVM** | Support Vector Machine (RBF Kernel) | **98.82%** | `98.66% ± 0.13%` | 98.84% | 98.82% | 98.82% | `1.4105` |
 
-- **So sánh thống kê & lựa chọn mô hình mặc định (`LR`):** Trên tập CSV giữ người dùng (`16,500` mẫu, `8,979` `user_id`), `SVM` đạt Holdout **`97.94%`** (`98.17% ± 0.37%` CV), còn `LR` đạt **`97.58%`** (`97.75% ± 0.17%` CV với độ lệch chuẩn thấp nhất) và độ trễ chỉ **`0.0952 ms/frame`** (~16.5× nhanh hơn `SVM` `1.5749 ms`). Khi kiểm chứng zero-shot ngoài thực tế (Bước 7), **`LR` đạt tổng quát hóa cao nhất**, do đó được chọn làm `DEFAULT_MODEL_KEY = "lr"`.
+- **So sánh thống kê & lựa chọn mô hình mặc định (`LR`):** Trên tập CSV giữ người dùng (`16,500` mẫu, `9,388` `user_id`), `SVM` đạt Holdout **`98.82%`** (`98.66% ± 0.13%` CV), còn `LR` đạt **`98.52%`** (`98.52% ± 0.22%` CV với độ lệch chuẩn thấp nhất) và độ trễ chỉ **`0.0810 ms/frame`** (~16.5× nhanh hơn `SVM` `1.4105 ms`). Khi kiểm chứng zero-shot ngoài thực tế (Bước 7), **`LR` đạt tổng quát hóa cao nhất**, do đó được chọn làm `DEFAULT_MODEL_KEY = "lr"`.
 - **Biểu đồ đính kèm trong `results/`:** `model_comparison_chart.png`, `all_confusion_matrices.png`, `hyperparameter_curves.png`, `ablation_study.png`, `feature_importance.png`, `pca_tsne_clusters.png`, `pareto_accuracy_latency.png`.
 
 ---
@@ -114,9 +114,9 @@ Vector đặc trưng liên tục hoàn toàn **`66` chiều** gồm 3 tầng:
 ## BƯỚC 6: PHÂN TÍCH LỖI DỰ ĐOÁN SAI, TỐI ƯU HMI & ĐÁNH GIÁ HÀNH VI
 
 ### 6.1. Phân tích Trường hợp Dự đoán Sai Thực tế (`results/misclassified_gallery.png`)
-- **SVM (`68` lỗi / `3300` mẫu test) & LR (`80` lỗi):** Vì tập dữ liệu v2 giữ nguyên các mẫu nghiêng/khó không qua lọc cứng nên độ chính xác Holdout giảm nhẹ từ 99.9% xuống ~97.6–97.9% một cách lành mạnh, đổi lại độ bền vượt trội trước biến thiên thực tế; lỗi còn lại chủ yếu là các tay thả lỏng ở ranh giới với các tư thế đa ngón hoặc chụm lửng.
-- **Gaussian Naive Bayes (`200` lỗi / `3300` mẫu test):** Giả định độc lập có điều kiện $\prod_j P(x_j|y)$ bị vi phạm bởi 40 tọa độ khớp tương quan chặt và 10 góc khớp, khiến các cặp có cấu hình ngón gần nhau dễ nhầm khi tay xoay nghiêng.
-- **Decision Tree (`186` lỗi):** Chia trực giao theo từng trục đơn lẻ tạo đường biên bậc thang (`94.36%`).
+- **SVM (`39` lỗi / `3300` mẫu test) & LR (`49` lỗi):** Vì tập dữ liệu v2 giữ nguyên các mẫu nghiêng/khó không qua lọc cứng nên độ chính xác Holdout giảm nhẹ từ 99.9% xuống ~97.6–97.9% một cách lành mạnh, đổi lại độ bền vượt trội trước biến thiên thực tế; lỗi còn lại chủ yếu là các tay thả lỏng ở ranh giới với các tư thế đa ngón hoặc chụm lửng.
+- **Gaussian Naive Bayes (`113` lỗi / `3300` mẫu test):** Giả định độc lập có điều kiện $\prod_j P(x_j|y)$ bị vi phạm bởi 40 tọa độ khớp tương quan chặt và 10 góc khớp, khiến các cặp có cấu hình ngón gần nhau dễ nhầm khi tay xoay nghiêng.
+- **Decision Tree (`112` lỗi):** Chia trực giao theo từng trục đơn lẻ tạo đường biên bậc thang (`96.61%`).
 
 ### 6.2. Tối ưu Trải nghiệm Tương tác HMI (`src/smoothing.py` & `src/controller.py`)
 | Bộ lọc Con trỏ | Độ rung khi đứng yên (`Hover Jitter`) | Sai số Hover (`RMSE`) | Độ trễ khi lia nhanh (`Step Lag RMSE`) | Thời gian ổn định (`Settling`) |
@@ -125,7 +125,7 @@ Vector đặc trưng liên tục hoàn toàn **`66` chiều** gồm 3 tầng:
 | Paper EMA ($\alpha=8$) | `0.75 px` | `6.57 px` | `204.75 px` | `433.3 ms` |
 | **One-Euro Filter (CHI 2012)** | **`0.82 px`** | **`1.84 px`** | **`16.66 px`** | **`0.0 ms`** |
 
-Ngoài ra tầng điều khiển tích hợp: **Active ROI Box** (lề 14% vươn tới 4 góc màn hình), **Ngưỡng tỷ lệ theo `palm_ref`**, **Lớp `10: NO_GESTURE_IDLE` + `FIST_IDLE`**, **ML Confidence Gate (`0.60`)**, **Wrist-Velocity Gate (`> 2.5 palm_ref/s`)**, **Geometric Pinch Guard (`d(4,8)/L_palm <= 0.42`, `d(4,12)/L_palm <= 0.45`)**, **Interaction Profile (`Full Touchpad 11 lớp` ↔ `Minimal Mouse`)**, **Pinch-Anchor Lock** chống lệch mục tiêu khi bấm, **Grace Period `150ms`** chống rơi Drag & Drop, **5-Model Live Arena**, **Hold Progress Ring** và bài kiểm thử **Fitts's Law (ISO 9241-9)**.
+Ngoài ra tầng điều khiển (v2.2) tích hợp: **Active ROI Box** (lề 14% vươn tới 4 góc màn hình), **Ngưỡng tỷ lệ theo `palm_ref`**, **Lớp `10: NO_GESTURE_IDLE` + `FIST_IDLE`**, **ML Confidence Gate phân tầng (`0.60` chuột cốt lõi / `0.75` đa nhiệm `4..8`)**, **Wrist-Velocity Gate (`> 2.5 palm_ref/s`)**, **Geometric Pinch & Palm Guard** (`d(4,8)/L_palm <= 0.42`, `d(4,12)/L_palm <= 0.45`, kiểm tra 3 ngón duỗi cho ID 1/ID 2 & >=4/5 ngón mở cho ID 7), **Hysteresis nhả ID 2**, **Post-Pinch Suppression (`0.45s`)**, **Directional Anti-Recoil (`0.90s`)**, **Cuộn 2 ngón tỷ lệ mượt + Win32 `SetCursorPos`**, **Lưu cấu hình `user_settings.json` + bật/tắt Live Arena**, **Interaction Profile (`Full` ↔ `Minimal`)**, **Pinch-Anchor Lock**, **Grace Period `150ms`**, **Hold Progress Ring** và bài kiểm thử **Fitts's Law (ISO 9241-9)**.
 
 ---
 
@@ -135,21 +135,21 @@ Ngoài ra tầng điều khiển tích hợp: **Active ROI Box** (lề 14% vươ
 
 | Mô hình | HaGRID Raw RGB Acc (v1 → v2) | HaGRID Hard-View Acc (v1 → v2) | HaGRID `no_gesture` Gated FPR (v1 → v2) | IPN Semantic+Ctrl Acc (v1 → v2) | IPN `D0X` Ctrl FPR (v1 → v2) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **KNN** | 90.53% -> 90.35% | 56.62% -> 58.89% | 90.89% -> 18.89% | 64.03% -> 62.99% | 13.64% -> 5.84% |
-| **DT** | 80.76% -> 89.13% | 7.96% -> 56.39% | 84.67% -> 25.78% | 53.42% -> 68.23% | 20.42% -> 6.53% |
-| **NB** | 86.98% -> 90.10% | 39.63% -> 58.10% | 99.11% -> 51.78% | 47.79% -> 49.93% | 37.50% -> 13.77% |
-| **LR (Default)** | 87.81% -> 90.38% | 42.27% -> 59.23% | 82.89% -> 13.33% | 66.92% -> 70.61% | 16.38% -> 7.71% |
-| **SVM** | 87.39% -> 90.33% | 41.88% -> 59.01% | 93.78% -> 15.33% | 52.85% -> 57.35% | 24.80% -> 6.00% |
+| **KNN** | 90.53% -> 91.05% | 56.62% -> 54.48% | 90.89% -> 16.89% | 64.03% -> 63.86% | 13.64% -> 2.56% |
+| **DT** | 80.76% -> 89.96% | 7.96% -> 51.98% | 84.67% -> 8.89% | 53.42% -> 68.46% | 20.42% -> 2.91% |
+| **NB** | 86.98% -> 90.92% | 39.63% -> 53.94% | 99.11% -> 45.78% | 47.79% -> 51.89% | 37.50% -> 2.75% |
+| **LR (Default)** | 87.81% -> 91.05% | 42.27% -> 54.52% | 82.89% -> 11.33% | 66.92% -> 68.31% | 16.38% -> 2.96% |
+| **SVM** | 87.39% -> 91.04% | 41.88% -> 54.57% | 93.78% -> 12.22% | 52.85% -> 55.44% | 24.80% -> 2.46% |
 
 ### 7.1. Hiệu quả Tầng Bảo vệ Tương tác v2.1 (*Wrist-Velocity Gate* + *Geometric Pinch Guard* + *Minimal Profile*) trên IPN Hand
 | Mô hình | v2 Pre-Guards `D0X` FPR | v2.1 Full + Guards `D0X` FPR | v2.1 Minimal + Guards `D0X` FPR | OS Triggers/phút (v2 → Full → Minimal) |
 | :--- | :---: | :---: | :---: | :---: |
-| **KNN** | 6.17% | **5.84%** | **5.28%** | `17.56` → `17.02` → **`13.61`** |
-| **DT** | 7.12% | **6.53%** | **6.02%** | `19.26` → `18.06` → **`15.22`** |
-| **NB** | 14.90% | **13.77%** | **12.92%** | `30.91` → `29.05` → **`23.75`** |
-| **LR** | 8.18% | **7.71%** | **7.16%** | `21.09` → `20.46` → **`16.89`** |
-| **SVM** | 6.36% | **6.00%** | **5.54%** | `16.58` → `15.91` → **`13.70`** |
+| **KNN** | 6.17% | **2.56%** | **2.11%** | `17.56` → `15.66` → **`13.36`** |
+| **DT** | 7.12% | **2.91%** | **2.48%** | `19.26` → `15.88` → **`13.70`** |
+| **NB** | 14.90% | **2.75%** | **1.95%** | `30.91` → `16.36` → **`12.31`** |
+| **LR** | 8.18% | **2.96%** | **2.61%** | `21.09` → `13.83` → **`12.25`** |
+| **SVM** | 6.36% | **2.46%** | **2.05%** | `16.58` → `13.77` → **`12.54`** |
 
-- **Triệt tiêu Overfitting & hố hút OOD:** Decision Tree trên nhóm góc khó/nghiêng của HaGRIDv2 nhảy vọt từ **`7.96%`** (v1) lên **`56.39%`** (v2/v2.1); lỗi hút nhầm của `PINCH_INDEX` trên `B0A`/`D0X` được loại bỏ nhờ hiệu chỉnh Class 1 (`85% grip + 15% front pinch`) kết hợp **Geometric Pinch Guard**.
-- **Chống chạm nhầm (Anti-Midas-Touch):** Nhờ Lớp `10: NO_GESTURE_IDLE`, tỷ lệ kích hoạt nhầm trên ảnh `no_gesture` HaGRIDv2 ở mô hình mặc định `LR` giảm từ **`82.89%`** (v1) xuống còn **`13.33%`**. Trên 52 video IPN Hand, Semantic+Ctrl tăng từ **`66.92%`** lên **`70.61%`**; FPR trên `D0X` giảm từ **`16.38%`** xuống **`7.71%`** ở chế độ `Full` và còn **`7.16%`** (`16.89` OS triggers/phút) ở chế độ `Minimal Mouse`.
+- **Triệt tiêu Overfitting & hố hút OOD:** Decision Tree trên nhóm góc khó/nghiêng của HaGRIDv2 nhảy vọt từ **`7.96%`** (v1) lên **`51.98%`** (v2/v2.1); lỗi hút nhầm của `PINCH_INDEX` trên `B0A`/`D0X` được loại bỏ nhờ chuyển Class 1 sang **100% ảnh thật HaGRIDv2 `ok`** kết hợp **Geometric Pinch Guard đối xứng** & **Post-Pinch Transition Suppression (`0.45s`)**.
+- **Chống chạm nhầm (Anti-Midas-Touch):** Nhờ Lớp `10: NO_GESTURE_IDLE`, tỷ lệ kích hoạt nhầm trên ảnh `no_gesture` HaGRIDv2 ở mô hình mặc định `LR` giảm từ **`82.89%`** (v1) xuống còn **`11.33%`**. Trên 52 video IPN Hand, Semantic+Ctrl tăng từ **`66.92%`** lên **`68.31%`**; FPR trên `D0X` giảm từ **`16.38%`** xuống **`2.96%`** ở chế độ `Full` và còn **`2.61%`** (`12.25` OS triggers/phút) ở chế độ `Minimal Mouse`.
 - **Biểu đồ & Báo cáo chi tiết:** Xem `results/real_world_benchmark/before_vs_after_v1_v2.png`, `results/real_world_benchmark/ipn_hand_confusion_and_fpr.png` và `results/real_world_benchmark/REAL_WORLD_BENCHMARK_REPORT.md`.

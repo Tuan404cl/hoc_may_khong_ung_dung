@@ -2,21 +2,21 @@
 
 ## 1. Chỉ số Đánh giá Tổng quát (Tập Test Độc lập Nhóm Khung xương & 5-Fold Group CV)
 - **Phương pháp chia dữ liệu:** `StratifiedGroupKFold(n_splits=5)`
-- **Holdout Accuracy:** `94.85%` | **5-Fold Group CV:** `94.58% ± 0.24%`
-- **Precision (Macro):** `94.81%` (CV: `94.58%`)
-- **Recall (Macro):** `94.85%` (CV: `94.58%`)
-- **F1-Score (Macro):** `94.71%` (CV: `94.45%`)
-- **Tổng số mẫu kiểm thử:** `3300` mẫu (`170` mẫu dự đoán sai)
-- **Độ trễ suy luận đơn khung hình:** `0.4922 ms/frame`
+- **Holdout Accuracy:** `96.58%` | **5-Fold Group CV:** `96.56% ± 0.24%`
+- **Precision (Macro):** `96.74%` (CV: `96.68%`)
+- **Recall (Macro):** `96.58%` (CV: `96.56%`)
+- **F1-Score (Macro):** `96.55%` (CV: `96.53%`)
+- **Tổng số mẫu kiểm thử:** `3300` mẫu (`113` mẫu dự đoán sai)
+- **Độ trễ suy luận đơn khung hình:** `0.1892 ms/frame`
 
 ## 2. Top các Cặp Cử chỉ Nhầm lẫn & Đặc trưng Lệch Thực tế
 | Hạng | Nhãn Thực tế | Dự đoán Nhầm | Số mẫu | Độ tin cậy TB | Đặc trưng lệch mạnh nhất (z-score) |
 | :--- | :--- | :--- | :---: | :---: | :--- |
-| 1 | `NO_GESTURE_IDLE` | `PINCH_INDEX_POSE` | **40** | 97.6% | `lm8_u` (+1.54σ), `lm9_v` (+2.56σ) |
-| 2 | `NO_GESTURE_IDLE` | `OPEN_PALM_POSE` | **31** | 94.8% | `lm5_u` (+0.55σ), `dist_thumb_middle_norm` (+1.74σ) |
-| 3 | `PINCH_INDEX_POSE` | `NO_GESTURE_IDLE` | **16** | 98.9% | `lm1_u` (-4.52σ), `lm2_u` (-4.70σ) |
-| 4 | `NO_GESTURE_IDLE` | `FOUR_FINGER_POSE` | **8** | 82.2% | `lm16_u` (-2.12σ), `lm12_u` (-2.29σ) |
-| 5 | `NO_GESTURE_IDLE` | `FIST_IDLE_POSE` | **7** | 96.3% | `lm6_v` (+2.29σ), `lm9_v` (+3.53σ) |
-| 6 | `PINCH_INDEX_POSE` | `FIST_IDLE_POSE` | **7** | 94.2% | `lm17_v` (-1.98σ), `lm18_u` (-1.28σ) |
-| 7 | `POINT_POSE` | `NO_GESTURE_IDLE` | **7** | 98.6% | `lm1_u` (-5.25σ), `lm2_u` (-4.57σ) |
-| 8 | `THREE_FINGER_POSE` | `FOUR_FINGER_POSE` | **6** | 100.0% | `angle_cos_pinky_pip` (-1.96σ), `pinky_ext` (+1.87σ) |
+| 1 | `NO_GESTURE_IDLE` | `OPEN_PALM_POSE` | **43** | 98.6% | `lm1_u` (+0.39σ), `lm12_u` (-1.67σ) |
+| 2 | `ZOOM_L_POSE` | `POINT_POSE` | **13** | 91.5% | `dist_thumb_ring_norm` (-1.55σ), `lm5_u` (-1.57σ) |
+| 3 | `NO_GESTURE_IDLE` | `FIST_IDLE_POSE` | **11** | 100.0% | `lm9_v` (+2.66σ), `angle_cos_index_pip` (+2.58σ) |
+| 4 | `FOUR_FINGER_POSE` | `OPEN_PALM_POSE` | **7** | 95.4% | `thumb_outward_ratio` (+1.83σ), `angle_cos_thumb_mcp` (-1.49σ) |
+| 5 | `POINT_POSE` | `NO_GESTURE_IDLE` | **4** | 97.0% | `lm10_u` (+0.81σ), `lm1_u` (-5.54σ) |
+| 6 | `FIST_IDLE_POSE` | `NO_GESTURE_IDLE` | **3** | 99.9% | `lm18_v` (-3.05σ), `lm14_v` (-2.92σ) |
+| 7 | `ZOOM_L_POSE` | `NO_GESTURE_IDLE` | **3** | 99.9% | `dist_index_middle_norm` (-2.34σ), `angle_cos_ring_dip` (+6.84σ) |
+| 8 | `ZOOM_L_POSE` | `FIST_IDLE_POSE` | **3** | 100.0% | `lm10_v` (+3.55σ), `lm13_v` (+4.38σ) |

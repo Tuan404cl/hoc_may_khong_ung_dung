@@ -66,9 +66,9 @@ def test_independent_model_module_train_evaluate_and_predict(module_cls, expecte
                 correct += 1
         assert correct >= 9, f"{expected_key} only got {correct}/10 clean canonical poses"
 
-    # Check LR/SVM classify canonical & 3/4-yaw tilted front-pinch skeletons into PINCH_INDEX_POSE (>=0.60)
+    # Check LR/SVM classify canonical & 3/4-yaw tilted OK-sign (Class 1) and Middle-OK (Class 2) (>=0.60)
     if expected_key in ("lr", "svm"):
-        for yaw_u, pu, pv in ((1.0, 0.22, 0.30), (0.72, 0.34, 0.20), (0.68, 0.40, 0.14)):
+        for yaw_u, pu, pv in ((1.0, 0.22, 0.30), (0.76, 0.30, 0.24), (0.72, 0.34, 0.18)):
             pts = [list(p) for p in generate_clean_pose_landmarks(1)]
             (ux, uy), (vx, vy), _ = compute_palm_basis(pts)
             wx, wy = pts[0]
@@ -89,5 +89,10 @@ def test_independent_model_module_train_evaluate_and_predict(module_cls, expecte
             pts[4] = [px + 0.02 * palm * ux - 0.03 * palm * vx, py + 0.02 * palm * uy - 0.03 * palm * vy]
             pts[3] = [0.48 * pts[2][0] + 0.52 * pts[4][0] - 0.06 * palm * vx, 0.48 * pts[2][1] + 0.52 * pts[4][1] - 0.06 * palm * vy]
             p_yaw, conf_yaw = mod.predict_pose(extract_features([(float(a), float(b)) for a, b in pts]))
-            assert p_yaw == 1, f"{expected_key} misclassified 3/4-yaw front pinch as {p_yaw}"
-            assert conf_yaw >= 0.60, f"{expected_key} low confidence {conf_yaw:.3f} on 3/4-yaw front pinch"
+            assert p_yaw == 1, f"{expected_key} misclassified 3/4-yaw OK-pinch as {p_yaw}"
+            assert conf_yaw >= 0.60, f"{expected_key} low confidence {conf_yaw:.3f} on 3/4-yaw OK-pinch"
+
+        pts_c2 = generate_clean_pose_landmarks(2)
+        p_c2, conf_c2 = mod.predict_pose(extract_features(pts_c2))
+        assert p_c2 == 2, f"{expected_key} misclassified canonical Middle-OK as {p_c2}"
+        assert conf_c2 >= 0.60, f"{expected_key} low confidence {conf_c2:.3f} on canonical Middle-OK"

@@ -79,6 +79,8 @@ NEUTRAL_CONTROLLER_ACTIONS = frozenset(
         "HAND_LOSS_GRACE",
         "VELOCITY_GATED",
         "PINCH_GUARDED",
+        "PALM_GUARDED",
+        "RECOIL_LOCKED",
         "PROFILE_IDLE",
     }
 )
@@ -193,7 +195,7 @@ def passes_anatomical_clean_check(pose_id: int, pts: list[tuple[float, float]]) 
     if pose_id == 0:
         return fup == [0, 1, 0, 0, 0] and d412 >= 0.30
     if pose_id == 1:
-        return fup[2:] == [0, 0, 0] and d48 <= 0.25
+        return fup[2:] == [1, 1, 1] and d48 <= 0.35
     if pose_id == 3:
         return fup == [0, 1, 1, 0, 0]
     if pose_id == 4:
@@ -268,7 +270,7 @@ def _annotate_thumbnail(
 def _manifest_signature(manifest: list[dict]) -> str:
     h = hashlib.sha256()
     h.update(str(len(manifest)).encode("utf-8"))
-    for item in manifest[:50] + manifest[-50:]:
+    for item in manifest:
         h.update(item["image_path"].encode("utf-8"))
     return h.hexdigest()[:16]
 
@@ -279,6 +281,9 @@ def _extract_or_load_hagrid_landmarks(
     workers: int = 0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     sig = _manifest_signature(manifest)
+    prev_map: dict[str, tuple[bool, np.ndarray, float, int, int]] = {}
+    prev_backup = cache_path.parent / "test_manifest_prev.json"
+
     if cache_path.exists():
         data = np.load(cache_path, allow_pickle=False)
         if str(data["sig"]) == sig and len(data["detected"]) == len(manifest):
@@ -290,6 +295,18 @@ def _extract_or_load_hagrid_landmarks(
                 data["widths"],
                 data["heights"],
             )
+        prev_paths: Optional[list[str]] = None
+        if "image_paths" in data.files and len(data["image_paths"]) == len(data["detected"]):
+            prev_paths = [str(p) for p in data["image_paths"]]
+        elif prev_backup.exists():
+            prev_manifest = json.loads(prev_backup.read_text(encoding="utf-8"))
+            if len(prev_manifest) == len(data["detected"]):
+                prev_paths = [str(item["image_path"]) for item in prev_manifest]
+        if prev_paths is not None:
+            for p_str, det, lm, ms, w, h in zip(
+                prev_paths, data["detected"], data["landmarks"], data["infer_ms"], data["widths"], data["heights"]
+            ):
+                prev_map[p_str] = (bool(det), lm, float(ms), int(w), int(h))
 
     model_path = ensure_hand_landmarker_model()
     n = len(manifest)
@@ -299,35 +316,52 @@ def _extract_or_load_hagrid_landmarks(
     widths = np.zeros(n, dtype=np.int32)
     heights = np.zeros(n, dtype=np.int32)
 
-    n_workers = workers if workers > 0 else min(10, max(1, (os.cpu_count() or 4) // 2))
-    items = [(i, manifest[i]["image_path"]) for i in range(n)]
-    chunk_size = 100
-    chunks = [items[i : i + chunk_size] for i in range(0, n, chunk_size)]
+    missing_items: list[tuple[int, str]] = []
+    reused_count = 0
+    for i, item in enumerate(manifest):
+        p_str = str(item["image_path"])
+        cached = prev_map.get(p_str)
+        if cached is not None:
+            detected[i], landmarks[i], infer_ms[i], widths[i], heights[i] = cached
+            reused_count += 1
+        else:
+            missing_items.append((i, p_str))
 
-    print(f"[HaGRIDv2 Eval] Running MediaPipe IMAGE mode on {n:,} raw RGB images ({n_workers} workers) ...")
-    with ProcessPoolExecutor(
-        max_workers=n_workers,
-        initializer=_init_image_landmarker_worker,
-        initargs=(str(model_path), MIN_DETECTION_CONFIDENCE, MIN_TRACKING_CONFIDENCE),
-    ) as pool:
-        for chunk_res in tqdm(pool.map(_process_image_chunk_worker, chunks), total=len(chunks), desc="HaGRIDv2 MediaPipe", unit="chunk"):
-            for idx, det, pts, ms, w, h in chunk_res:
-                detected[idx] = det
-                landmarks[idx] = pts
-                infer_ms[idx] = ms
-                widths[idx] = w
-                heights[idx] = h
+    if reused_count > 0:
+        print(f"[HaGRIDv2 Eval] Reused {reused_count:,} cached MediaPipe landmarks; running {len(missing_items):,} new images ...")
+
+    if missing_items:
+        n_workers = workers if workers > 0 else min(10, max(1, (os.cpu_count() or 4) // 2))
+        chunk_size = 100
+        chunks = [missing_items[i : i + chunk_size] for i in range(0, len(missing_items), chunk_size)]
+
+        print(f"[HaGRIDv2 Eval] Running MediaPipe IMAGE mode on {len(missing_items):,} raw RGB images ({n_workers} workers) ...")
+        with ProcessPoolExecutor(
+            max_workers=n_workers,
+            initializer=_init_image_landmarker_worker,
+            initargs=(str(model_path), MIN_DETECTION_CONFIDENCE, MIN_TRACKING_CONFIDENCE),
+        ) as pool:
+            for chunk_res in tqdm(pool.map(_process_image_chunk_worker, chunks), total=len(chunks), desc="HaGRIDv2 MediaPipe", unit="chunk"):
+                for idx, det, pts, ms, w, h in chunk_res:
+                    detected[idx] = det
+                    landmarks[idx] = pts
+                    infer_ms[idx] = ms
+                    widths[idx] = w
+                    heights[idx] = h
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         cache_path,
         sig=np.array(sig),
+        image_paths=np.array([str(item["image_path"]) for item in manifest]),
         detected=detected,
         landmarks=landmarks,
         infer_ms=infer_ms,
         widths=widths,
         heights=heights,
     )
+    if prev_backup.exists():
+        prev_backup.unlink()
     return detected, landmarks, infer_ms, widths, heights
 
 

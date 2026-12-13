@@ -27,7 +27,7 @@
 - *Speaker Notes:* Đặt dự án trong bối cảnh nghiên cứu và công nghiệp.
 
 ## Slide 5: Dữ liệu thật HaGRIDv2 v2 & Không gian PCA/t-SNE
-- 16,500 mẫu, 8,979 user_id thật, t-SNE tách cụm 11 lớp
+- 16,500 mẫu, 9,388 user_id thật, t-SNE tách cụm 11 lớp
 - *Speaker Notes:* Nhấn mạnh chống leakage & chống selection-bias.
 
 ## Slide 6: 66 Đặc trưng Liên tục & Độ quan trọng
@@ -35,11 +35,11 @@
 - *Speaker Notes:* Giải thích cơ chế bất biến và trơn biên.
 
 ## Slide 7: Ablation Study (40D -> 56D -> 66D)
-- SVM: 98.33% (40D) -> 98.25% (56D) -> 98.17% (66D) [+-0.16%]
-- LR: 97.35% (40D) -> 97.84% (56D) -> 97.75% (66D) [+0.40%]
-- KNN: 97.62% (40D) -> 97.50% (56D) -> 97.36% (66D) [+-0.26%]
-- DT: 94.65% (40D) -> 94.97% (56D) -> 94.97% (66D) [+0.32%]
-- NB: 91.32% (40D) -> 93.45% (56D) -> 93.45% (66D) [+2.13%]
+- SVM: 98.70% (40D) -> 98.80% (56D) -> 98.66% (66D) [+-0.04%]
+- LR: 98.32% (40D) -> 98.56% (56D) -> 98.52% (66D) [+0.20%]
+- KNN: 98.28% (40D) -> 98.36% (56D) -> 98.22% (66D) [+-0.06%]
+- DT: 96.49% (40D) -> 96.67% (56D) -> 96.65% (66D) [+0.16%]
+- NB: 95.26% (40D) -> 96.81% (56D) -> 96.56% (66D) [+1.30%]
 - *Speaker Notes:* Chứng minh giá trị của từng nhóm đặc trưng.
 
 ## Slide 8: 5 Module ML Regularized & Siêu tham số
@@ -47,11 +47,11 @@
 - *Speaker Notes:* Trình bày cách chọn siêu tham số chống overfit.
 
 ## Slide 9: Kết quả Đối sánh 5 Mô hình
-- KNN: Holdout 96.97% | CV 97.36%+-0.41% | F1 96.95% | 1.0109ms
-- DT: Holdout 94.36% | CV 94.97%+-0.57% | F1 94.37% | 0.0796ms
-- NB: Holdout 93.94% | CV 93.45%+-0.61% | F1 93.84% | 0.1713ms
-- LR: Holdout 97.58% | CV 97.75%+-0.17% | F1 97.56% | 0.0952ms
-- SVM: Holdout 97.94% | CV 98.17%+-0.37% | F1 97.94% | 1.5749ms
+- KNN: Holdout 98.18% | CV 98.22%+-0.12% | F1 98.17% | 0.9736ms
+- DT: Holdout 96.61% | CV 96.65%+-0.15% | F1 96.62% | 0.0724ms
+- NB: Holdout 96.58% | CV 96.56%+-0.24% | F1 96.55% | 0.1892ms
+- LR: Holdout 98.52% | CV 98.52%+-0.22% | F1 98.51% | 0.0810ms
+- SVM: Holdout 98.82% | CV 98.66%+-0.13% | F1 98.82% | 1.4105ms
 - *Speaker Notes:* Đọc bảng số liệu Holdout và Group CV.
 
 ## Slide 10: Ma trận Nhầm lẫn 5 Mô hình (11 lớp)

@@ -10,6 +10,7 @@ DOCS_DIR = PROJECT_ROOT / "docs"
 
 RAW_GITHUB_CSV_PATH = DATA_DIR / "raw_keypoint_github.csv"
 DATASET_CSV_PATH = DATA_DIR / "hand_gestures_dataset.csv"
+USER_SETTINGS_PATH = DATA_DIR / "user_settings.json"
 
 # Paper Section III-B & IV-B parameters
 CAMERA_WIDTH: int = 640
@@ -54,6 +55,9 @@ PINCH_INDEX_MAX_RATIO: float = 0.42     # d(4,8)/palm_ref upper bound to accept 
 PINCH_MIDDLE_MAX_RATIO: float = 0.45    # d(4,12)/palm_ref upper bound to accept PINCH_MIDDLE right-click
 PINCH_RELEASE_RATIO: float = 0.44       # d(4,8)/palm_ref threshold for 1-frame tap pinch release
 DRAG_RELEASE_RATIO: float = 0.50        # Wider d(4,8)/palm_ref threshold to prevent accidental drag drop
+PINCH_MIDDLE_RELEASE_RATIO: float = 0.46  # d(4,12)/palm_ref threshold to unlatch PINCH_MIDDLE right-click
+POST_PINCH_SUPPRESS_SEC: float = 0.45   # Post-pinch grace window blocking spurious OPEN_PALM/ZOOM_OUT triggers
+PINCH_EXTENDED_MEAN_MIN: float = 0.0    # Min mean soft_finger_extensions of the 3 non-pinching fingers
 ZOOM_MIN_START_RATIO: float = 0.65      # Min d(4,8)/palm_ref to arm ZOOM_L_POSE anchor
 ZOOM_OUT_GRACE_SEC: float = 0.25        # Grace window after entering ZOOM_L_POSE to suppress pre-click ZOOM_OUT
 ZOOM_PINCH_SUPPRESS_RATIO: float = 0.45 # Suppress ZOOM_OUT if d(4,8)/palm_ref plunges into pinch zone during grace window
@@ -63,11 +67,57 @@ INTERACTION_PROFILES: dict[str, frozenset[int]] = {
 }
 DEFAULT_INTERACTION_PROFILE: str = "full"
 
+# Balanced v2.2 Safeguards, Smooth Scroll & Multitask Gating
+MULTITASK_MIN_ML_CONFIDENCE: float = 0.75  # Stricter confidence gate for multitasking poses (4..8)
+MULTITASK_POSE_IDS: frozenset[int] = frozenset({4, 5, 6, 7, 8})
+OPEN_PALM_EXTENDED_MEAN_MIN: float = 0.30  # Min mean soft_finger_extensions across all 5 fingers for Class 7
+OPEN_PALM_EXTENDED_COUNT_MIN: int = 4      # Min fingers > 0.10 to accept Class 7 OPEN_PALM_POSE
+SWIPE_RECOIL_LOCK_SEC: float = 0.90        # Opposite-direction cooldown after 3/4/5-finger or Shaka swipe
+SCROLL_DEADZONE_PX: float = 4.0            # Proportional 2-finger scroll deadzone (at NOMINAL_PALM_REF_PX)
+DEFAULT_SCROLL_SENSITIVITY: float = 2.5    # Default proportional scroll multiplier
+
+# Balanced v2.3 Low-CPU Power Profiles & Idle Standby
+POWER_PROFILES: dict[str, dict] = {
+    "eco": {
+        "label": "Eco (20 FPS)",
+        "target_fps": 20,
+        "idle_fps": 8,
+        "camera_fps": 30,
+        "preview_stride": 2,
+        "inference_size": 192,
+    },
+    "balanced": {
+        "label": "Balanced (30 FPS)",
+        "target_fps": 30,
+        "idle_fps": 10,
+        "camera_fps": 30,
+        "preview_stride": 2,
+        "inference_size": 224,
+    },
+    "performance": {
+        "label": "Perf (60 FPS)",
+        "target_fps": 60,
+        "idle_fps": 15,
+        "camera_fps": 60,
+        "preview_stride": 1,
+        "inference_size": 256,
+    },
+}
+DEFAULT_POWER_PROFILE: str = "balanced"
+IDLE_STANDBY_DELAY_SEC: float = 0.5
+
+TRACKER_BACKENDS: dict[str, str] = {
+    "cpu": "CPU (MediaPipe)",
+    "gpu": "GPU (ONNX DirectML/CUDA)",
+    "auto": "Auto (GPU -> CPU)",
+}
+DEFAULT_TRACKER_BACKEND: str = "cpu"
+
 # 11 Natural Ergonomic Hand Pose Classes (10 Point & Pinch + Windows Touch poses + NO_GESTURE_IDLE)
 POSE_CLASSES: dict[int, str] = {
     0: "POINT_POSE",              # [0,1,0,0,0] Index finger pointing -> Cursor Move (+ Pinch-Approach Freeze)
-    1: "PINCH_INDEX_POSE",        # Thumb+Index pinched, other fingers curled -> Tap=LeftClick, 2x=DoubleClick, Hold>=0.35s=Drag
-    2: "PINCH_MIDDLE_POSE",       # Thumb+Middle pinched with Index extended -> Right Click (latched once per pinch)
+    1: "PINCH_INDEX_POSE",        # OK-sign: Thumb+Index touching, Middle+Ring+Pinky extended -> Tap=LeftClick, 2x=DoubleClick, Hold>=0.35s=Drag
+    2: "PINCH_MIDDLE_POSE",       # Middle-OK: Thumb+Middle touching, Index+Ring+Pinky extended -> Right Click (latched once per pinch)
     3: "TWO_FINGER_SCROLL_POSE",  # [0,1,1,0,0] Index+Middle up (unified class) -> Vertical & Horizontal Scroll
     4: "ZOOM_L_POSE",             # [1,1,0,0,0] Thumb+Index L-shape open -> Spread/Pinch Zoom In / Zoom Out
     5: "THREE_FINGER_POSE",       # [0,1,1,1,0] Index+Middle+Ring up -> Win Touch 3-Finger Swipe & Search
@@ -84,8 +134,8 @@ POSE_NAME_TO_ID: dict[str, int] = {v: k for k, v in POSE_CLASSES.items()}
 
 POSE_GUIDE_VI: dict[int, tuple[str, str]] = {
     0: ("[0,1,0,0,0] Chỉ 1 ngón Trỏ", "Di chuyển chuột mượt + tự đóng băng khi chuẩn bị chụm"),
-    1: ("Chụm Cái + Trỏ", "Chạm=Left Click | Chụm 2 lần=Double Click | Giữ >=0.35s=Kéo thả"),
-    2: ("Chụm Cái + Giữa (Trỏ duỗi)", "Click Chuột Phải (1 lần mỗi nhịp chụm)"),
+    1: ("Chụm Cái + Trỏ (3 ngón Giữa+Áp+Út duỗi - OK)", "Chạm=Left Click | Chụm 2 lần=Double Click | Giữ >=0.35s=Kéo thả"),
+    2: ("Chụm Cái + Giữa (3 ngón Trỏ+Áp+Út duỗi)", "Click Chuột Phải (1 lần mỗi nhịp chụm)"),
     3: ("[0,1,1,0,0] Trỏ + Giữa", "Cuộn Dọc & Cuộn Ngang chuẩn Precision Touchpad"),
     4: ("[1,1,0,0,0] Chữ L (Cái+Trỏ)", "Khép/Mở khoảng cách Cái-Trỏ để Zoom Out / Zoom In"),
     5: ("[0,1,1,1,0] 3 Ngón", "Lên: Task View | Xuống: Desktop | Trái/Phải: Alt+Tab | Giữ 0.85s: Search"),

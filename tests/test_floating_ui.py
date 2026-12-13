@@ -24,6 +24,8 @@ def test_build_debug_telemetry_extracts_finger_states_and_distances():
         "cursor_pos": (960, 540),
         "hold_progress": 0.5,
         "pinch_frozen": True,
+        "palm_guarded": True,
+        "recoil_locked": True,
         "roi_box": (90, 67, 550, 413),
     }
 
@@ -37,6 +39,8 @@ def test_build_debug_telemetry_extracts_finger_states_and_distances():
     assert telemetry["pose_name"] == "POINT_POSE"
     assert telemetry["hold_progress"] == 0.5
     assert telemetry["pinch_frozen"] is True
+    assert telemetry["palm_guarded"] is True
+    assert telemetry["recoil_locked"] is True
 
     canvas = np.zeros((480, 640, 3), dtype=np.uint8)
     out = draw_debug_annotations_on_frame(canvas, pts, telemetry)
@@ -132,7 +136,7 @@ def test_floating_ui_maps_window_without_event_loop_starvation(monkeypatch):
         def switch_model(self, k):
             self.active_model_key = k
 
-    monkeypatch.setattr(fui, "MediaPipeHandTracker", DummyTracker)
+    monkeypatch.setattr(fui, "create_hand_tracker", lambda **kwargs: DummyTracker(**kwargs))
     monkeypatch.setattr(fui, "ThreadedCameraCapture", DummyCapture)
 
     ui = fui.FloatingDebugOverlayUI(DummyApp())
@@ -149,4 +153,111 @@ def test_floating_ui_maps_window_without_event_loop_starvation(monkeypatch):
 
     assert mapped_during_loop == [1]
     assert ui.cap is None or ui._closed is True
+
+
+def test_floating_ui_eco_preview_off_and_widget_dirty_cache(monkeypatch):
+    import src.floating_ui as fui
+
+    class DummyTracker:
+        def __init__(self, **kwargs):
+            self.inf_w = kwargs.get("inference_width", 256)
+            self.backend = kwargs.get("backend", "cpu")
+            self.active_backend = f"{self.backend} (Dummy)"
+            self.closed = False
+
+        def set_inference_size(self, w, h=None):
+            self.inf_w = w
+
+        def detect(self, frame, draw=True):
+            return None, frame
+
+        def close(self):
+            self.closed = True
+
+    class DummyCapture:
+        def __init__(self, **kwargs):
+            self.fps = kwargs.get("target_fps", 30)
+
+        def isOpened(self):
+            return True
+
+        def read(self):
+            return True, np.zeros((480, 640, 3), dtype=np.uint8)
+
+        def stop(self):
+            pass
+
+    class DummyController:
+        dry_run = True
+        smoother_mode = "one_euro"
+        roi_margin_x = 0.14
+        min_confidence = 0.60
+
+        def process_frame(self, pose_id, landmarks_px, confidence=1.0):
+            return {
+                "pose_id": None,
+                "pose_name": "NO_HAND",
+                "action": "NONE",
+                "cursor_pos": None,
+                "drag_released": False,
+                "hold_progress": 0.0,
+                "pinch_frozen": False,
+                "confidence_gated": False,
+                "roi_box": (90, 67, 550, 413),
+            }
+
+        def set_dry_run(self, val):
+            self.dry_run = val
+
+    class DummyModel:
+        model_display_name = "Logistic Regression"
+
+    class DummyApp:
+        camera_index = 0
+        active_model_key = "lr"
+        active_model = DummyModel()
+        controller = DummyController()
+        power_profile = "eco"
+        show_camera_preview = False
+        enable_live_arena = False
+
+        def switch_model(self, k):
+            self.active_model_key = k
+
+    created_trackers = []
+
+    def _fake_factory(**kwargs):
+        tr = DummyTracker(**kwargs)
+        created_trackers.append(tr)
+        return tr
+
+    monkeypatch.setattr(fui, "create_hand_tracker", _fake_factory)
+    monkeypatch.setattr(fui, "ThreadedCameraCapture", DummyCapture)
+
+    ui = fui.FloatingDebugOverlayUI(DummyApp())
+    assert ui.tracker.inf_w == 192
+    assert ui.cam_container.winfo_manager() == ""
+    assert ui._tracker_backend == "cpu"
+
+    ui._on_select_tracker_backend("gpu")
+    assert created_trackers[0].closed is True
+    assert ui._tracker_backend == "gpu"
+    assert ui.tracker.backend == "gpu"
+    assert ui.lbl_backend_status.cget("text") == "gpu (Dummy)"
+
+    class _SpyWidget:
+        def __init__(self):
+            self.calls = 0
+
+        def configure(self, **kwargs):
+            self.calls += 1
+
+    spy = _SpyWidget()
+    assert ui._set_widget_if_changed("spy_lbl", spy, text="ABC", fg="#fff") is True
+    assert ui._set_widget_if_changed("spy_lbl", spy, text="ABC", fg="#fff") is False
+    assert ui._set_widget_if_changed("spy_lbl", spy, text="XYZ", fg="#fff") is True
+    assert spy.calls == 2
+
+    ui.root.after(80, ui.on_close)
+    ui.run()
 

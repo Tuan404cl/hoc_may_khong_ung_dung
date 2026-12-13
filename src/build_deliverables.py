@@ -271,9 +271,9 @@ Các thiết bị trỏ truyền thống (chuột, touchpad, màn hình cảm �
 ## BƯỚC 2: THU THẬP VÀ CHUẨN HÓA DỮ LIỆU THẬT CHỐNG RÒ RỈ & ANTI-OVERFITTING (HAGRIDV2 TRAIN SPLIT)
 
 ### 2.1. Quy trình Xây dựng Bộ Dữ liệu v2 (`src/download_dataset.py` & `src/collect_data.py`)
-- **Nguồn dữ liệu người thật quy mô lớn (chỉ tách từ split `train` của HaGRIDv2):** Trích xuất trực tiếp từ **HaGRIDv2 `annotations/train/*.json`** qua [`hukenovs/hagrid`](https://github.com/hukenovs/hagrid), tách biệt hoàn toàn với 55,500 ảnh `test` và 52 video IPN Hand Test. Bao gồm 9 nguồn cử chỉ thật (`one`, `grip`, `two_up`/`peace`, `thumb_index`, `three`, `four`, `palm`/`stop`, `call`, `fist`), lớp `PINCH_MIDDLE_POSE` neo trên bàn tay thật `one`, và lớp **10 (`NO_GESTURE_IDLE`)** lấy từ **55,844 bàn tay `no_gesture` / tay phụ không cử chỉ thật**.
+- **Nguồn dữ liệu người thật quy mô lớn (chỉ tách từ split `train` của HaGRIDv2):** Trích xuất trực tiếp từ **HaGRIDv2 `annotations/train/*.json`** qua [`hukenovs/hagrid`](https://github.com/hukenovs/hagrid), tách biệt hoàn toàn với 55,500 ảnh `test` và 52 video IPN Hand Test. Bao gồm 9 nguồn cử chỉ thật (`one`, `ok` cho dáng OK của `PINCH_INDEX_POSE`, `two_up`/`peace`, `thumb_index`, `three`, `four`, `palm`/`stop`, `call`, `fist`), lớp `PINCH_MIDDLE_POSE` (Middle-OK: chụm Cái+Giữa, 3 ngón Trỏ/Áp/Út duỗi) neo trên lát cắt `user_id` tách biệt của `palm`/`stop`, và lớp **10 (`NO_GESTURE_IDLE`)** lấy từ **55,844 bàn tay `no_gesture` / tay phụ không cử chỉ thật**.
 - **Loại bỏ *Selection-Bias Overfitting*:** Bỏ bộ lọc cứng theo `fingers_up` trong bước lấy mẫu (vốn cắt bỏ các bàn tay nghiêng/gập lửng ngoài đời), giữ lại cả các mẫu góc nghiêng thực tế + `30%` nhiễu vị trí khớp (`1.6px`), giúp tập huấn luyện phản ánh đúng phân bố webcam thật.
-- **Siết chặt biên `PINCH_INDEX_POSE` (`85%` `grip` thật + `15%` chụm trực diện chặt):** Triệt tiêu "hố hút OOD" khiến các cử chỉ mờ trước đây dễ bị hút nhầm vào Click trái.
+- **Chuẩn hóa `PINCH_INDEX_POSE` & `PINCH_MIDDLE_POSE` sang dáng 3 ngón duỗi (OK / Middle-OK):** `PINCH_INDEX_POSE` sử dụng **100% ảnh người thật HaGRIDv2 `ok`** (Cái+Trỏ chạm, Giữa+Áp+Út duỗi) ở cả Train và Test, trong khi `PINCH_MIDDLE_POSE` dùng lát cắt `user_id` tách biệt của `palm`/`stop` (0% rò rỉ người dùng với `OPEN_PALM_POSE`), giúp tay tự nhiên khi chuyển từ `POINT` sang `OPEN_PALM` rồi chụm nhẹ.
 - **Chống Leakage theo Người dùng thật (`user_id`):** Toàn bộ **`{s['dataset_total_samples']:,}` mẫu** (`1,500 mẫu/lớp x {n_classes} lớp`) được lấy từ **`{s['dataset_groups']:,}` người dùng thật khác nhau (`skeleton_group_id`)**, lật gương 50% trái/phải và đánh giá bằng `StratifiedGroupKFold` — bảo đảm **100% người ở tập Test chưa từng xuất hiện ở Train**.
 - **Công cụ hiệu chuẩn cá nhân (`collect_data.py`):** Hỗ trợ chế độ chụp nhanh `SPACE` burst 25 khung hình/tư thế và tái huấn luyện ngay (`--retrain`).
 
@@ -333,7 +333,7 @@ Vector đặc trưng liên tục hoàn toàn **`{s['dataset_features']}` chiều
 | Paper EMA ($\\alpha=8$) | `{sm['ema']['hover_jitter_px']:.2f} px` | `{sm['ema']['hover_rmse_px']:.2f} px` | `{sm['ema']['step_lag_rmse_px']:.2f} px` | `{sm['ema']['settling_ms']:.1f} ms` |
 | **One-Euro Filter (CHI 2012)** | **`{sm['one_euro']['hover_jitter_px']:.2f} px`** | **`{sm['one_euro']['hover_rmse_px']:.2f} px`** | **`{sm['one_euro']['step_lag_rmse_px']:.2f} px`** | **`{sm['one_euro']['settling_ms']:.1f} ms`** |
 
-Ngoài ra tầng điều khiển tích hợp: **Active ROI Box** (lề 14% vươn tới 4 góc màn hình), **Ngưỡng tỷ lệ theo `palm_ref`**, **Lớp `10: NO_GESTURE_IDLE` + `FIST_IDLE`**, **ML Confidence Gate (`0.60`)**, **Wrist-Velocity Gate (`> 2.5 palm_ref/s`)**, **Geometric Pinch Guard (`d(4,8)/L_palm <= 0.42`, `d(4,12)/L_palm <= 0.45`)**, **Interaction Profile (`Full Touchpad 11 lớp` ↔ `Minimal Mouse`)**, **Pinch-Anchor Lock** chống lệch mục tiêu khi bấm, **Grace Period `150ms`** chống rơi Drag & Drop, **5-Model Live Arena**, **Hold Progress Ring** và bài kiểm thử **Fitts's Law (ISO 9241-9)**.
+Ngoài ra tầng điều khiển (v2.2) tích hợp: **Active ROI Box** (lề 14% vươn tới 4 góc màn hình), **Ngưỡng tỷ lệ theo `palm_ref`**, **Lớp `10: NO_GESTURE_IDLE` + `FIST_IDLE`**, **ML Confidence Gate phân tầng (`0.60` chuột cốt lõi / `0.75` đa nhiệm `4..8`)**, **Wrist-Velocity Gate (`> 2.5 palm_ref/s`)**, **Geometric Pinch & Palm Guard** (`d(4,8)/L_palm <= 0.42`, `d(4,12)/L_palm <= 0.45`, kiểm tra 3 ngón duỗi cho ID 1/ID 2 & >=4/5 ngón mở cho ID 7), **Hysteresis nhả ID 2**, **Post-Pinch Suppression (`0.45s`)**, **Directional Anti-Recoil (`0.90s`)**, **Cuộn 2 ngón tỷ lệ mượt + Win32 `SetCursorPos`**, **Lưu cấu hình `user_settings.json` + bật/tắt Live Arena**, **Interaction Profile (`Full` ↔ `Minimal`)**, **Pinch-Anchor Lock**, **Grace Period `150ms`**, **Hold Progress Ring** và bài kiểm thử **Fitts's Law (ISO 9241-9)**.
 
 ---
 
@@ -346,7 +346,7 @@ Ngoài ra tầng điều khiển tích hợp: **Active ROI Box** (lề 14% vươ
 ### 7.1. Hiệu quả Tầng Bảo vệ Tương tác v2.1 (*Wrist-Velocity Gate* + *Geometric Pinch Guard* + *Minimal Profile*) trên IPN Hand
 {rw_stage_table}
 
-- **Triệt tiêu Overfitting & hố hút OOD:** Decision Tree trên nhóm góc khó/nghiêng của HaGRIDv2 nhảy vọt từ **`{dt_h1:.2f}%`** (v1) lên **`{dt_h2:.2f}%`** (v2/v2.1); lỗi hút nhầm của `PINCH_INDEX` trên `B0A`/`D0X` được loại bỏ nhờ hiệu chỉnh Class 1 (`85% grip + 15% front pinch`) kết hợp **Geometric Pinch Guard**.
+- **Triệt tiêu Overfitting & hố hút OOD:** Decision Tree trên nhóm góc khó/nghiêng của HaGRIDv2 nhảy vọt từ **`{dt_h1:.2f}%`** (v1) lên **`{dt_h2:.2f}%`** (v2/v2.1); lỗi hút nhầm của `PINCH_INDEX` trên `B0A`/`D0X` được loại bỏ nhờ chuyển Class 1 sang **100% ảnh thật HaGRIDv2 `ok`** kết hợp **Geometric Pinch Guard đối xứng** & **Post-Pinch Transition Suppression (`0.45s`)**.
 - **Chống chạm nhầm (Anti-Midas-Touch):** Nhờ Lớp `10: NO_GESTURE_IDLE`, tỷ lệ kích hoạt nhầm trên ảnh `no_gesture` HaGRIDv2 ở mô hình mặc định `{DEFAULT_MODEL_KEY.upper()}` giảm từ **`{def_fpr1:.2f}%`** (v1) xuống còn **`{def_fpr2:.2f}%`**. Trên 52 video IPN Hand, Semantic+Ctrl tăng từ **`{def_ipn1:.2f}%`** lên **`{def_ipn2:.2f}%`**; FPR trên `D0X` giảm từ **`{def_d0x1:.2f}%`** xuống **`{def_d0x2:.2f}%`** ở chế độ `Full` và còn **`{def_min_d0x:.2f}%`** (`{def_min_os:.2f}` OS triggers/phút) ở chế độ `Minimal Mouse`.
 - **Biểu đồ & Báo cáo chi tiết:** Xem `results/real_world_benchmark/before_vs_after_v1_v2.png`, `results/real_world_benchmark/ipn_hand_confusion_and_fpr.png` và `results/real_world_benchmark/REAL_WORLD_BENCHMARK_REPORT.md`.
 """
@@ -750,7 +750,7 @@ def _build_slides_and_outline(bundle: dict, out_outline: Path, out_pptx: Path):
     _add_bullets(s4, 0.5, 1.35, 5.8, 5.5, [
         "Nguồn gốc sạch split: Trích xuất chỉ từ HaGRIDv2 annotations/train/*.json (tách 100% tập Test 55,500 ảnh & IPN).",
         "Bỏ lọc cứng theo fingers_up: Giữ lại mẫu nghiêng/khó + 30% nhiễu 1.6px để phản ánh camera thật.",
-        "Class 1 & Class 10: PINCH_INDEX dùng 85% grip thật + 15% front pinch chặt; NO_GESTURE lấy từ 55,844 tay không cử chỉ.",
+        "Class 1 (OK) & Class 10: PINCH_INDEX dùng 100% ảnh thật HaGRIDv2 ok; PINCH_MIDDLE neo user-disjoint trên palm/stop; NO_GESTURE từ 55,844 tay nghỉ.",
         f"StratifiedGroupKFold theo {s['dataset_groups']:,} user_id: 100% người ở Test chưa từng xuất hiện ở Train.",
         "Hiệu chuẩn cá nhân: collect_data.py hỗ trợ chụp burst 25 khung/lớp qua webcam thật.",
     ], font_size=12.5)
@@ -841,8 +841,8 @@ def _build_slides_and_outline(bundle: dict, out_outline: Path, out_pptx: Path):
     _add_bullets(s12, 0.5, 1.35, 5.3, 5.5, [
         f"One-Euro vs EMA: Giảm rung hover xuống {sm['one_euro']['hover_jitter_px']:.2f}px và step lag từ {sm['ema']['step_lag_rmse_px']:.1f}px -> {sm['one_euro']['step_lag_rmse_px']:.1f}px.",
         "Wrist-Velocity Gate (>2.5 palm_ref/s): Khóa kích hoạt click/pinch khi cổ tay vung nhanh, không cản Drag hay Move.",
-        "Geometric Pinch Guard: Xác thực d(4,8)/palm_ref <= 0.42 (hoặc d(4,12) <= 0.45) chống click nhầm khi khép hờ.",
-        "Interaction Profile Full <-> Minimal: Chuyển đổi nhanh giữa 11 lớp Touchpad & chế độ Chuột cơ bản (0..3).",
+        "Geometric Guard & Gate v2.2: Bảo vệ ID 1/ID 2/OPEN_PALM, Confidence 0.75 cho đa nhiệm & Anti-Recoil 0.90s.",
+        "Tối ưu mượt & FPS: Cuộn 2 ngón tỷ lệ mượt, Win32 SetCursorPos, Camera DSHOW, lưu user_settings.json.",
     ], font_size=12)
     _add_picture_fit(s12, "smoothing_comparison.png", 6.0, 1.35, 6.8, 5.5)
     _set_notes(s12, "Bản v2.1 kết hợp One-Euro Filter với Wrist-Velocity Gate và Geometric Pinch Guard để triệt tiêu chạm nhầm lúc tay chuyển tiếp giữa các cử chỉ.")
@@ -888,7 +888,7 @@ def _build_slides_and_outline(bundle: dict, out_outline: Path, out_pptx: Path):
     s15 = _new_slide("BƯỚC 7: KIỂM CHỨNG THỰC TẾ & KHẮC PHỤC OVERFITTING (v1 -> v2.1)", "Zero-Shot trên 55,500 ảnh HaGRIDv2 Test + 52 Video IPN Hand (13 người dùng mới)", 16)
     _add_bullets(s15, 0.5, 1.35, 5.2, 5.5, [
         f"Sửa Selection-Bias Overfitting: Nhóm góc khó HaGRIDv2 ở DT nhảy vọt từ {dt_h1:.2f}% -> {dt_h2:.2f}%.",
-        "Triệt tiêu hố hút OOD PINCH_INDEX: 85% grip + 15% front pinch + Geometric Pinch Guard.",
+        "Triệt tiêu hố hút OOD PINCH_INDEX: 100% HaGRIDv2 ok + Geometric Pinch Guard đối xứng + Post-Pinch Suppression 0.45s.",
         f"Lớp 10 NO_GESTURE_IDLE ({DEFAULT_MODEL_KEY.upper()}): Giảm no_gesture Gated FPR từ {def_fpr1:.2f}% -> {def_fpr2:.2f}%.",
         f"IPN Hand ({DEFAULT_MODEL_KEY.upper()}): Sem+Ctrl {def_ipn1:.2f}%->{def_ipn2:.2f}% | D0X FPR {def_d0x1:.2f}%->{def_d0x2:.2f}% (Full) / {def_min_d0x_s:.2f}% (Minimal).",
     ], font_size=12)
@@ -992,7 +992,7 @@ def _build_qna_markdown(bundle: dict) -> str:
     - Độ chính xác trên góc nhìn chuẩn giải phẫu đạt ~98.6%, nhưng giảm ở ~20.8% ảnh nghiêng nặng/bị che khuất hoặc khung hình mờ chuyển động webcam 30fps trên IPN Hand — chứng minh tầm quan trọng của Controller (`CONFIRM_FRAMES=3` + `MIN_ML_CONFIDENCE=0.60`), vốn giúp giảm >58% hiện tượng rung nhãn (*flicker*).
 
 17. **Overfitting ở phiên bản v1 xuất phát từ đâu và nhóm đã xử lý như thế nào ở v2?**  
-    - Xuất phát từ 3 nguyên nhân: (1) lọc trước dữ liệu train bằng điều kiện `fingers_up` nhị phân (*Selection-Bias*) khiến mô hình không học các góc nghiêng/gập lửng; (2) Class 1 (`PINCH_INDEX`) trộn 50% mẫu tổng hợp trực diện rộng tạo "hố hút OOD"; (3) thiếu lớp nền `no_gesture`. Phiên bản v2 bỏ lọc cứng, thay 5 bit nhị phân bằng `soft_finger_extensions` liên tục, đưa Class 1 về 85% `grip` thật + 15% chụm chặt, áp dụng Regularization cho cả 5 mô hình và bổ sung Lớp 10 `NO_GESTURE_IDLE`.
+    - Xuất phát từ 3 nguyên nhân: (1) lọc trước dữ liệu train bằng điều kiện `fingers_up` nhị phân (*Selection-Bias*) khiến mô hình không học các góc nghiêng/gập lửng; (2) Class 1 (`PINCH_INDEX`) ở v1 trộn mẫu tổng hợp rộng tạo "hố hút OOD"; (3) thiếu lớp nền `no_gesture`. Phiên bản mới bỏ lọc cứng, thay 5 bit nhị phân bằng `soft_finger_extensions` liên tục, dùng **100% dữ liệu người thật HaGRIDv2 `ok`** cho `PINCH_INDEX` (dáng OK) và lát cắt `user_id` tách biệt của `palm`/`stop` cho `PINCH_MIDDLE` (Middle-OK), áp dụng Regularization cho cả 5 mô hình và bổ sung Lớp 10 `NO_GESTURE_IDLE`.
 
 18. **Tại sao phải thêm Lớp `10: NO_GESTURE_IDLE` khi đã có Confidence Gate `0.60` và `FIST_IDLE`?**  
     - Với hệ phân loại đóng 10 lớp, các bàn tay thả lỏng/đưa ngang trong IPN `D0X` hoặc HaGRID `no_gesture` vẫn dễ rơi sâu vào một lớp điều khiển với xác suất >0.60 (gây `no_gesture` Gated FPR tới 82–99% ở v1). Bổ sung Lớp `10: NO_GESTURE_IDLE` từ 55,844 bàn tay không cử chỉ thật tạo một "vùng hấp thụ an toàn", kéo FPR xuống chỉ còn **`{def_fpr2:.2f}%`** trên HaGRID `no_gesture` và **`{def_d0x2:.2f}%`** (`Full`) / **`{def_min_d0x_q:.2f}%`** (`Minimal`) trên IPN `D0X` (`{DEFAULT_MODEL_KEY.upper()}`).
@@ -1001,7 +1001,7 @@ def _build_qna_markdown(bundle: dict) -> str:
     - So với *AI Virtual Mouse* hay *kinivi* (chỉ 3–4 lệnh cơ bản, thiếu lớp nghỉ), hệ thống v2.1 cung cấp đủ 10 cử chỉ điều khiển + lớp `NO_GESTURE_IDLE`. So với *Proton* (dùng 2 tay dễ gây mỏi *Gorilla Arm*), hệ thống thao tác bằng **1 tay** theo chuẩn *Point & Pinch* (giống *AirMouse* / *visionOS* khi nén Click/Double-Click/Drag vào cùng động tác chụm cái–trỏ) kết hợp phân tầng số ngón của *Windows Precision Touchpad* và lớp nền `D0X` của *IPN Hand*, đồng thời hỗ trợ chế độ **Minimal Mouse** khi chỉ cần chuột cơ bản.
 
 20. **Wrist-Velocity Gate và Geometric Pinch Guard hoạt động ra sao để kéo giảm `D0X` FPR mà không ảnh hưởng tốc độ di chuột?**  
-    - *Wrist-Velocity Gate* đo vận tốc chuẩn hóa của cổ tay (`||LM0_t - LM0_{{t-1}}|| / (palm_ref * dt)`): nếu vượt **`2.5 palm_ref/s`** (tay đang đưa lên/hạ xuống), hệ thống chỉ khóa việc **bắt đầu** bấm/giữ rời rạc (`PINCH_INDEX`, `PINCH_MIDDLE`, `Static Hold`), hoàn toàn không cản `POINT_POSE` hay `DRAG_MOVE` đã giữ trước đó. Kết hợp với *Geometric Pinch Guard* (`d(4,8)/palm_ref <= 0.42`, `d(4,12)/palm_ref <= 0.45`), tỷ lệ chạm nhầm trên `D0X` ở `LR` giảm xuống **`{def_d0x2:.2f}%`** (`Full`) và **`{def_min_d0x_q:.2f}%`** (`{def_min_os_q:.2f}` OS triggers/phút ở `Minimal`).
+    - *Wrist-Velocity Gate* đo vận tốc chuẩn hóa của cổ tay (`||LM0_t - LM0_{{t-1}}|| / (palm_ref * dt)`): nếu vượt **`2.5 palm_ref/s`** (tay đang đưa lên/hạ xuống), hệ thống chỉ khóa việc **bắt đầu** bấm/giữ rời rạc (`PINCH_INDEX`, `PINCH_MIDDLE`, `Static Hold`), hoàn toàn không cản `POINT_POSE` hay `DRAG_MOVE` đã giữ trước đó. Kết hợp với *Geometric Pinch Guard đối xứng* (`d(4,8)/palm_ref <= 0.42`, `d(4,12)/palm_ref <= 0.45`, 3 ngón còn lại duỗi), *Hysteresis nhả ID 2*, và *Post-Pinch Suppression 0.45s* chặn `OPEN_PALM`/`ZOOM_OUT` giả, tỷ lệ chạm nhầm trên `D0X` ở `LR` giảm xuống **`{def_d0x2:.2f}%`** (`Full`) và **`{def_min_d0x_q:.2f}%`** (`{def_min_os_q:.2f}` OS triggers/phút ở `Minimal`).
 """
 
 
