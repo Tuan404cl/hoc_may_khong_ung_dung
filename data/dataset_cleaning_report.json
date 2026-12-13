@@ -1,0 +1,198 @@
+{
+  "dataset_version": "v2_anti_overfit_11class",
+  "dataset_source": "HaGRIDv2 train split ONLY (unfiltered + no_gesture + 30pct drift jitter)",
+  "total_samples": 16500,
+  "samples_per_class": 1500,
+  "feature_count": 66,
+  "unique_real_users_total": 9388,
+  "raw_files_scanned": {
+    "call": {
+      "scanned": 20062,
+      "invalid_lm": 218,
+      "valid_21": 19844
+    },
+    "fist": {
+      "scanned": 23543,
+      "invalid_lm": 863,
+      "valid_21": 22680
+    },
+    "four": {
+      "scanned": 23436,
+      "invalid_lm": 173,
+      "valid_21": 23263
+    },
+    "no_gesture": {
+      "scanned": 1928,
+      "invalid_lm": 93,
+      "valid_21": 1835,
+      "secondary_harvested": 51208,
+      "total_pool": 53043
+    },
+    "ok": {
+      "scanned": 23153,
+      "invalid_lm": 140,
+      "valid_21": 23013
+    },
+    "one": {
+      "scanned": 23872,
+      "invalid_lm": 398,
+      "valid_21": 23474
+    },
+    "palm": {
+      "scanned": 23710,
+      "invalid_lm": 68,
+      "valid_21": 23642
+    },
+    "peace": {
+      "scanned": 23801,
+      "invalid_lm": 385,
+      "valid_21": 23416
+    },
+    "stop": {
+      "scanned": 23268,
+      "invalid_lm": 182,
+      "valid_21": 23086
+    },
+    "three": {
+      "scanned": 22721,
+      "invalid_lm": 306,
+      "valid_21": 22415
+    },
+    "thumb_index": {
+      "scanned": 38997,
+      "invalid_lm": 467,
+      "valid_21": 38530
+    },
+    "two_up": {
+      "scanned": 22688,
+      "invalid_lm": 272,
+      "valid_21": 22416
+    }
+  },
+  "per_class": {
+    "POINT_POSE": {
+      "pose_id": 0,
+      "hagrid_sources": [
+        "one"
+      ],
+      "unfiltered_pool_size": 23474,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "PINCH_INDEX_POSE": {
+      "pose_id": 1,
+      "hagrid_sources": [
+        "ok"
+      ],
+      "unfiltered_pool_size": 23013,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "PINCH_MIDDLE_POSE": {
+      "pose_id": 2,
+      "hagrid_sources": [
+        "palm",
+        "stop"
+      ],
+      "unfiltered_pool_size": 23263,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "real_hagrid_palm_stop_anchored"
+    },
+    "TWO_FINGER_SCROLL_POSE": {
+      "pose_id": 3,
+      "hagrid_sources": [
+        "two_up",
+        "peace"
+      ],
+      "unfiltered_pool_size": 45832,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "ZOOM_L_POSE": {
+      "pose_id": 4,
+      "hagrid_sources": [
+        "thumb_index"
+      ],
+      "unfiltered_pool_size": 38530,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "THREE_FINGER_POSE": {
+      "pose_id": 5,
+      "hagrid_sources": [
+        "three"
+      ],
+      "unfiltered_pool_size": 22415,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "FOUR_FINGER_POSE": {
+      "pose_id": 6,
+      "hagrid_sources": [
+        "four"
+      ],
+      "unfiltered_pool_size": 23263,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "OPEN_PALM_POSE": {
+      "pose_id": 7,
+      "hagrid_sources": [
+        "palm",
+        "stop"
+      ],
+      "unfiltered_pool_size": 23465,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "SHAKA_BRIGHTNESS_POSE": {
+      "pose_id": 8,
+      "hagrid_sources": [
+        "call"
+      ],
+      "unfiltered_pool_size": 19844,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "FIST_IDLE_POSE": {
+      "pose_id": 9,
+      "hagrid_sources": [
+        "fist"
+      ],
+      "unfiltered_pool_size": 22680,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    },
+    "NO_GESTURE_IDLE": {
+      "pose_id": 10,
+      "hagrid_sources": [
+        "no_gesture"
+      ],
+      "unfiltered_pool_size": 53043,
+      "dropped_anatomical_conflict": 0,
+      "kept_samples": 1500,
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
+    }
+  }
+}

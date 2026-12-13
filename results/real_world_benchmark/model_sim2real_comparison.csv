@@ -1,0 +1,6 @@
+Model Key,Holdout CSV Acc (%),HaGRID Raw RGB Acc (%),HaGRID Raw F1 (%),HaGRID Clean-View Acc (%),HaGRID Sim2Real Gap (%),HaGRID no_gesture Gated FPR (%),IPN Semantic Raw Acc (%),IPN Semantic Ctrl Acc (%),IPN D0X Raw FPR (%),IPN D0X Ctrl Active FPR (%),IPN Flicker Reduction (%)
+KNN,98.18,91.05,94.51,98.69,7.13,16.89,60.93,63.86,17.41,2.56,60.13
+DT,96.61,89.96,93.73,97.89,6.65,8.89,63.14,68.46,21.19,2.91,64.16
+NB,96.58,90.92,93.9,98.64,5.66,45.78,50.81,51.89,18.43,2.75,51.4
+LR,98.52,91.05,94.66,98.68,7.47,11.33,65.58,68.31,16.91,2.96,61.56
+SVM,98.82,91.04,94.69,98.65,7.78,12.22,54.14,55.44,10.83,2.46,54.87

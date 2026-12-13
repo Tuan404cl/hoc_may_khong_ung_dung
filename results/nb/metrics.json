@@ -1,0 +1,260 @@
+{
+  "model_key": "nb",
+  "model_name": "Gaussian Naive Bayes (GNB)",
+  "split_method": "StratifiedGroupKFold(n_splits=5)",
+  "feature_count": 66,
+  "train_samples": 13200,
+  "test_samples": 3300,
+  "accuracy": 0.9658,
+  "precision_macro": 0.9674,
+  "recall_macro": 0.9658,
+  "f1_macro": 0.9655,
+  "precision_weighted": 0.9674,
+  "recall_weighted": 0.9658,
+  "f1_weighted": 0.9655,
+  "train_time_ms": 8.1,
+  "inference_per_sample_ms": 0.0059,
+  "single_inference_ms": 0.1892,
+  "confusion_matrix": [
+    [
+      293,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      4
+    ],
+    [
+      0,
+      297,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3
+    ],
+    [
+      0,
+      0,
+      298,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+    ],
+    [
+      1,
+      0,
+      0,
+      298,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      13,
+      0,
+      0,
+      0,
+      281,
+      0,
+      0,
+      0,
+      0,
+      3,
+      3
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      296,
+      2,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      291,
+      7,
+      0,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      299,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      297,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      297,
+      3
+    ],
+    [
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      2,
+      43,
+      1,
+      11,
+      240
+    ]
+  ],
+  "per_class_report": {
+    "POINT_POSE": {
+      "precision": 0.948220064724919,
+      "recall": 0.9766666666666667,
+      "f1-score": 0.9622331691297209,
+      "support": 300.0
+    },
+    "PINCH_INDEX_POSE": {
+      "precision": 1.0,
+      "recall": 0.99,
+      "f1-score": 0.9949748743718593,
+      "support": 300.0
+    },
+    "PINCH_MIDDLE_POSE": {
+      "precision": 1.0,
+      "recall": 0.9933333333333333,
+      "f1-score": 0.9966555183946488,
+      "support": 300.0
+    },
+    "TWO_FINGER_SCROLL_POSE": {
+      "precision": 0.9900332225913622,
+      "recall": 0.9933333333333333,
+      "f1-score": 0.9916805324459235,
+      "support": 300.0
+    },
+    "ZOOM_L_POSE": {
+      "precision": 0.9964539007092199,
+      "recall": 0.9366666666666666,
+      "f1-score": 0.9656357388316151,
+      "support": 300.0
+    },
+    "THREE_FINGER_POSE": {
+      "precision": 0.9966329966329966,
+      "recall": 0.9866666666666667,
+      "f1-score": 0.9916247906197655,
+      "support": 300.0
+    },
+    "FOUR_FINGER_POSE": {
+      "precision": 0.9864406779661017,
+      "recall": 0.97,
+      "f1-score": 0.9781512605042016,
+      "support": 300.0
+    },
+    "OPEN_PALM_POSE": {
+      "precision": 0.8518518518518519,
+      "recall": 0.9966666666666667,
+      "f1-score": 0.9185867895545314,
+      "support": 300.0
+    },
+    "SHAKA_BRIGHTNESS_POSE": {
+      "precision": 0.9966442953020134,
+      "recall": 0.99,
+      "f1-score": 0.9933110367892977,
+      "support": 300.0
+    },
+    "FIST_IDLE_POSE": {
+      "precision": 0.9519230769230769,
+      "recall": 0.99,
+      "f1-score": 0.9705882352941176,
+      "support": 300.0
+    },
+    "NO_GESTURE_IDLE": {
+      "precision": 0.9230769230769231,
+      "recall": 0.8,
+      "f1-score": 0.8571428571428571,
+      "support": 300.0
+    },
+    "accuracy": 0.9657575757575757,
+    "macro avg": {
+      "precision": 0.9673888190707696,
+      "recall": 0.9657575757575759,
+      "f1-score": 0.9655077093707763,
+      "support": 3300.0
+    },
+    "weighted avg": {
+      "precision": 0.9673888190707696,
+      "recall": 0.9657575757575757,
+      "f1-score": 0.965507709370776,
+      "support": 3300.0
+    }
+  },
+  "cv_n_splits": 5,
+  "cv_accuracy_mean": 0.9656,
+  "cv_accuracy_std": 0.0024,
+  "cv_precision_mean": 0.9668,
+  "cv_precision_std": 0.002,
+  "cv_recall_mean": 0.9656,
+  "cv_recall_std": 0.0024,
+  "cv_f1_mean": 0.9653,
+  "cv_f1_std": 0.0024,
+  "cv_fold_accuracies": [
+    0.9658,
+    0.9673,
+    0.9648,
+    0.9685,
+    0.9615
+  ]
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+data/hagrid_v2_annotations.zip
+data/hagrid_annotations/
+data/benchmarks/
+data/custom_test_sets/
+results/custom_test_eval/
+results/recordings/
+results/real_world_benchmark/*.mp4
+results/demo_showcase.mp4
+results/demo_showcase.gif
+backup_pre_gpu/

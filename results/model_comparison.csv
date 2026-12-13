@@ -1,0 +1,6 @@
+Model Key,Model Name,Accuracy (%),Precision Macro (%),Recall Macro (%),F1-Score Macro (%),CV Accuracy (%),CV Std (%),Train Time (ms),Inference (ms/sample),Single Infer (ms)
+KNN,"K-Nearest Neighbors (KNN, k=7)",98.18,98.22,98.18,98.17,98.22,0.12,1.07,0.0251,0.9736
+DT,"Decision Tree (CART, depth=10, leaf>=10)",96.61,96.65,96.61,96.62,96.65,0.15,565.72,0.0002,0.0724
+NB,Gaussian Naive Bayes (GNB),96.58,96.74,96.58,96.55,96.56,0.24,8.1,0.0059,0.1892
+LR,Logistic Regression (Multinomial L2),98.52,98.56,98.52,98.51,98.52,0.22,316.66,0.0002,0.081
+SVM,Support Vector Machine (RBF Kernel),98.82,98.84,98.82,98.82,98.66,0.13,1923.57,0.0824,1.4105
