@@ -9,6 +9,7 @@ High-FPS Unified MediaPipe Hand Tracker & Multi-Threaded Camera Capture:
 """
 
 from pathlib import Path
+import sys
 import threading
 import time
 from typing import Optional
@@ -20,10 +21,12 @@ import numpy as np
 from src.config import (
     CAMERA_WIDTH,
     CAMERA_HEIGHT,
+    DEFAULT_TRACKER_BACKEND,
     MODELS_DIR,
     MAX_NUM_HANDS,
     MIN_DETECTION_CONFIDENCE,
     MIN_TRACKING_CONFIDENCE,
+    TARGET_FPS,
 )
 
 HAND_LANDMARKER_TASK_URL = (
@@ -63,13 +66,21 @@ class ThreadedCameraCapture:
     so the UI and MediaPipe inference never wait on hardware sensor exposure/USB transfer.
     """
 
-    def __init__(self, camera_index: int = 0, width: int = CAMERA_WIDTH, height: int = CAMERA_HEIGHT):
+    def __init__(
+        self,
+        camera_index: int = 0,
+        width: int = CAMERA_WIDTH,
+        height: int = CAMERA_HEIGHT,
+        target_fps: int = TARGET_FPS,
+    ):
         self.camera_index = camera_index
         self.width = width
         self.height = height
+        self.target_fps = max(int(target_fps), 5)
         self.cap: Optional[cv2.VideoCapture] = None
         self._lock = threading.Lock()
         self._latest_frame: Optional[np.ndarray] = None
+        self._frame_id: int = 0
         self._ok: bool = False
         self._running: bool = False
         self._thread: Optional[threading.Thread] = None
@@ -77,26 +88,39 @@ class ThreadedCameraCapture:
 
     def start(self):
         self.stop()
-        self.cap = cv2.VideoCapture(self.camera_index)
+        if sys.platform == "win32":
+            self.cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+            if not self.cap.isOpened():
+                self.cap.release()
+                self.cap = cv2.VideoCapture(self.camera_index)
+        else:
+            self.cap = cv2.VideoCapture(self.camera_index)
         self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
         self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
-        self.cap.set(cv2.CAP_PROP_FPS, 60)
+        self.cap.set(cv2.CAP_PROP_FPS, self.target_fps)
         self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
         self._running = True
         self._thread = threading.Thread(target=self._reader_loop, daemon=True)
         self._thread.start()
 
+    def set_target_fps(self, fps: int):
+        self.target_fps = max(int(fps), 5)
+        if self.cap is not None and self.cap.isOpened():
+            try:
+                self.cap.set(cv2.CAP_PROP_FPS, self.target_fps)
+            except Exception:
+                pass
+
     def _reader_loop(self):
         while self._running and self.cap is not None and self.cap.isOpened():
             ok, frame = self.cap.read()
             if ok and frame is not None:
-                # Flip horizontally once in the background thread
-                flipped = cv2.flip(frame, 1)
                 with self._lock:
                     self._ok = True
-                    self._latest_frame = flipped
+                    self._latest_frame = frame
+                    self._frame_id += 1
             else:
                 time.sleep(0.005)
 
@@ -107,7 +131,17 @@ class ThreadedCameraCapture:
         with self._lock:
             if not self._ok or self._latest_frame is None:
                 return False, None
-            return True, self._latest_frame.copy()
+            raw = self._latest_frame.copy()
+        return True, cv2.flip(raw, 1)
+
+    def read_if_new(self, last_frame_id: int) -> tuple[bool, Optional[np.ndarray], int]:
+        """Return (True, flipped_frame, new_frame_id) only when a newer camera frame arrived."""
+        with self._lock:
+            if not self._ok or self._latest_frame is None or self._frame_id == last_frame_id:
+                return False, None, last_frame_id
+            raw = self._latest_frame.copy()
+            fid = self._frame_id
+        return True, cv2.flip(raw, 1), fid
 
     def stop(self):
         self._running = False
@@ -135,6 +169,7 @@ class MediaPipeHandTracker:
     ):
         self.inference_width = inference_width
         self.inference_height = inference_height
+        self.active_backend: str = "cpu (MediaPipe)"
         self._use_legacy = hasattr(mp, "solutions") and hasattr(mp.solutions, "hands")
         self._legacy_hands = None
         self._task_landmarker = None
@@ -164,6 +199,11 @@ class MediaPipeHandTracker:
             )
             self._task_landmarker = mp_vision.HandLandmarker.create_from_options(options)
 
+    def set_inference_size(self, width: int, height: Optional[int] = None):
+        """Dynamically adjust MediaPipe inference downscale resolution by Power Profile."""
+        self.inference_width = max(int(width), 96)
+        self.inference_height = max(int(width if height is None else height), 96)
+
     def _next_timestamp_ms(self) -> int:
         now_ms = int(time.perf_counter() * 1000)
         if now_ms <= self._last_timestamp_ms:
@@ -180,7 +220,7 @@ class MediaPipeHandTracker:
         small_bgr = cv2.resize(
             frame_bgr,
             (self.inference_width, self.inference_height),
-            interpolation=cv2.INTER_NEAREST,
+            interpolation=cv2.INTER_LINEAR,
         )
         rgb = cv2.cvtColor(small_bgr, cv2.COLOR_BGR2RGB)
         landmarks_px: Optional[list[tuple[float, float]]] = None
@@ -222,3 +262,39 @@ class MediaPipeHandTracker:
             self._legacy_hands.close()
         if self._task_landmarker is not None:
             self._task_landmarker.close()
+
+
+def create_hand_tracker(
+    backend: str = DEFAULT_TRACKER_BACKEND,
+    max_num_hands: int = MAX_NUM_HANDS,
+    min_detection_confidence: float = MIN_DETECTION_CONFIDENCE,
+    min_tracking_confidence: float = MIN_TRACKING_CONFIDENCE,
+    inference_width: int = 256,
+    inference_height: int = 256,
+):
+    """Instantiate either GPU OnnxHandTracker or CPU MediaPipeHandTracker with safe fallback."""
+    b = str(backend or DEFAULT_TRACKER_BACKEND).lower()
+    if b in ("gpu", "auto"):
+        try:
+            from src.onnx_hand_tracker import OnnxHandTracker
+
+            tracker = OnnxHandTracker(
+                max_num_hands=max_num_hands,
+                min_detection_confidence=min_detection_confidence,
+                min_tracking_confidence=min_tracking_confidence,
+                inference_width=inference_width,
+                inference_height=inference_height,
+                require_gpu=True,
+            )
+            print(f"[Tracker] Using {tracker.active_backend}")
+            return tracker
+        except Exception as exc:
+            print(f"[Tracker] GPU backend unavailable ({exc}); falling back to CPU (MediaPipe).")
+
+    return MediaPipeHandTracker(
+        max_num_hands=max_num_hands,
+        min_detection_confidence=min_detection_confidence,
+        min_tracking_confidence=min_tracking_confidence,
+        inference_width=inference_width,
+        inference_height=inference_height,
+    )

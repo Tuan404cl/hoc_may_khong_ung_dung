@@ -4,7 +4,7 @@
   "total_samples": 16500,
   "samples_per_class": 1500,
   "feature_count": 66,
-  "unique_real_users_total": 8773,
+  "unique_real_users_total": 9388,
   "raw_files_scanned": {
     "call": {
       "scanned": 20062,
@@ -21,17 +21,17 @@
       "invalid_lm": 173,
       "valid_21": 23263
     },
-    "grip": {
-      "scanned": 28406,
-      "invalid_lm": 1773,
-      "valid_21": 26633
-    },
     "no_gesture": {
       "scanned": 1928,
       "invalid_lm": 93,
       "valid_21": 1835,
-      "secondary_harvested": 54009,
-      "total_pool": 55844
+      "secondary_harvested": 51208,
+      "total_pool": 53043
+    },
+    "ok": {
+      "scanned": 23153,
+      "invalid_lm": 140,
+      "valid_21": 23013
     },
     "one": {
       "scanned": 23872,
@@ -84,27 +84,25 @@
     "PINCH_INDEX_POSE": {
       "pose_id": 1,
       "hagrid_sources": [
-        "grip (side/angled)",
-        "one (front/3-4-pinch anchored)"
+        "ok"
       ],
-      "unfiltered_pool_size": 26633,
+      "unfiltered_pool_size": 23013,
       "dropped_anatomical_conflict": 0,
       "kept_samples": 1500,
-      "hagrid_grip_samples": 900,
-      "front_facing_pinch_samples": 600,
-      "unique_real_users": 1485,
-      "data_origin": "60pct_hagrid_grip_40pct_hagrid_one_front_pinch_anchored"
+      "unique_real_users": 1500,
+      "data_origin": "100pct_real_hagrid_v2_train_unfiltered"
     },
     "PINCH_MIDDLE_POSE": {
       "pose_id": 2,
       "hagrid_sources": [
-        "one"
+        "palm",
+        "stop"
       ],
-      "unfiltered_pool_size": 23474,
+      "unfiltered_pool_size": 23263,
       "dropped_anatomical_conflict": 0,
       "kept_samples": 1500,
       "unique_real_users": 1500,
-      "data_origin": "real_hagrid_anchored"
+      "data_origin": "real_hagrid_palm_stop_anchored"
     },
     "TWO_FINGER_SCROLL_POSE": {
       "pose_id": 3,
@@ -157,7 +155,7 @@
         "palm",
         "stop"
       ],
-      "unfiltered_pool_size": 46728,
+      "unfiltered_pool_size": 23465,
       "dropped_anatomical_conflict": 0,
       "kept_samples": 1500,
       "unique_real_users": 1500,
@@ -190,7 +188,7 @@
       "hagrid_sources": [
         "no_gesture"
       ],
-      "unfiltered_pool_size": 55844,
+      "unfiltered_pool_size": 53043,
       "dropped_anatomical_conflict": 0,
       "kept_samples": 1500,
       "unique_real_users": 1500,

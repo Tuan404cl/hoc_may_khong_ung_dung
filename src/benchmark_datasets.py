@@ -24,7 +24,11 @@ import cv2
 import numpy as np
 import requests
 from requests.adapters import HTTPAdapter
-from tqdm import tqdm
+try:
+    from tqdm import tqdm
+except ImportError:
+    def tqdm(iterable=None, *args, **kwargs):
+        return iterable
 from urllib3.util.retry import Retry
 
 from src.config import DATA_DIR, MIN_DETECTION_CONFIDENCE, MIN_TRACKING_CONFIDENCE, POSE_CLASSES
@@ -97,10 +101,10 @@ HAGRID_512_ZIP_URL = (
 )
 
 # 9 native HaGRIDv2 gesture classes + no_gesture (-1)
-# (Class 2 PINCH_MIDDLE_POSE has no native HaGRIDv2 source; anchored on `one` during training)
+# (Class 2 PINCH_MIDDLE_POSE has no native HaGRIDv2 source; anchored on `palm`/`stop` during training)
 HAGRID_TEST_CLASS_MAP: dict[int, list[str]] = {
     0: ["one"],
-    1: ["grip"],
+    1: ["ok"],
     3: ["two_up", "peace"],
     4: ["thumb_index"],
     5: ["three"],
@@ -819,6 +823,10 @@ def download_hagrid_v2_512_test(
         ]
 
         if not pending:
+            if manifest_path.exists():
+                prev_backup = root / "test_manifest_prev.json"
+                if not prev_backup.exists():
+                    prev_backup.write_bytes(manifest_path.read_bytes())
             manifest_path.write_text(json.dumps(manifest_items, ensure_ascii=False), encoding="utf-8")
             print(f"[HaGRIDv2 Test] All {len(manifest_items):,} raw RGB test images already cached.")
             return manifest_path
@@ -893,6 +901,10 @@ def download_hagrid_v2_512_test(
             for item in manifest_items
             if Path(item["image_path"]).exists() and Path(item["image_path"]).stat().st_size > 100
         ]
+        if manifest_path.exists():
+            prev_backup = root / "test_manifest_prev.json"
+            if not prev_backup.exists():
+                prev_backup.write_bytes(manifest_path.read_bytes())
         manifest_path.write_text(json.dumps(valid_manifest, ensure_ascii=False), encoding="utf-8")
         print(f"[HaGRIDv2 Test] Saved manifest ({len(valid_manifest):,} images) -> {manifest_path}")
         return manifest_path

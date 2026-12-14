@@ -1,15 +1,12 @@
 """Base evaluation, persistence, Group-CV, and data-driven error analysis engine for each ML model module."""
 
+import csv
 import json
 import pickle
 import time
 from abc import ABC, abstractmethod
 from pathlib import Path
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
     precision_score,
@@ -145,6 +142,8 @@ class BaseGestureModelModule(ABC):
         run_cv: bool = True,
     ) -> dict:
         """Train this independent model, compute Group-CV + holdout metrics, CM, and real sample error diagnostics."""
+        import pandas as pd
+
         df = pd.read_csv(csv_path)
         feature_cols = get_feature_names()
         X = df[feature_cols].to_numpy(dtype=np.float64)
@@ -316,6 +315,10 @@ class BaseGestureModelModule(ABC):
         return records
 
     def _plot_confusion_matrix(self, cm: np.ndarray, acc: float, f1_macro: float):
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
         labels = [f"{k}: {v.replace('_POSE', '')}" for k, v in POSE_CLASSES.items()]
         fig, ax = plt.subplots(figsize=(10.5, 8.5))
         im = ax.imshow(cm, interpolation="nearest", cmap="Blues")
@@ -413,28 +416,74 @@ class BaseGestureModelModule(ABC):
 
         (self.results_dir / "error_analysis.md").write_text("\n".join(lines), encoding="utf-8")
 
+    def _fast_refit_from_bundled_csv(self, csv_path: Path = DATASET_CSV_PATH) -> bool:
+        """Rebuild model and scaler offline from bundled CSV without requiring pandas or matplotlib."""
+        csv_path = Path(csv_path)
+        if not csv_path.exists():
+            return False
+        feature_cols = get_feature_names()
+        rows_x: list[list[float]] = []
+        rows_y: list[int] = []
+        with open(csv_path, "r", encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            if reader.fieldnames is None or "label" not in reader.fieldnames:
+                return False
+            if not all(col in reader.fieldnames for col in feature_cols):
+                return False
+            for row in reader:
+                rows_x.append([float(row[col]) for col in feature_cols])
+                rows_y.append(int(float(row["label"])))
+        if not rows_x:
+            return False
+        X = np.asarray(rows_x, dtype=np.float64)
+        y = np.asarray(rows_y, dtype=int)
+        self.scaler = StandardScaler()
+        X_scaled = self.scaler.fit_transform(X)
+        self.model = self.build_estimator()
+        self.model.fit(X_scaled, y)
+        self.model_dir.mkdir(parents=True, exist_ok=True)
+        with open(self.model_path, "wb") as f:
+            pickle.dump(self.model, f)
+        with open(self.scaler_path, "wb") as f:
+            pickle.dump(self.scaler, f)
+        return True
+
     def load_trained(self):
-        """Load persisted model and scaler from disk, retraining automatically if feature count changed."""
-        if not self.model_path.exists() or not self.scaler_path.exists():
-            self.train_and_evaluate()
-            return
-        with open(self.model_path, "rb") as f:
-            self.model = pickle.load(f)
-        with open(self.scaler_path, "rb") as f:
-            self.scaler = pickle.load(f)
+        """Load persisted model and scaler from disk, self-healing offline if missing or incompatible."""
         expected_dim = len(get_feature_names())
-        if getattr(self.scaler, "n_features_in_", expected_dim) != expected_dim:
+        needs_rebuild = not self.model_path.exists() or not self.scaler_path.exists()
+        if not needs_rebuild:
+            try:
+                with open(self.model_path, "rb") as f:
+                    self.model = pickle.load(f)
+                with open(self.scaler_path, "rb") as f:
+                    self.scaler = pickle.load(f)
+                if getattr(self.scaler, "n_features_in_", expected_dim) != expected_dim:
+                    needs_rebuild = True
+                else:
+                    probe = np.zeros((1, expected_dim), dtype=np.float64)
+                    self._predict_probs_batch(self.scaler.transform(probe))
+            except Exception as exc:
+                print(f"[Model] Incompatible cached weights for '{self.model_key}' ({exc}).")
+                needs_rebuild = True
+
+        if needs_rebuild:
+            print(f"[Model] Rebuilding compatible '{self.model_key}' weights from bundled dataset...")
+            if self._fast_refit_from_bundled_csv(DATASET_CSV_PATH):
+                return
             self.train_and_evaluate()
 
     def predict_proba_vector(self, features: np.ndarray) -> tuple[int, float, np.ndarray]:
-        """Predict class ID (0..9), max confidence (0..1), and full probability distribution."""
+        """Predict class ID (0..10), max confidence (0..1), and full probability distribution."""
         if self.model is None or self.scaler is None:
             self.load_trained()
         x = np.asarray(features, dtype=np.float64).reshape(1, -1)
         x_scaled = self.scaler.transform(x)
-        pred_id = int(self.model.predict(x_scaled)[0])
         probs = self._predict_probs_batch(x_scaled)[0]
-        conf = float(probs[pred_id]) if 0 <= pred_id < len(probs) else float(np.max(probs))
+        best_idx = int(np.argmax(probs))
+        classes = getattr(self.model, "classes_", None)
+        pred_id = int(classes[best_idx]) if classes is not None and best_idx < len(classes) else best_idx
+        conf = float(probs[best_idx])
         return pred_id, conf, probs
 
     def predict_pose(self, features: np.ndarray) -> tuple[int, float]:

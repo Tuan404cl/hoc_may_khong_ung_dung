@@ -230,13 +230,14 @@ def _apply_pose_geometry(
             pts[12] = [pts[9][0], pts[9][1] - 0.28 * palm * vy]
 
     elif pose_id == 1:
+        # OK-sign: Thumb+Index touching, Middle/Ring/Pinky extended with natural fan spread
         set_chain(index_chain, False)
-        set_chain(middle_chain, False)
-        set_chain(ring_chain, False)
-        set_chain(pinky_chain, False)
-        enforce_vertical_state(middle_chain, False)
-        enforce_vertical_state(ring_chain, False)
-        enforce_vertical_state(pinky_chain, False)
+        set_chain(middle_chain, True, spread_u=+0.04 * palm)
+        set_chain(ring_chain, True, spread_u=-0.04 * palm)
+        set_chain(pinky_chain, True, spread_u=-0.12 * palm)
+        enforce_vertical_state(middle_chain, True)
+        enforce_vertical_state(ring_chain, True)
+        enforce_vertical_state(pinky_chain, True)
         pinch_x = pts[5][0] + 0.22 * palm * ux + 0.30 * palm * vx
         pinch_y = pts[5][1] + 0.22 * palm * uy + 0.30 * palm * vy
         gap = 0.06 * palm
@@ -254,15 +255,16 @@ def _apply_pose_geometry(
         ]
 
     elif pose_id == 2:
-        set_chain(index_chain, True, spread_u=0.06 * palm)
+        # Middle-OK: Thumb+Middle touching, Index/Ring/Pinky extended with natural fan spread
+        set_chain(index_chain, True, spread_u=+0.08 * palm)
         enforce_vertical_state(index_chain, True)
         set_chain(middle_chain, False)
-        set_chain(ring_chain, False)
-        set_chain(pinky_chain, False)
-        enforce_vertical_state(ring_chain, False)
-        enforce_vertical_state(pinky_chain, False)
-        pinch_x = pts[9][0] + 0.32 * palm * ux + 0.28 * palm * vx
-        pinch_y = pts[9][1] + 0.32 * palm * uy + 0.28 * palm * vy
+        set_chain(ring_chain, True, spread_u=-0.04 * palm)
+        set_chain(pinky_chain, True, spread_u=-0.12 * palm)
+        enforce_vertical_state(ring_chain, True)
+        enforce_vertical_state(pinky_chain, True)
+        pinch_x = pts[9][0] + 0.30 * palm * ux + 0.28 * palm * vx
+        pinch_y = pts[9][1] + 0.30 * palm * uy + 0.28 * palm * vy
         gap = 0.06 * palm
         pts[10] = [pts[9][0] + 0.10 * palm * ux + 0.38 * palm * vx, pts[9][1] + 0.10 * palm * uy + 0.38 * palm * vy]
         pts[12] = [pinch_x - 0.35 * gap * ux + 0.5 * gap * vx, pinch_y - 0.35 * gap * uy + 0.5 * gap * vy]
@@ -452,20 +454,31 @@ def generate_clean_pose_landmarks(
     return _apply_pose_geometry(open_pts, fist_pts, pose_id, rng, clean_mode=True)
 
 
-def _synthesize_pinch_middle_from_real_one(
-    real_one_pts: list[tuple[float, float]],
+def _synthesize_pinch_middle_from_real_palm(
+    real_palm_pts: list[tuple[float, float]],
     rng: np.random.Generator,
 ) -> list[tuple[float, float]]:
     """
-    Anchor PINCH_MIDDLE_POSE (Class 2) onto a real HaGRIDv2 human `one` skeleton
-    (preserving real subject palm geometry, wrist tilt, and extended index finger),
-    forming an anatomical thumb-middle arch covering both flat front-view and 3/4 hover poses.
+    Anchor PINCH_MIDDLE_POSE (Class 2: Middle-OK) onto a real HaGRIDv2 human `palm`/`stop` skeleton
+    (preserving real subject palm geometry, wrist tilt, and extended Index/Ring/Pinky fingers),
+    forming an anatomical thumb-middle arch covering both flat front-view and 3/4-yaw poses.
     """
-    pts = [list(p) for p in real_one_pts]
+    pts = [list(p) for p in real_palm_pts]
     (ux, uy), (vx, vy), palm = compute_palm_basis(pts)
 
-    pinch_u = float(rng.uniform(0.16, 0.58)) * palm
-    pinch_v = float(rng.uniform(0.08, 0.44)) * palm
+    # Apply mild realistic 3/4 yaw perspective foreshortening along lateral palm axis on 35% of samples
+    if rng.random() < 0.35:
+        yaw_u_scale = float(rng.uniform(0.70, 0.92))
+        wx, wy = pts[0]
+        for k in range(1, 21):
+            dx, dy = pts[k][0] - wx, pts[k][1] - wy
+            pu = dx * ux + dy * uy
+            pv = dx * vx + dy * vy
+            pts[k] = [wx + pu * yaw_u_scale * ux + pv * vx, wy + pu * yaw_u_scale * uy + pv * vy]
+        (ux, uy), (vx, vy), palm = compute_palm_basis(pts)
+
+    pinch_u = float(rng.uniform(0.16, 0.52)) * palm
+    pinch_v = float(rng.uniform(0.08, 0.42)) * palm
     pinch_x = pts[9][0] + pinch_u * ux + pinch_v * vx
     pinch_y = pts[9][1] + pinch_u * uy + pinch_v * vy
     gap = float(rng.uniform(0.02, 0.14)) * palm
@@ -794,11 +807,11 @@ def build_hagrid_gesture_dataset(
     """
     rng = np.random.default_rng(seed)
 
-    # HaGRIDv2 train source mapping (10/11 classes 100% real; Class 2 anchored on real `one` hands)
+    # HaGRIDv2 train source mapping (10/11 classes 100% real; Class 2 anchored on user-disjoint `palm`/`stop` hands)
     class_sources: dict[int, list[str]] = {
         0: ["one"],
-        1: ["grip"],
-        2: ["one"],  # Anchored on real `one` user skeletons
+        1: ["ok"],
+        2: ["palm", "stop"],  # Anchored on user-disjoint `palm`/`stop` skeletons
         3: ["two_up", "peace"],
         4: ["thumb_index"],
         5: ["three"],
@@ -891,91 +904,40 @@ def build_hagrid_gesture_dataset(
             raise RuntimeError(f"Only found {len(selected_items)} valid samples, expected {target_count}")
         return selected_items
 
-    one_pool = candidates_by_file["one"]
-    one_perm = rng.permutation(len(one_pool))
-    one_split_1 = len(one_perm) // 3
-    one_split_2 = (2 * len(one_perm)) // 3
+    # Partition `palm` + `stop` strictly by unique `user_id` between Class 2 (Middle-OK) and Class 7 (OPEN_PALM)
+    palm_stop_pool = candidates_by_file["palm"] + candidates_by_file["stop"]
+    palm_stop_users = sorted({uid for uid, _ in palm_stop_pool})
+    rng.shuffle(palm_stop_users)
+    mid_u = len(palm_stop_users) // 2
+    palm_users_c2 = set(palm_stop_users[:mid_u])
+    palm_users_c7 = set(palm_stop_users[mid_u:])
+    palm_pool_c2 = [(uid, pts) for uid, pts in palm_stop_pool if uid in palm_users_c2]
+    palm_pool_c7 = [(uid, pts) for uid, pts in palm_stop_pool if uid in palm_users_c7]
 
     feature_names = get_feature_names()
     all_records: list[dict] = []
     per_class_report: dict[str, dict] = {}
 
     for pose_id, pose_name in POSE_CLASSES.items():
-        pool: list[tuple[str, list[tuple[float, float]]]] = []
-        for hagrid_cls in class_sources[pose_id]:
-            pool.extend(candidates_by_file[hagrid_cls])
+        if pose_id == 2:
+            pool = palm_pool_c2
+        elif pose_id == 7:
+            pool = palm_pool_c7
+        else:
+            pool = []
+            for hagrid_cls in class_sources[pose_id]:
+                pool.extend(candidates_by_file[hagrid_cls])
 
         class_users = set()
-        if pose_id == 1:
-            n_front_pinch = max(1, int(round(samples_per_class * 0.40)))
-            n_grip = samples_per_class - n_front_pinch
-            grip_perm = rng.permutation(len(pool))
-            selected_grip = _select_user_capped(pool, grip_perm, n_grip)
-            selected_front = _select_user_capped(one_pool, one_perm[one_split_1:one_split_2], n_front_pinch)
-
-            tagged_items: list[tuple[str, list[tuple[float, float]], str]] = [
-                (uid, pts, "hagrid_v2_train_unfiltered") for uid, pts in selected_grip
-            ] + [
-                (uid, pts, "hagrid_v2_anchored_one_front_pinch") for uid, pts in selected_front
-            ]
-
-            for uid, pts, item_tag in tagged_items:
-                class_users.add(uid)
-                gid = _get_group_id(uid)
-                if item_tag == "hagrid_v2_anchored_one_front_pinch":
-                    pts_use = _synthesize_pinch_index_front_from_real_one(pts, rng)
-                else:
-                    pts_use = pts
-
-                if rng.random() < 0.30:
-                    pts_use = [
-                        (float(px + rng.normal(0.0, 1.6)), float(py + rng.normal(0.0, 1.6)))
-                        for (px, py) in pts_use
-                    ]
-
-                if rng.random() < 0.5:
-                    pts_use = [(float(CAMERA_WIDTH) - px, py) for (px, py) in pts_use]
-
-                feats = extract_features(pts_use)
-                record = {fname: float(fval) for fname, fval in zip(feature_names, feats)}
-                record["label"] = int(pose_id)
-                record["pose_name"] = pose_name
-                record["source"] = item_tag
-                record["skeleton_group_id"] = int(gid)
-                all_records.append(record)
-
-            per_class_report[pose_name] = {
-                "pose_id": int(pose_id),
-                "hagrid_sources": ["grip (side/angled)", "one (front/3-4-pinch anchored)"],
-                "unfiltered_pool_size": len(pool),
-                "dropped_anatomical_conflict": 0,
-                "kept_samples": len(tagged_items),
-                "hagrid_grip_samples": int(n_grip),
-                "front_facing_pinch_samples": int(n_front_pinch),
-                "unique_real_users": len(class_users),
-                "data_origin": "60pct_hagrid_grip_40pct_hagrid_one_front_pinch_anchored",
-            }
-            print(
-                f"  [Class {pose_id:2d}: {pose_name:<22s}] Kept {n_grip:,} grip + {n_front_pinch:,} front-pinch "
-                f"({len(class_users):,} unique real users)"
-            )
-            continue
-
-        if pose_id == 0:
-            ordered_indices = one_perm[:one_split_1]
-        elif pose_id == 2:
-            ordered_indices = one_perm[one_split_2:]
-        else:
-            ordered_indices = rng.permutation(len(pool))
-
+        ordered_indices = rng.permutation(len(pool))
         selected = _select_user_capped(pool, ordered_indices, samples_per_class)
 
         for uid, pts in selected:
             class_users.add(uid)
             gid = _get_group_id(uid)
             if pose_id == 2:
-                pts_use = _synthesize_pinch_middle_from_real_one(pts, rng)
-                src_tag = "hagrid_v2_anchored_one"
+                pts_use = _synthesize_pinch_middle_from_real_palm(pts, rng)
+                src_tag = "hagrid_v2_anchored_palm_stop"
             else:
                 pts_use = pts
                 src_tag = "hagrid_v2_train_unfiltered"
@@ -1006,7 +968,7 @@ def build_hagrid_gesture_dataset(
             "dropped_anatomical_conflict": 0,
             "kept_samples": len(selected),
             "unique_real_users": len(class_users),
-            "data_origin": "real_hagrid_anchored" if pose_id == 2 else "100pct_real_hagrid_v2_train_unfiltered",
+            "data_origin": "real_hagrid_palm_stop_anchored" if pose_id == 2 else "100pct_real_hagrid_v2_train_unfiltered",
         }
         print(
             f"  [Class {pose_id:2d}: {pose_name:<22s}] Kept {len(selected):,} / {len(pool):,} unfiltered "

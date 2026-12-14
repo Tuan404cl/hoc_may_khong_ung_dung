@@ -65,10 +65,10 @@ class _LowPass1D:
 
 class OneEuroCursorSmoother:
     """
-    One-Euro Filter (Casiez et al., CHI 2012) for 2D cursor coordinates.
-    Adapts cutoff frequency dynamically to cursor velocity:
-    - Low speed (hovering over small UI buttons): heavy smoothing eliminates jitter.
-    - High speed (crossing screen): high cutoff eliminates lag.
+    2D Vector One-Euro Filter (Casiez et al., CHI 2012) + Adaptive Hysteresis Deadzone:
+    - Uses combined 2D speed magnitude `hypot(edx, edy)` so diagonal pointer curves stay isotropically smooth.
+    - When `deadzone_px > 0`, pins static pointer jitter (0 px) inside an anchor radius until deliberate
+      exit (`1.6 * deadzone_px`) with soft edge subtraction so unlocking never jumps.
     - freeze=True (Pinch-Approach Freeze): drops cutoff strongly to lock pointer during click.
     """
 
@@ -77,11 +77,13 @@ class OneEuroCursorSmoother:
         min_cutoff: float = ONE_EURO_MIN_CUTOFF,
         beta: float = ONE_EURO_BETA,
         d_cutoff: float = ONE_EURO_D_CUTOFF,
+        deadzone_px: float = 0.0,
         time_fn: Callable[[], float] = time.monotonic,
     ):
         self.min_cutoff = float(min_cutoff)
         self.beta = float(beta)
         self.d_cutoff = float(d_cutoff)
+        self.deadzone_px = max(float(deadzone_px), 0.0)
         self.time_fn = time_fn
         self._x_lp = _LowPass1D()
         self._y_lp = _LowPass1D()
@@ -90,11 +92,18 @@ class OneEuroCursorSmoother:
         self._last_t: Optional[float] = None
         self._last_raw_x: Optional[float] = None
         self._last_raw_y: Optional[float] = None
+        self._dz_anchor_x: Optional[float] = None
+        self._dz_anchor_y: Optional[float] = None
+        self._dz_locked: bool = True
+        self._dz_still_since: Optional[float] = None
 
     @staticmethod
     def _alpha(cutoff: float, dt: float) -> float:
         tau = 1.0 / max(2.0 * math.pi * cutoff, 1e-6)
         return 1.0 / (1.0 + tau / max(dt, 1e-4))
+
+    def set_deadzone(self, deadzone_px: float):
+        self.deadzone_px = max(float(deadzone_px), 0.0)
 
     def reset(self):
         self._x_lp.reset()
@@ -104,6 +113,10 @@ class OneEuroCursorSmoother:
         self._last_t = None
         self._last_raw_x = None
         self._last_raw_y = None
+        self._dz_anchor_x = None
+        self._dz_anchor_y = None
+        self._dz_locked = True
+        self._dz_still_since = None
 
     def update(
         self,
@@ -121,7 +134,13 @@ class OneEuroCursorSmoother:
             self._last_raw_y = ry
             self._dx_lp.filter(0.0, 1.0)
             self._dy_lp.filter(0.0, 1.0)
-            return self._x_lp.filter(rx, 1.0), self._y_lp.filter(ry, 1.0)
+            sx = self._x_lp.filter(rx, 1.0)
+            sy = self._y_lp.filter(ry, 1.0)
+            self._dz_anchor_x = sx
+            self._dz_anchor_y = sy
+            self._dz_locked = True
+            self._dz_still_since = t
+            return sx, sy
 
         dt = max(t - self._last_t, 1e-3)
         self._last_t = t
@@ -134,17 +153,169 @@ class OneEuroCursorSmoother:
         a_d = self._alpha(self.d_cutoff, dt)
         edx = self._dx_lp.filter(dx, a_d)
         edy = self._dy_lp.filter(dy, a_d)
+        speed = math.hypot(edx, edy)
 
         if freeze:
-            eff_cutoff_x = 0.25
-            eff_cutoff_y = 0.25
+            eff_cutoff = 0.25
         else:
-            eff_cutoff_x = self.min_cutoff + self.beta * abs(edx)
-            eff_cutoff_y = self.min_cutoff + self.beta * abs(edy)
+            eff_cutoff = self.min_cutoff + self.beta * speed
 
-        sx = self._x_lp.filter(rx, self._alpha(eff_cutoff_x, dt))
-        sy = self._y_lp.filter(ry, self._alpha(eff_cutoff_y, dt))
+        a_pos = self._alpha(eff_cutoff, dt)
+        sx = self._x_lp.filter(rx, a_pos)
+        sy = self._y_lp.filter(ry, a_pos)
+
+        if self.deadzone_px <= 0.0:
+            return sx, sy
+
+        if self._dz_anchor_x is None or self._dz_anchor_y is None:
+            self._dz_anchor_x, self._dz_anchor_y = sx, sy
+            self._dz_locked = True
+            self._dz_still_since = t
+            return sx, sy
+
+        ax, ay = self._dz_anchor_x, self._dz_anchor_y
+        dist = math.hypot(sx - ax, sy - ay)
+        exit_r = 1.6 * self.deadzone_px
+
+        if self._dz_locked:
+            fast_escape = speed > 180.0 and dist > self.deadzone_px
+            if dist <= exit_r and not fast_escape:
+                return ax, ay
+            self._dz_locked = False
+            self._dz_still_since = None
+            step = max(dist - self.deadzone_px, 0.0)
+            ux = (sx - ax) / max(dist, 1e-6)
+            uy = (sy - ay) / max(dist, 1e-6)
+            self._dz_anchor_x = ax + ux * step
+            self._dz_anchor_y = ay + uy * step
+            return self._dz_anchor_x, self._dz_anchor_y
+
+        self._dz_anchor_x, self._dz_anchor_y = sx, sy
+        if speed < 45.0:
+            if self._dz_still_since is None:
+                self._dz_still_since = t
+            elif (t - self._dz_still_since) >= 0.06:
+                self._dz_locked = True
+        else:
+            self._dz_still_since = None
         return sx, sy
+
+
+class RelativeTrackpadMapper:
+    """
+    Ergonomic Relative Trackpad pointer mapper with CD-Gain Pointer Acceleration and Clutching:
+    - Converts normalized hand deltas into screen deltas so arm/elbow can rest on the desk.
+    - Slow movements use low gain (0.6x) to reject physiological tremor; fast flicks accelerate up to 3.0x.
+    - Releasing clutch (`FIST` / hand loss) preserves cursor position seamlessly for arm repositioning.
+    """
+
+    def __init__(
+        self,
+        screen_width: int = 1920,
+        screen_height: int = 1080,
+        base_gain: float = 2.0,
+        deadzone_px: float = 5.0,
+        min_cutoff: float = ONE_EURO_MIN_CUTOFF,
+        beta: float = ONE_EURO_BETA,
+        d_cutoff: float = ONE_EURO_D_CUTOFF,
+        time_fn: Callable[[], float] = time.monotonic,
+    ):
+        self.screen_width = max(int(screen_width), 1)
+        self.screen_height = max(int(screen_height), 1)
+        self.base_gain = float(np.clip(base_gain, 0.5, 5.0))
+        self.deadzone_px = max(float(deadzone_px), 0.0)
+        self.time_fn = time_fn
+        self.cur_x: float = self.screen_width * 0.5
+        self.cur_y: float = self.screen_height * 0.5
+        self._last_out_x: float = self.cur_x
+        self._last_out_y: float = self.cur_y
+        self._prev_cam: Optional[tuple[float, float]] = None
+        self._prev_t: Optional[float] = None
+        self._smoother = OneEuroCursorSmoother(
+            min_cutoff=min_cutoff,
+            beta=beta,
+            d_cutoff=d_cutoff,
+            deadzone_px=0.0,
+            time_fn=time_fn,
+        )
+
+    def set_deadzone(self, deadzone_px: float):
+        self.deadzone_px = max(float(deadzone_px), 0.0)
+
+    def set_base_gain(self, gain: float):
+        self.base_gain = float(np.clip(gain, 0.5, 5.0))
+
+    def release_clutch(self):
+        """Release camera anchor while keeping the smoothed cursor position intact."""
+        self.cur_x = float(np.clip(self._last_out_x, 0.0, self.screen_width - 1))
+        self.cur_y = float(np.clip(self._last_out_y, 0.0, self.screen_height - 1))
+        self._prev_cam = None
+        self._prev_t = None
+        self._smoother.reset()
+
+    def sync_cursor(self, x: float, y: float):
+        """Synchronize internal cursor coordinate when switching from Absolute ROI mode."""
+        self.cur_x = float(np.clip(x, 0.0, self.screen_width - 1))
+        self.cur_y = float(np.clip(y, 0.0, self.screen_height - 1))
+        self._last_out_x = self.cur_x
+        self._last_out_y = self.cur_y
+        self._smoother.reset()
+
+    def reset(self):
+        self.cur_x = self.screen_width * 0.5
+        self.cur_y = self.screen_height * 0.5
+        self._last_out_x = self.cur_x
+        self._last_out_y = self.cur_y
+        self._prev_cam = None
+        self._prev_t = None
+        self._smoother.reset()
+
+    def update(
+        self,
+        cam_x: float,
+        cam_y: float,
+        palm_ref: float,
+        now: Optional[float] = None,
+        freeze: bool = False,
+    ) -> tuple[float, float]:
+        t = float(self.time_fn()) if now is None else float(now)
+        if self._prev_cam is None or self._prev_t is None:
+            self._prev_cam = (float(cam_x), float(cam_y))
+            self._prev_t = t
+            ox, oy = self._smoother.update(self.cur_x, self.cur_y, now=t, freeze=freeze)
+            self._last_out_x, self._last_out_y = ox, oy
+            return ox, oy
+
+        dt = float(np.clip(t - self._prev_t, 1e-3, 0.25))
+        px, py = self._prev_cam
+        self._prev_cam = (float(cam_x), float(cam_y))
+        self._prev_t = t
+
+        ref = max(float(palm_ref), 1.0)
+        dx_norm = (float(cam_x) - px) / ref
+        dy_norm = (float(cam_y) - py) / ref
+        v_norm = math.hypot(dx_norm, dy_norm) / dt
+
+        # Non-linear CD Gain: low gain on tiny tremor, high gain on deliberate flicks
+        t_acc = float(np.clip((v_norm - 0.35) / (2.20 - 0.35), 0.0, 1.0))
+        accel = 0.60 + 2.40 * (t_acc ** 1.4)
+        if freeze:
+            accel *= 0.20
+
+        scale_px = 0.28 * self.screen_width * self.base_gain * accel
+        step_x = dx_norm * scale_px
+        step_y = dy_norm * scale_px
+
+        if self.deadzone_px > 0.0 and math.hypot(step_x, step_y) < self.deadzone_px * 0.45 and v_norm < 0.25:
+            ox, oy = self._smoother.update(self.cur_x, self.cur_y, now=t, freeze=True)
+            self._last_out_x, self._last_out_y = ox, oy
+            return ox, oy
+
+        self.cur_x = float(np.clip(self.cur_x + step_x, 0.0, self.screen_width - 1))
+        self.cur_y = float(np.clip(self.cur_y + step_y, 0.0, self.screen_height - 1))
+        ox, oy = self._smoother.update(self.cur_x, self.cur_y, now=t, freeze=freeze)
+        self._last_out_x, self._last_out_y = ox, oy
+        return ox, oy
 
 
 def run_smoothing_benchmark(seed: int = 42, fps: float = 60.0) -> dict:

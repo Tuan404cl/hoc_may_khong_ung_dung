@@ -31,34 +31,46 @@ from src.config import (
     MAX_NUM_HANDS,
     MIN_DETECTION_CONFIDENCE,
     MIN_TRACKING_CONFIDENCE,
-    PINCH_THRESHOLD,
+    PINCH_INDEX_MAX_RATIO,
+    PINCH_MIDDLE_MAX_RATIO,
     AVAILABLE_MODELS,
+    CURSOR_MODES,
+    DEFAULT_COMFORT_ROI,
+    DEFAULT_CURSOR_MODE,
+    DEFAULT_DEADZONE_PX,
+    DEFAULT_PALM_BLEND,
+    DEFAULT_POWER_PROFILE,
+    DEFAULT_RELATIVE_GAIN,
+    DEFAULT_TRACKER_BACKEND,
+    IDLE_STANDBY_DELAY_SEC,
     POSE_CLASSES,
     POSE_GUIDE_VI,
+    POWER_PROFILES,
     RESULTS_DIR,
+    TRACKER_BACKENDS,
 )
 from src.demo_recorder import FrameVideoRecorder
 from src.features import euclidean_distance, fingers_up, compute_hand_scale
-from src.hand_tracker import MediaPipeHandTracker, ThreadedCameraCapture
+from src.hand_tracker import MediaPipeHandTracker, ThreadedCameraCapture, create_hand_tracker
 
 
 ACTION_DESCRIPTIONS_VI: dict[str, str] = {
     "NONE": "Đang chờ / Ổn định khung hình",
     "HAND_LOSS_GRACE": "Giữ an toàn kéo thả khi mất tay thoáng qua (<150ms)",
     "CURSOR_MOVE": "Di chuyển chuột (1 Ngón Trỏ)",
-    "PINCH_HOLDING": "Đang chụm Cái-Trỏ (Thả=Click | Giữ>=0.35s=Kéo thả)",
-    "LEFT_CLICK": "Click Chuột Trái (Thả Chụm Cái-Trỏ)",
-    "DOUBLE_CLICK": "Click Đúp Chuột (Chụm Cái-Trỏ 2 Lần)",
-    "RIGHT_CLICK": "Click Chuột Phải (Chụm Cái-Giữa)",
+    "PINCH_HOLDING": "Đang chụm Cái-Trỏ dáng OK (Thả=Click | Giữ>=0.35s=Kéo thả)",
+    "LEFT_CLICK": "Click Chuột Trái (Thả Chụm Cái-Trỏ dáng OK)",
+    "DOUBLE_CLICK": "Click Đúp Chuột (Chụm Cái-Trỏ dáng OK 2 Lần)",
+    "RIGHT_CLICK": "Click Chuột Phải (Chụm Cái-Giữa, 3 ngón duỗi)",
     "DRAG_START": "Bắt đầu Kéo Thả / Giữ Chuột (Drag Start)",
     "DRAG_MOVE": "Đang Kéo Thả Chuột (Dragging...)",
     "DRAG_RELEASE": "Đã Thả Chuột (Drag Release)",
     "SCROLL_READY": "2 Ngón Trỏ-Giữa (Sẵn sàng Cuộn Dọc/Ngang)",
     "SCROLL_VERTICAL": "Cuộn Dọc Trang (Vertical Scroll)",
     "SCROLL_HORIZONTAL": "Cuộn Ngang Trang (Horizontal Scroll)",
-    "ZOOM_READY": "Chữ L (Cái-Trỏ mở: Khép/Mở để Zoom)",
-    "ZOOM_IN": "Phóng To Màn Hình (Zoom In: Ctrl + '+')",
-    "ZOOM_OUT": "Thu Nhỏ Màn Hình (Zoom Out: Ctrl + '-')",
+    "ZOOM_READY": "Chữ L (Neo điểm: Đưa Lên=Phóng to | Xuống=Thu nhỏ | Dừng=Ngừng)",
+    "ZOOM_IN": "Phóng To Tịnh Tiến (Ctrl + '+')",
+    "ZOOM_OUT": "Thu Nhỏ Tịnh Tiến (Ctrl + '-')",
     "THREE_FINGER_READY": "3 Ngón (Vuốt Lên/Xuống/Ngang | Giữ 0.85s=Search)",
     "WIN_TASK_VIEW": "Windows 3 Ngón Lên: Mở Task View (Win+Tab)",
     "WIN_SHOW_DESKTOP": "Windows 3 Ngón Xuống: Hiện Desktop (Win+D)",
@@ -71,17 +83,19 @@ ACTION_DESCRIPTIONS_VI: dict[str, str] = {
     "WIN_SNAP_MAXIMIZE": "Windows 4 Ngón Lên: Phóng To Cửa Sổ (Win+Up)",
     "WIN_SNAP_MINIMIZE": "Windows 4 Ngón Xuống: Thu Nhỏ Cửa Sổ (Win+Down)",
     "WIN_ACTION_CENTER": "Windows 4 Ngón Giữ 0.85s: Action Center (Win+A)",
-    "OPEN_PALM_READY": "Bàn Tay Mở (Lên/Xuống: Âm lượng | Phải: Widgets)",
-    "VOLUME_INCREASE": "Tăng Âm Lượng Hệ Thống (Volume Up)",
-    "VOLUME_DECREASE": "Giảm Âm Lượng Hệ Thống (Volume Down)",
+    "OPEN_PALM_READY": "Bàn Tay Mở (Neo điểm: Lên/Xuống Âm lượng tịnh tiến | Phải: Widgets)",
+    "VOLUME_INCREASE": "Tăng Âm Lượng Tịnh Tiến (Volume Up)",
+    "VOLUME_DECREASE": "Giảm Âm Lượng Tịnh Tiến (Volume Down)",
     "WIN_WIDGETS_PANEL": "Windows Vuốt Trái->Phải: Mở Widgets (Win+W)",
-    "BRIGHTNESS_READY": "Shaka Cái+Út (Đưa Lên/Xuống chỉnh Độ Sáng)",
-    "BRIGHTNESS_INCREASE": "Tăng Độ Sáng Màn Hình (Brightness Up)",
-    "BRIGHTNESS_DECREASE": "Giảm Độ Sáng Màn Hình (Brightness Down)",
+    "BRIGHTNESS_READY": "Shaka Cái+Út (Neo điểm: Lên/Xuống Độ Sáng +-2% tịnh tiến)",
+    "BRIGHTNESS_INCREASE": "Tăng Độ Sáng Tịnh Tiến (+2%)",
+    "BRIGHTNESS_DECREASE": "Giảm Độ Sáng Tịnh Tiến (-2%)",
     "CLUTCH_IDLE": "Nắm Đấm: Tạm Dừng / Nghỉ Tay (An Toàn)",
     "NO_GESTURE_IDLE": "Không cử chỉ / Chuyển tiếp (Chống chạm nhầm Midas Touch)",
     "VELOCITY_GATED": "Khóa Kích Hoạt (Cổ Tay Di Chuyển Nhanh >2.5 palm/s)",
     "PINCH_GUARDED": "Chặn Chụm Giả (Khoảng Cách Ngón Chưa Chụm Thực Sự)",
+    "PALM_GUARDED": "Chặn Xòe Tay Giả (Chưa Mở Đủ 4/5 Ngón Tay)",
+    "RECOIL_LOCKED": "Khóa Hồi Tay (Chặn Lệnh Ngược Chiều Sau Khi Vuốt)",
     "PROFILE_IDLE": "Chế Độ Minimal Mouse (Khóa Cử Chỉ Đa Nhiệm 4..8)",
 }
 
@@ -185,9 +199,12 @@ def build_debug_telemetry(
             "confidence_gated": bool(info.get("confidence_gated", False)),
             "velocity_gated": bool(info.get("velocity_gated", False)),
             "pinch_guarded": bool(info.get("pinch_guarded", False)),
+            "palm_guarded": bool(info.get("palm_guarded", False)),
+            "recoil_locked": bool(info.get("recoil_locked", False)),
             "wrist_velocity_norm": float(info.get("wrist_velocity_norm", 0.0)),
             "profile": str(info.get("profile", "full")),
             "roi_box": info.get("roi_box"),
+            "progressive_gauge": info.get("progressive_gauge"),
             "ml_ms": float(info.get("ml_ms", 0.0)),
             "ctrl_ms": float(info.get("ctrl_ms", 0.0)),
             "arena_preds": info.get("arena_preds"),
@@ -225,9 +242,12 @@ def build_debug_telemetry(
         "confidence_gated": bool(info.get("confidence_gated", False)),
         "velocity_gated": bool(info.get("velocity_gated", False)),
         "pinch_guarded": bool(info.get("pinch_guarded", False)),
+        "palm_guarded": bool(info.get("palm_guarded", False)),
+        "recoil_locked": bool(info.get("recoil_locked", False)),
         "wrist_velocity_norm": float(info.get("wrist_velocity_norm", 0.0)),
         "profile": str(info.get("profile", "full")),
         "roi_box": info.get("roi_box"),
+        "progressive_gauge": info.get("progressive_gauge"),
         "ml_ms": float(info.get("ml_ms", 0.0)),
         "ctrl_ms": float(info.get("ctrl_ms", 0.0)),
         "arena_preds": info.get("arena_preds"),
@@ -273,14 +293,15 @@ def draw_debug_annotations_on_frame(
             cv2.LINE_AA,
         )
 
+    palm_ref = max(euclidean_distance(landmarks_px[0], landmarks_px[9]), 1e-6)
     p_thumb = (int(landmarks_px[4][0]), int(landmarks_px[4][1]))
     p_index = (int(landmarks_px[8][0]), int(landmarks_px[8][1]))
     p_middle = (int(landmarks_px[12][0]), int(landmarks_px[12][1]))
     p_palm = (int(landmarks_px[9][0]), int(landmarks_px[9][1]))
 
-    # 1. Draw Thumb-Index pinch line
+    # 1. Draw Thumb-Index pinch line (scale-invariant against palm_ref)
     d_pinch = telemetry["pinch_dist_px"]
-    pinch_color = (0, 255, 255) if d_pinch < PINCH_THRESHOLD else (160, 160, 160)
+    pinch_color = (0, 255, 255) if (d_pinch / palm_ref) <= PINCH_INDEX_MAX_RATIO else (160, 160, 160)
     cv2.line(frame_bgr, p_thumb, p_index, pinch_color, 2, cv2.LINE_AA)
     mid_pinch = ((p_thumb[0] + p_index[0]) // 2, (p_thumb[1] + p_index[1]) // 2)
     cv2.putText(
@@ -294,9 +315,9 @@ def draw_debug_annotations_on_frame(
         cv2.LINE_AA,
     )
 
-    # 2. Draw Thumb-Middle Right-Click pinch line
+    # 2. Draw Thumb-Middle Right-Click pinch line (scale-invariant against palm_ref)
     d_tm = telemetry["thumb_middle_dist_px"]
-    tm_color = (255, 80, 255) if d_tm < PINCH_THRESHOLD else (140, 120, 160)
+    tm_color = (255, 80, 255) if (d_tm / palm_ref) <= PINCH_MIDDLE_MAX_RATIO else (140, 120, 160)
     cv2.line(frame_bgr, p_thumb, p_middle, tm_color, 2, cv2.LINE_AA)
     mid_tm = ((p_thumb[0] + p_middle[0]) // 2, (p_thumb[1] + p_middle[1]) // 2)
     cv2.putText(
@@ -373,6 +394,63 @@ def draw_debug_annotations_on_frame(
             2,
             cv2.LINE_AA,
         )
+    if telemetry.get("palm_guarded"):
+        cv2.putText(
+            frame_bgr,
+            "PALM-GUARD",
+            (16, 182),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.50,
+            (147, 51, 234),
+            2,
+            cv2.LINE_AA,
+        )
+    if telemetry.get("recoil_locked"):
+        cv2.putText(
+            frame_bgr,
+            "RECOIL-LOCK",
+            (16, 206),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.50,
+            (20, 184, 166),
+            2,
+            cv2.LINE_AA,
+        )
+
+    gauge = telemetry.get("progressive_gauge")
+    if isinstance(gauge, dict) and gauge.get("anchor_xy") is not None and gauge.get("current_xy") is not None:
+        ax, ay = [int(round(v)) for v in gauge["anchor_xy"]]
+        cx, cy = [int(round(v)) for v in gauge["current_xy"]]
+        mode = str(gauge.get("mode", "PROG"))
+        paused = bool(gauge.get("paused", False))
+        reanchored = bool(gauge.get("reanchored", False))
+        mult = float(gauge.get("speed_mult", 0.0))
+        direction = int(gauge.get("direction", 0))
+
+        # Anchor baseline tick + vertical tether to current palm position
+        cv2.line(frame_bgr, (ax - 18, ay), (ax + 18, ay), (250, 204, 21), 2, cv2.LINE_AA)
+        cv2.circle(frame_bgr, (ax, ay), 4, (250, 204, 21), -1, cv2.LINE_AA)
+        bar_col = (148, 163, 184) if paused else ((34, 197, 94) if direction >= 0 else (249, 115, 22))
+        cv2.line(frame_bgr, (ax, ay), (ax, cy), bar_col, 3, cv2.LINE_AA)
+        cv2.circle(frame_bgr, (ax, cy), 5, bar_col, -1, cv2.LINE_AA)
+
+        if paused:
+            badge = f"{mode}: PAUSED" + (" [RE-ANCHOR]" if reanchored else "")
+        elif direction != 0:
+            arrow = "^" if direction > 0 else "v"
+            badge = f"{mode} {arrow} {mult:.1f}x"
+        else:
+            badge = f"{mode}: READY"
+        cv2.putText(
+            frame_bgr,
+            badge,
+            (16, 48),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.56,
+            bar_col,
+            2,
+            cv2.LINE_AA,
+        )
 
     return frame_bgr
 
@@ -385,6 +463,7 @@ class FloatingDebugOverlayUI:
 
     def __init__(self, app):
         self.app = app
+        cv2.setNumThreads(1)
         self.root = tk.Tk()
         self.root.title("📌 Touchless HMI Virtual Mouse - Pro Debug & Demo UI")
         self.root.configure(bg="#0f172a")
@@ -412,20 +491,41 @@ class FloatingDebugOverlayUI:
         self._closed: bool = False
         self._last_highlighted_pose: Optional[int] = None
         self._frame_counter: int = 0
+        self._preview_counter: int = 0
+        self._last_frame_id: int = -1
+        self._last_hand_seen_time: float = time.perf_counter()
+        self._widget_cache: dict[str, tuple] = {}
+        raw_pp = str(getattr(self.app, "power_profile", DEFAULT_POWER_PROFILE)).lower()
+        self._power_profile: str = raw_pp if raw_pp in POWER_PROFILES else DEFAULT_POWER_PROFILE
+        raw_tb = str(getattr(self.app, "tracker_backend", DEFAULT_TRACKER_BACKEND)).lower()
+        self._tracker_backend: str = raw_tb if raw_tb in TRACKER_BACKENDS else DEFAULT_TRACKER_BACKEND
         self._cached_arena_preds: Optional[dict[str, dict]] = None
         self.recorder = FrameVideoRecorder()
         self.fitts = FittsLawTracker()
 
         self._photo_image = None
         self._build_widgets()
+        self._apply_camera_preview_visibility()
+        init_opacity = float(getattr(self.app, "window_opacity", 1.0))
+        if init_opacity < 0.999:
+            self.root.attributes("-alpha", init_opacity)
         self._bring_to_front()
         print(f"[UI] Đã mở cửa sổ Debug UI tại ({pos_x}, {pos_y}) ({win_w}x{win_h}) - Bấm 'q' hoặc đóng cửa sổ để thoát.")
 
-        self.tracker = MediaPipeHandTracker(
+        prof = POWER_PROFILES[self._power_profile]
+        inf_sz = int(prof["inference_size"])
+        self.tracker = create_hand_tracker(
+            backend=self._tracker_backend,
             max_num_hands=MAX_NUM_HANDS,
             min_detection_confidence=MIN_DETECTION_CONFIDENCE,
             min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
+            inference_width=inf_sz,
+            inference_height=inf_sz,
         )
+        if hasattr(self, "lbl_backend_status"):
+            self.lbl_backend_status.configure(
+                text=getattr(self.tracker, "active_backend", self._tracker_backend)
+            )
         self.cap = None
         self._open_camera()
         atexit.register(self._release_resources)
@@ -440,6 +540,8 @@ class FloatingDebugOverlayUI:
         self.root.bind("5", lambda _e: self._on_select_model("svm"))
         self.root.bind("d", lambda _e: self._toggle_dry_run())
         self.root.bind("m", lambda _e: self._toggle_profile())
+        self.root.bind("s", lambda _e: self._toggle_smoother())
+        self.root.bind("p", lambda _e: self._toggle_camera_preview())
         self.root.bind("q", lambda _e: self.on_close())
 
     def _build_widgets(self):
@@ -472,6 +574,19 @@ class FloatingDebugOverlayUI:
             relief=tk.FLAT,
         )
         self.mini_btn.pack(side=tk.RIGHT, padx=(4, 0))
+
+        self.var_show_preview = tk.BooleanVar(value=bool(getattr(self.app, "show_camera_preview", True)))
+        self.cam_preview_btn = tk.Button(
+            top_bar,
+            text="",
+            command=self._toggle_camera_preview,
+            font=("Segoe UI", 8, "bold"),
+            padx=6,
+            pady=2,
+            relief=tk.FLAT,
+        )
+        self.cam_preview_btn.pack(side=tk.RIGHT, padx=(4, 0))
+        self._refresh_cam_preview_btn_style()
 
         self.profile_btn = tk.Button(
             top_bar,
@@ -511,8 +626,8 @@ class FloatingDebugOverlayUI:
         self._refresh_profile_btn_style()
 
         # 2. Camera Viewport
-        cam_container = tk.Frame(self.root, bg="#000000", bd=2, relief=tk.GROOVE)
-        cam_container.pack(padx=8, pady=(4, 3))
+        self.cam_container = tk.Frame(self.root, bg="#000000", bd=2, relief=tk.GROOVE)
+        self.cam_container.pack(padx=8, pady=(4, 3))
         init_canvas = np.full((280, 480, 3), (24, 30, 42), dtype=np.uint8)
         cv2.putText(
             init_canvas,
@@ -525,16 +640,16 @@ class FloatingDebugOverlayUI:
             cv2.LINE_AA,
         )
         self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(init_canvas))
-        self.cam_label = tk.Label(cam_container, image=self._photo_image, bg="#000000", width=480, height=280)
+        self.cam_label = tk.Label(self.cam_container, image=self._photo_image, bg="#000000", width=480, height=280)
         self.cam_label.pack()
 
         # 3. 5-Model Live Arena (Parallel Real-Time Comparison Cards)
-        arena_frame = tk.Frame(self.root, bg="#0f172a", padx=8, pady=2)
-        arena_frame.pack(fill=tk.X)
+        self.arena_frame = tk.Frame(self.root, bg="#0f172a", padx=8, pady=2)
+        self.arena_frame.pack(fill=tk.X)
         self.arena_cards: dict[str, tk.Button] = {}
         for idx, key in enumerate(["knn", "dt", "nb", "lr", "svm"], start=1):
             btn = tk.Button(
-                arena_frame,
+                self.arena_frame,
                 text=f"[{idx}] {key.upper()}\n--\n0%",
                 command=lambda k=key: self._on_select_model(k),
                 font=("Consolas", 7, "bold"),
@@ -672,14 +787,60 @@ class FloatingDebugOverlayUI:
             self.gesture_rows[pid] = lbl
 
     def _build_tab_settings(self):
-        self.var_profile = tk.StringVar(value=getattr(self.app.controller, "interaction_profile", "full"))
-        self.var_smoother = tk.StringVar(value=self.app.controller.smoother_mode)
-        self.var_roi = tk.DoubleVar(value=self.app.controller.roi_margin_x)
-        self.var_conf = tk.DoubleVar(value=self.app.controller.min_confidence)
-        self.var_alpha = tk.DoubleVar(value=1.0)
+        ctrl = self.app.controller
+        self.var_profile = tk.StringVar(value=getattr(ctrl, "interaction_profile", "full"))
+        self.var_power = tk.StringVar(value=self._power_profile)
+        self.var_backend = tk.StringVar(value=self._tracker_backend)
+        self.var_cursor_mode = tk.StringVar(value=getattr(ctrl, "cursor_mode", DEFAULT_CURSOR_MODE))
+        self.var_palm_blend = tk.BooleanVar(value=bool(getattr(ctrl, "enable_palm_blend", DEFAULT_PALM_BLEND)))
+        self.var_comfort_roi = tk.BooleanVar(value=bool(getattr(ctrl, "enable_comfort_roi", DEFAULT_COMFORT_ROI)))
+        self.var_deadzone = tk.DoubleVar(value=float(getattr(ctrl, "deadzone_px", DEFAULT_DEADZONE_PX)))
+        self.var_rel_gain = tk.DoubleVar(value=float(getattr(ctrl, "relative_gain", DEFAULT_RELATIVE_GAIN)))
+        self.var_smoother = tk.StringVar(value=getattr(ctrl, "smoother_mode", "one_euro"))
+        self.var_live_arena = tk.BooleanVar(value=bool(getattr(self.app, "enable_live_arena", False)))
+        self.var_vel_gate = tk.BooleanVar(value=bool(getattr(ctrl, "enable_velocity_gate", True)))
+        self.var_geom_guards = tk.BooleanVar(value=bool(getattr(ctrl, "enable_pinch_guard", True)))
+        self.var_roi = tk.DoubleVar(value=float(getattr(ctrl, "roi_margin_x", 0.14)))
+        self.var_conf = tk.DoubleVar(value=float(getattr(ctrl, "min_confidence", 0.60)))
+        self.var_scroll = tk.DoubleVar(value=float(getattr(ctrl, "scroll_sensitivity", 2.5)))
+        self.var_drag = tk.DoubleVar(value=float(getattr(ctrl, "drag_hold_duration", 0.35)))
+        self.var_alpha = tk.DoubleVar(value=float(getattr(self.app, "window_opacity", 1.0)))
 
-        tk.Label(self.tab_settings, text="Chế độ tương tác (Interaction Profile):", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 9, "bold"), anchor="w").pack(fill=tk.X, pady=(6, 2))
-        p_row = tk.Frame(self.tab_settings, bg="#0f172a")
+        # Scrollable container so anti-tremor + GPU + Power + Tuning settings never clip
+        s_canvas = tk.Canvas(self.tab_settings, bg="#0f172a", highlightthickness=0)
+        s_scroll = tk.Scrollbar(self.tab_settings, orient=tk.VERTICAL, command=s_canvas.yview)
+        s_inner = tk.Frame(s_canvas, bg="#0f172a")
+        s_inner_id = s_canvas.create_window((0, 0), window=s_inner, anchor="nw")
+        s_canvas.configure(yscrollcommand=s_scroll.set)
+        s_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        s_scroll.pack(side=tk.RIGHT, fill=tk.Y)
+
+        s_inner.bind("<Configure>", lambda _e: s_canvas.configure(scrollregion=s_canvas.bbox("all")))
+        s_canvas.bind("<Configure>", lambda e: s_canvas.itemconfigure(s_inner_id, width=e.width))
+        s_canvas.bind(
+            "<Enter>",
+            lambda _e: s_canvas.bind_all(
+                "<MouseWheel>", lambda ev: s_canvas.yview_scroll(int(-ev.delta / 120), "units")
+            ),
+        )
+        s_canvas.bind("<Leave>", lambda _e: s_canvas.unbind_all("<MouseWheel>"))
+
+        hdr_row = tk.Frame(s_inner, bg="#0f172a")
+        hdr_row.pack(fill=tk.X, pady=(2, 0))
+        tk.Label(hdr_row, text="Chế độ tương tác:", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold"), anchor="w").pack(side=tk.LEFT)
+        tk.Button(
+            hdr_row,
+            text="Khôi phục mặc định",
+            command=self._reset_settings_to_defaults,
+            bg="#334155",
+            fg="#f8fafc",
+            font=("Segoe UI", 7, "bold"),
+            padx=6,
+            pady=1,
+            relief=tk.FLAT,
+        ).pack(side=tk.RIGHT)
+
+        p_row = tk.Frame(s_inner, bg="#0f172a")
         p_row.pack(fill=tk.X)
         for p_val, p_txt in (("full", "Full Touchpad (11 lớp)"), ("minimal", "Minimal Mouse (Point/Pinch/Scroll)")):
             tk.Radiobutton(
@@ -694,26 +855,124 @@ class FloatingDebugOverlayUI:
                 font=("Segoe UI", 8),
             ).pack(side=tk.LEFT, padx=4)
 
-        tk.Label(self.tab_settings, text="Bộ lọc làm mượt con trỏ:", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 9, "bold"), anchor="w").pack(fill=tk.X, pady=(6, 2))
-        f_row = tk.Frame(self.tab_settings, bg="#0f172a")
-        f_row.pack(fill=tk.X)
-        for mode_val, mode_txt in (("one_euro", "One-Euro Filter (Mặc định CHI 2012)"), ("ema", "Paper EMA (alpha=8)")):
+        tk.Label(s_inner, text="Chế độ CPU (Power Profile):", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold"), anchor="w").pack(fill=tk.X, pady=(2, 0))
+        pp_row = tk.Frame(s_inner, bg="#0f172a")
+        pp_row.pack(fill=tk.X)
+        for pp_val, pp_txt in (("eco", "Eco 20fps"), ("balanced", "Balanced 30fps"), ("performance", "Perf 60fps")):
             tk.Radiobutton(
-                f_row,
-                text=mode_txt,
-                variable=self.var_smoother,
-                value=mode_val,
-                command=lambda: self.app.controller.set_smoother_mode(self.var_smoother.get()),
+                pp_row,
+                text=pp_txt,
+                variable=self.var_power,
+                value=pp_val,
+                command=lambda: self._on_select_power_profile(self.var_power.get()),
                 bg="#0f172a",
                 fg="#93c5fd",
                 selectcolor="#1e293b",
                 font=("Segoe UI", 8),
             ).pack(side=tk.LEFT, padx=4)
 
+        tb_hdr = tk.Frame(s_inner, bg="#0f172a")
+        tb_hdr.pack(fill=tk.X, pady=(2, 0))
+        tk.Label(tb_hdr, text="Backend nhận diện tay:", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold"), anchor="w").pack(side=tk.LEFT)
+        self.lbl_backend_status = tk.Label(
+            tb_hdr,
+            text=self._tracker_backend,
+            bg="#0f172a",
+            fg="#38bdf8",
+            font=("Segoe UI", 7, "bold"),
+            anchor="e",
+        )
+        self.lbl_backend_status.pack(side=tk.RIGHT)
+        tb_row = tk.Frame(s_inner, bg="#0f172a")
+        tb_row.pack(fill=tk.X)
+        for tb_val, tb_txt in (("cpu", "CPU (MediaPipe)"), ("gpu", "GPU (ONNX RTX)"), ("auto", "Auto")):
+            tk.Radiobutton(
+                tb_row,
+                text=tb_txt,
+                variable=self.var_backend,
+                value=tb_val,
+                command=lambda: self._on_select_tracker_backend(self.var_backend.get()),
+                bg="#0f172a",
+                fg="#93c5fd",
+                selectcolor="#1e293b",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=4)
+
+        tk.Label(s_inner, text="Chế độ con trỏ & Chống mỏi tay:", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold"), anchor="w").pack(fill=tk.X, pady=(2, 0))
+        cm_row = tk.Frame(s_inner, bg="#0f172a")
+        cm_row.pack(fill=tk.X)
+        for cm_val, cm_txt in (("absolute", "Absolute ROI"), ("relative", "Relative Trackpad (Tựa tay)")):
+            tk.Radiobutton(
+                cm_row,
+                text=cm_txt,
+                variable=self.var_cursor_mode,
+                value=cm_val,
+                command=lambda: self._on_select_cursor_mode(self.var_cursor_mode.get()),
+                bg="#0f172a",
+                fg="#93c5fd",
+                selectcolor="#1e293b",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=4)
+
+        ergo_row = tk.Frame(s_inner, bg="#0f172a")
+        ergo_row.pack(fill=tk.X, pady=(1, 1))
+        for var, txt, cmd in (
+            (self.var_palm_blend, "Palm-Blend (Giảm rung ngón)", self._on_toggle_ergo_options),
+            (self.var_comfort_roi, "Comfort ROI (Hạ thấp vùng tay)", self._on_toggle_ergo_options),
+        ):
+            tk.Checkbutton(
+                ergo_row,
+                text=txt,
+                variable=var,
+                command=cmd,
+                bg="#0f172a",
+                fg="#cbd5e1",
+                selectcolor="#1e293b",
+                activebackground="#0f172a",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=(0, 8))
+
+        tk.Label(s_inner, text="Bộ lọc làm mượt con trỏ:", bg="#0f172a", fg="#e2e8f0", font=("Segoe UI", 8, "bold"), anchor="w").pack(fill=tk.X, pady=(2, 0))
+        f_row = tk.Frame(s_inner, bg="#0f172a")
+        f_row.pack(fill=tk.X)
+        for mode_val, mode_txt in (("one_euro", "2D One-Euro + Deadzone"), ("ema", "Paper EMA (alpha=8)")):
+            tk.Radiobutton(
+                f_row,
+                text=mode_txt,
+                variable=self.var_smoother,
+                value=mode_val,
+                command=self._on_change_smoother,
+                bg="#0f172a",
+                fg="#93c5fd",
+                selectcolor="#1e293b",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=4)
+
+        chk_row = tk.Frame(s_inner, bg="#0f172a")
+        chk_row.pack(fill=tk.X, pady=(2, 1))
+        for var, txt, cmd in (
+            (self.var_live_arena, "Live Arena (5 ML)", self._on_toggle_live_arena),
+            (self.var_vel_gate, "Velocity Gate", self._on_toggle_guards),
+            (self.var_geom_guards, "Geometric Guards", self._on_toggle_guards),
+        ):
+            tk.Checkbutton(
+                chk_row,
+                text=txt,
+                variable=var,
+                command=cmd,
+                bg="#0f172a",
+                fg="#cbd5e1",
+                selectcolor="#1e293b",
+                activebackground="#0f172a",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=(0, 8))
+
         def _add_slider(label_txt: str, var: tk.DoubleVar, frm: float, to: float, res: float, cmd):
-            tk.Label(self.tab_settings, text=label_txt, bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 8), anchor="w").pack(fill=tk.X, pady=(6, 0))
+            row = tk.Frame(s_inner, bg="#0f172a")
+            row.pack(fill=tk.X, pady=0)
+            tk.Label(row, text=label_txt, width=25, bg="#0f172a", fg="#cbd5e1", font=("Segoe UI", 8), anchor="w").pack(side=tk.LEFT)
             tk.Scale(
-                self.tab_settings,
+                row,
                 variable=var,
                 from_=frm,
                 to=to,
@@ -724,11 +983,17 @@ class FloatingDebugOverlayUI:
                 fg="#f8fafc",
                 highlightthickness=0,
                 troughcolor="#090d16",
-            ).pack(fill=tk.X)
+                sliderlength=16,
+                width=10,
+            ).pack(side=tk.RIGHT, fill=tk.X, expand=True)
 
-        _add_slider("Lề vùng Active ROI (0.00 - 0.30):", self.var_roi, 0.0, 0.30, 0.02, lambda v: self.app.controller.set_roi_margin(float(v)))
-        _add_slider("Ngưỡng ML Confidence Gate (0.40 - 0.90):", self.var_conf, 0.40, 0.90, 0.05, lambda v: setattr(self.app.controller, "min_confidence", float(v)))
-        _add_slider("Độ trong suốt cửa sổ (Opacity):", self.var_alpha, 0.55, 1.0, 0.02, lambda v: self.root.attributes("-alpha", float(v)))
+        _add_slider("Khóa rung Deadzone (0-15px):", self.var_deadzone, 0.0, 15.0, 0.5, self._on_slider_deadzone)
+        _add_slider("Độ nhạy Trackpad (0.8-4.0x):", self.var_rel_gain, 0.8, 4.0, 0.2, self._on_slider_rel_gain)
+        _add_slider("Lề Active ROI (0.00-0.30):", self.var_roi, 0.0, 0.30, 0.02, self._on_slider_roi)
+        _add_slider("ML Confidence (0.40-0.90):", self.var_conf, 0.40, 0.90, 0.05, self._on_slider_conf)
+        _add_slider("Tốc độ cuộn (1.0-5.0):", self.var_scroll, 1.0, 5.0, 0.25, self._on_slider_scroll)
+        _add_slider("Giữ Drag (0.20-0.65s):", self.var_drag, 0.20, 0.65, 0.05, self._on_slider_drag)
+        _add_slider("Độ trong suốt (0.55-1.00):", self.var_alpha, 0.55, 1.0, 0.02, self._on_slider_alpha)
 
     def _build_tab_fitts(self):
         top = tk.Frame(self.tab_fitts, bg="#0f172a", pady=4)
@@ -840,6 +1105,219 @@ class FloatingDebugOverlayUI:
         self.app.controller.set_dry_run(not self.app.controller.dry_run)
         self._refresh_mode_btn_style()
 
+    def _set_widget_if_changed(self, cache_key: str, widget, **kwargs) -> bool:
+        """Skip redundant Tk .configure() calls when text/colors have not changed."""
+        sig = tuple(sorted(kwargs.items()))
+        if self._widget_cache.get(cache_key) == sig:
+            return False
+        self._widget_cache[cache_key] = sig
+        widget.configure(**kwargs)
+        return True
+
+    def _toggle_camera_preview(self):
+        if hasattr(self, "var_show_preview"):
+            self.var_show_preview.set(not bool(self.var_show_preview.get()))
+            setattr(self.app, "show_camera_preview", bool(self.var_show_preview.get()))
+        self._apply_camera_preview_visibility()
+        self._refresh_cam_preview_btn_style()
+        self._persist_ui_settings()
+
+    def _refresh_cam_preview_btn_style(self):
+        if not hasattr(self, "cam_preview_btn"):
+            return
+        shown = bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get())
+        if shown:
+            self.cam_preview_btn.configure(text="👁 Cam", bg="#334155", fg="#e2e8f0")
+        else:
+            self.cam_preview_btn.configure(text="🙈 Cam OFF", bg="#475569", fg="#fde68a")
+
+    def _apply_camera_preview_visibility(self):
+        if not hasattr(self, "cam_container"):
+            return
+        shown = bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get())
+        if shown:
+            if not self.cam_container.winfo_manager():
+                self.cam_container.pack(before=self.arena_frame, padx=8, pady=(4, 3))
+        else:
+            if self.cam_container.winfo_manager():
+                self.cam_container.pack_forget()
+
+    def _on_select_power_profile(self, profile: str):
+        pp = profile.lower()
+        if pp not in POWER_PROFILES:
+            return
+        self._power_profile = pp
+        setattr(self.app, "power_profile", pp)
+        if hasattr(self, "var_power"):
+            self.var_power.set(pp)
+        prof = POWER_PROFILES[pp]
+        if hasattr(self, "tracker") and hasattr(self.tracker, "set_inference_size"):
+            self.tracker.set_inference_size(int(prof["inference_size"]))
+        if hasattr(self, "cap") and self.cap is not None and hasattr(self.cap, "set_target_fps"):
+            self.cap.set_target_fps(int(prof["camera_fps"]))
+        self._persist_ui_settings()
+
+    def _on_select_tracker_backend(self, backend: str):
+        tb = str(backend).lower()
+        if tb not in TRACKER_BACKENDS:
+            return
+        prof = POWER_PROFILES.get(self._power_profile, POWER_PROFILES[DEFAULT_POWER_PROFILE])
+        inf_sz = int(prof["inference_size"])
+        old_tracker = getattr(self, "tracker", None)
+        if old_tracker is not None and hasattr(old_tracker, "close"):
+            try:
+                old_tracker.close()
+            except Exception:
+                pass
+        self.tracker = create_hand_tracker(
+            backend=tb,
+            max_num_hands=MAX_NUM_HANDS,
+            min_detection_confidence=MIN_DETECTION_CONFIDENCE,
+            min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
+            inference_width=inf_sz,
+            inference_height=inf_sz,
+        )
+        self._tracker_backend = tb
+        setattr(self.app, "tracker_backend", tb)
+        if hasattr(self, "var_backend"):
+            self.var_backend.set(tb)
+        if hasattr(self, "lbl_backend_status"):
+            self.lbl_backend_status.configure(text=getattr(self.tracker, "active_backend", tb))
+        self._persist_ui_settings()
+
+    def _persist_ui_settings(self):
+        if hasattr(self.app, "save_current_settings"):
+            self.app.save_current_settings()
+
+    def _toggle_smoother(self):
+        next_mode = "ema" if self.app.controller.smoother_mode == "one_euro" else "one_euro"
+        self.app.controller.set_smoother_mode(next_mode)
+        if hasattr(self, "var_smoother"):
+            self.var_smoother.set(self.app.controller.smoother_mode)
+        self._persist_ui_settings()
+
+    def _on_select_cursor_mode(self, mode: str):
+        if hasattr(self.app.controller, "set_cursor_mode"):
+            self.app.controller.set_cursor_mode(mode)
+        if hasattr(self, "var_cursor_mode"):
+            self.var_cursor_mode.set(getattr(self.app.controller, "cursor_mode", mode))
+        self._persist_ui_settings()
+
+    def _on_toggle_ergo_options(self):
+        ctrl = self.app.controller
+        if hasattr(ctrl, "set_palm_blend"):
+            ctrl.set_palm_blend(bool(self.var_palm_blend.get()))
+        if hasattr(ctrl, "set_comfort_roi"):
+            ctrl.set_comfort_roi(bool(self.var_comfort_roi.get()))
+        self._persist_ui_settings()
+
+    def _on_slider_deadzone(self, v):
+        if hasattr(self.app.controller, "set_deadzone_px"):
+            self.app.controller.set_deadzone_px(float(v))
+        self._persist_ui_settings()
+
+    def _on_slider_rel_gain(self, v):
+        if hasattr(self.app.controller, "set_relative_gain"):
+            self.app.controller.set_relative_gain(float(v))
+        self._persist_ui_settings()
+
+    def _on_change_smoother(self):
+        if hasattr(self.app.controller, "set_smoother_mode"):
+            self.app.controller.set_smoother_mode(self.var_smoother.get())
+        self._persist_ui_settings()
+
+    def _on_toggle_live_arena(self):
+        val = bool(self.var_live_arena.get())
+        setattr(self.app, "enable_live_arena", val)
+        if not val:
+            self._cached_arena_preds = None
+        self._persist_ui_settings()
+
+    def _on_toggle_guards(self):
+        ctrl = self.app.controller
+        ctrl.enable_velocity_gate = bool(self.var_vel_gate.get())
+        geom = bool(self.var_geom_guards.get())
+        ctrl.enable_pinch_guard = geom
+        ctrl.enable_palm_guard = geom
+        self._persist_ui_settings()
+
+    def _on_slider_roi(self, v):
+        if hasattr(self.app.controller, "set_roi_margin"):
+            self.app.controller.set_roi_margin(float(v))
+        self._persist_ui_settings()
+
+    def _on_slider_conf(self, v):
+        self.app.controller.min_confidence = float(v)
+        self._persist_ui_settings()
+
+    def _on_slider_scroll(self, v):
+        self.app.controller.scroll_sensitivity = float(v)
+        self._persist_ui_settings()
+
+    def _on_slider_drag(self, v):
+        self.app.controller.drag_hold_duration = float(v)
+        self._persist_ui_settings()
+
+    def _on_slider_alpha(self, v):
+        val = float(v)
+        self.root.attributes("-alpha", val)
+        setattr(self.app, "window_opacity", val)
+        self._persist_ui_settings()
+
+    def _reset_settings_to_defaults(self):
+        from src.user_settings import DEFAULT_USER_SETTINGS
+        d = DEFAULT_USER_SETTINGS
+        ctrl = self.app.controller
+        self._on_select_profile(d["interaction_profile"])
+        if hasattr(ctrl, "set_smoother_mode"):
+            ctrl.set_smoother_mode(d["smoother_mode"])
+        if hasattr(ctrl, "set_roi_margin"):
+            ctrl.set_roi_margin(d["roi_margin"])
+        ctrl.min_confidence = d["min_confidence"]
+        ctrl.multitask_min_confidence = d["multitask_min_confidence"]
+        ctrl.drag_hold_duration = d["drag_hold_duration"]
+        ctrl.scroll_sensitivity = d["scroll_sensitivity"]
+        ctrl.enable_velocity_gate = d["enable_velocity_gate"]
+        ctrl.enable_pinch_guard = d["enable_pinch_guard"]
+        ctrl.enable_palm_guard = d["enable_pinch_guard"]
+        setattr(self.app, "enable_live_arena", d["enable_live_arena"])
+        setattr(self.app, "show_camera_preview", d["show_camera_preview"])
+        setattr(self.app, "window_opacity", d["window_opacity"])
+        self.root.attributes("-alpha", d["window_opacity"])
+
+        self.var_profile.set(d["interaction_profile"])
+        self._on_select_power_profile(d["power_profile"])
+        if self._tracker_backend != d["tracker_backend"]:
+            self._on_select_tracker_backend(d["tracker_backend"])
+        else:
+            self.var_backend.set(d["tracker_backend"])
+        self._on_select_cursor_mode(d["cursor_mode"])
+        if hasattr(ctrl, "set_palm_blend"):
+            ctrl.set_palm_blend(d["enable_palm_blend"])
+        if hasattr(ctrl, "set_comfort_roi"):
+            ctrl.set_comfort_roi(d["enable_comfort_roi"])
+        if hasattr(ctrl, "set_deadzone_px"):
+            ctrl.set_deadzone_px(d["deadzone_px"])
+        if hasattr(ctrl, "set_relative_gain"):
+            ctrl.set_relative_gain(d["relative_gain"])
+        self.var_palm_blend.set(d["enable_palm_blend"])
+        self.var_comfort_roi.set(d["enable_comfort_roi"])
+        self.var_deadzone.set(d["deadzone_px"])
+        self.var_rel_gain.set(d["relative_gain"])
+        self.var_show_preview.set(d["show_camera_preview"])
+        self._apply_camera_preview_visibility()
+        self._refresh_cam_preview_btn_style()
+        self.var_smoother.set(d["smoother_mode"])
+        self.var_live_arena.set(d["enable_live_arena"])
+        self.var_vel_gate.set(d["enable_velocity_gate"])
+        self.var_geom_guards.set(d["enable_pinch_guard"])
+        self.var_roi.set(d["roi_margin"])
+        self.var_conf.set(d["min_confidence"])
+        self.var_scroll.set(d["scroll_sensitivity"])
+        self.var_drag.set(d["drag_hold_duration"])
+        self.var_alpha.set(d["window_opacity"])
+        self._persist_ui_settings()
+
     def _refresh_mode_btn_style(self):
         if self.app.controller.dry_run:
             self.mode_btn.configure(text="🛡️ Dry-Run: BẬT", bg="#d97706", fg="#ffffff")
@@ -858,6 +1336,7 @@ class FloatingDebugOverlayUI:
         if hasattr(self, "var_profile"):
             self.var_profile.set(cur_p)
         self._refresh_profile_btn_style()
+        self._persist_ui_settings()
 
     def _refresh_profile_btn_style(self):
         if getattr(self.app.controller, "interaction_profile", "full") == "full":
@@ -889,6 +1368,8 @@ class FloatingDebugOverlayUI:
             "PINCH_HOLDING",
             "VELOCITY_GATED",
             "PINCH_GUARDED",
+            "PALM_GUARDED",
+            "RECOIL_LOCKED",
             "PROFILE_IDLE",
         ):
             return
@@ -912,36 +1393,67 @@ class FloatingDebugOverlayUI:
                 self.cap.stop()
             except Exception:
                 pass
+        prof = POWER_PROFILES.get(self._power_profile, POWER_PROFILES[DEFAULT_POWER_PROFILE])
         self.cap = ThreadedCameraCapture(
             camera_index=self.app.camera_index,
             width=CAMERA_WIDTH,
             height=CAMERA_HEIGHT,
+            target_fps=int(prof["camera_fps"]),
         )
+        self._last_frame_id = -1
         self.failed_reads_count = 0
 
     def _update_loop(self):
         if self._closed:
             return
 
+        t_loop0 = time.perf_counter()
+        prof = POWER_PROFILES.get(self._power_profile, POWER_PROFILES[DEFAULT_POWER_PROFILE])
+
         try:
             ok, frame = (False, None)
+            no_new_frame_yet = False
             if self.cap is not None and self.cap.isOpened():
-                ok, frame = self.cap.read()
+                if hasattr(self.cap, "read_if_new"):
+                    ok, frame, fid = self.cap.read_if_new(self._last_frame_id)
+                    if ok:
+                        self._last_frame_id = fid
+                    elif getattr(self.cap, "_ok", False):
+                        no_new_frame_yet = True
+                else:
+                    ok, frame = self.cap.read()
+
+            if no_new_frame_yet:
+                if not self._closed:
+                    self.root.after(10, self._update_loop)
+                return
 
             if ok and frame is not None:
                 self.failed_reads_count = 0
+                show_preview = bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get())
+                self._preview_counter += 1
+                should_render_preview = self.recorder.is_recording or (
+                    show_preview and (self._preview_counter % max(int(prof["preview_stride"]), 1) == 0)
+                )
+
                 t_mp0 = time.perf_counter()
-                landmarks_px, frame = self.tracker.detect(frame, draw=True)
+                landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
                 mp_ms = (time.perf_counter() - t_mp0) * 1000.0
 
                 if landmarks_px is not None:
+                    self._last_hand_seen_time = time.perf_counter()
                     self._frame_counter += 1
-                    refresh_arena = (self._frame_counter % 3 == 1) or (self._cached_arena_preds is None)
-                    info = self.app.process_landmarks(landmarks_px, include_arena=refresh_arena)
-                    if refresh_arena:
-                        self._cached_arena_preds = info.get("arena_preds")
+                    arena_enabled = bool(getattr(self, "var_live_arena", None) is None or self.var_live_arena.get())
+                    if arena_enabled:
+                        refresh_arena = (self._frame_counter % 3 == 1) or (self._cached_arena_preds is None)
+                        info = self.app.process_landmarks(landmarks_px, include_arena=refresh_arena)
+                        if refresh_arena:
+                            self._cached_arena_preds = info.get("arena_preds")
+                        else:
+                            info["arena_preds"] = self._cached_arena_preds
                     else:
-                        info["arena_preds"] = self._cached_arena_preds
+                        info = self.app.process_landmarks(landmarks_px, include_arena=False)
+                        info["arena_preds"] = None
                 else:
                     ctrl_res = self.app.controller.process_frame(None, None)
                     info = {
@@ -960,66 +1472,98 @@ class FloatingDebugOverlayUI:
                 self.smooth_fps = 0.85 * getattr(self, "smooth_fps", inst_fps) + 0.15 * inst_fps
 
                 telemetry = build_debug_telemetry(landmarks_px, info, self.smooth_fps)
-                draw_debug_annotations_on_frame(frame, landmarks_px, telemetry)
+                if should_render_preview:
+                    draw_debug_annotations_on_frame(frame, landmarks_px, telemetry)
+                    if self.recorder.is_recording:
+                        self.recorder.write(frame)
+                    if show_preview:
+                        preview_bgr = cv2.resize(frame, (480, 280), interpolation=cv2.INTER_NEAREST)
+                        preview_rgb = cv2.cvtColor(preview_bgr, cv2.COLOR_BGR2RGB)
+                        self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(preview_rgb))
+                        self.cam_label.configure(image=self._photo_image)
 
-                if self.recorder.is_recording:
-                    self.recorder.write(frame)
-
-                preview_bgr = cv2.resize(frame, (480, 280), interpolation=cv2.INTER_NEAREST)
-                preview_rgb = cv2.cvtColor(preview_bgr, cv2.COLOR_BGR2RGB)
-                self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(preview_rgb))
-                self.cam_label.configure(image=self._photo_image)
-
-                # Update 5-Model Live Arena cards
+                # Update 5-Model Live Arena cards (dirty-checked)
                 arena = telemetry.get("arena_preds") or {}
                 active_pid = telemetry.get("pose_id")
+                arena_enabled = bool(getattr(self, "var_live_arena", None) is None or self.var_live_arena.get())
                 for idx, key in enumerate(["knn", "dt", "nb", "lr", "svm"], start=1):
                     btn = self.arena_cards[key]
                     p = arena.get(key)
-                    if p is None:
-                        btn.configure(text=f"[{idx}] {key.upper()}\nNO_HAND\n--")
+                    if not arena_enabled and key != self.app.active_model_key:
+                        self._set_widget_if_changed(
+                            f"arena_{key}", btn, text=f"[{idx}] {key.upper()}\nOFF\n--", bg="#1e293b", fg="#64748b"
+                        )
+                    elif p is None:
+                        bg_c = "#1d4ed8" if key == self.app.active_model_key else "#1e293b"
+                        fg_c = "#ffffff" if key == self.app.active_model_key else "#cbd5e1"
+                        self._set_widget_if_changed(
+                            f"arena_{key}", btn, text=f"[{idx}] {key.upper()}\n--\n--", bg=bg_c, fg=fg_c
+                        )
                     else:
                         pid = p["pose_id"]
                         short = POSE_CLASSES[pid].replace("_POSE", "")[:9]
                         pconf = p["confidence"] * 100.0
-                        btn.configure(text=f"[{idx}] {key.upper()}\n{short}\n{pconf:.0f}%")
                         if key == self.app.active_model_key:
-                            btn.configure(bg="#1d4ed8", fg="#ffffff")
+                            bg_c, fg_c = "#1d4ed8", "#ffffff"
                         elif pid == active_pid:
-                            btn.configure(bg="#14532d", fg="#bbf7d0")
+                            bg_c, fg_c = "#14532d", "#bbf7d0"
                         else:
-                            btn.configure(bg="#78350f", fg="#fde68a")
+                            bg_c, fg_c = "#78350f", "#fde68a"
+                        self._set_widget_if_changed(
+                            f"arena_{key}",
+                            btn,
+                            text=f"[{idx}] {key.upper()}\n{short}\n{pconf:.0f}%",
+                            bg=bg_c,
+                            fg=fg_c,
+                        )
 
                 act = telemetry["action"]
-                act_color = "#94a3b8" if act in ("NONE", "CLUTCH_IDLE") else ("#38bdf8" if act == "CURSOR_MOVE" else "#fbbf24")
-                self.lbl_current_action.configure(text=act, fg=act_color)
-                self.lbl_action_desc.configure(text=telemetry["action_vi"])
-
                 self._append_command_log(act, telemetry["pose_name"], telemetry["confidence"])
-                if self.last_meaningful_action != "NONE":
-                    self.lbl_last_triggered.configure(
-                        text=f"Lệnh gần nhất: {self.last_meaningful_action} (lúc {self.last_meaningful_time})"
+
+                selected_tab = ""
+                if not self.is_mini:
+                    try:
+                        selected_tab = str(self.notebook.select())
+                    except Exception:
+                        selected_tab = ""
+
+                if not self.is_mini and selected_tab == str(self.tab_monitor):
+                    act_color = "#94a3b8" if act in ("NONE", "CLUTCH_IDLE") else ("#38bdf8" if act == "CURSOR_MOVE" else "#fbbf24")
+                    self._set_widget_if_changed("lbl_act", self.lbl_current_action, text=act, fg=act_color)
+                    self._set_widget_if_changed("lbl_desc", self.lbl_action_desc, text=telemetry["action_vi"])
+                    if self.last_meaningful_action != "NONE":
+                        self._set_widget_if_changed(
+                            "lbl_last",
+                            self.lbl_last_triggered,
+                            text=f"Lệnh gần nhất: {self.last_meaningful_action} (lúc {self.last_meaningful_time})",
+                        )
+
+                    f_names = ("Cái", "Trỏ", "Giữa", "Áp", "Út")
+                    for idx_p, (f_lbl, fname, f_val) in enumerate(zip(self.finger_pills, f_names, telemetry["fingers_up"])):
+                        if f_val:
+                            self._set_widget_if_changed(
+                                f"pill_{idx_p}", f_lbl, text=f"{fname}: 1", bg="#14532d", fg="#86efac"
+                            )
+                        else:
+                            self._set_widget_if_changed(
+                                f"pill_{idx_p}", f_lbl, text=f"{fname}: 0", bg="#1e293b", fg="#64748b"
+                            )
+
+                    self._set_widget_if_changed(
+                        "lbl_pose_conf",
+                        self.lbl_pose_conf,
+                        text=(
+                            f"[{telemetry['model_key']}] {telemetry['pose_name']} ({telemetry['confidence']*100:.1f}%) | "
+                            f"{self.smooth_fps:.1f} FPS | MP:{mp_ms:.1f}ms ML:{telemetry['ml_ms']:.2f}ms"
+                        ),
+                    )
+                    self._set_widget_if_changed(
+                        "lbl_distances",
+                        self.lbl_distances,
+                        text=f"d(Cái-Trỏ)={telemetry['pinch_dist_px']:4.1f}px | d(Cái-Giữa)={telemetry['thumb_middle_dist_px']:4.1f}px",
                     )
 
-                f_names = ("Cái", "Trỏ", "Giữa", "Áp", "Út")
-                for f_lbl, fname, f_val in zip(self.finger_pills, f_names, telemetry["fingers_up"]):
-                    if f_val:
-                        f_lbl.configure(text=f"{fname}: 1", bg="#14532d", fg="#86efac")
-                    else:
-                        f_lbl.configure(text=f"{fname}: 0", bg="#1e293b", fg="#64748b")
-
-                self.lbl_pose_conf.configure(
-                    text=(
-                        f"[{telemetry['model_key']}] {telemetry['pose_name']} ({telemetry['confidence']*100:.1f}%) | "
-                        f"{self.smooth_fps:.1f} FPS | MP:{mp_ms:.1f}ms ML:{telemetry['ml_ms']:.2f}ms"
-                    )
-                )
-                self.lbl_distances.configure(
-                    text=f"d(Cái-Trỏ)={telemetry['pinch_dist_px']:4.1f}px | d(Cái-Giữa)={telemetry['thumb_middle_dist_px']:4.1f}px"
-                )
-
-                # Dirty-check gesture row highlight to avoid redundant Tk configure calls
-                if active_pid != self._last_highlighted_pose:
+                if not self.is_mini and selected_tab == str(self.tab_gestures) and active_pid != self._last_highlighted_pose:
                     for pid, r_lbl in self.gesture_rows.items():
                         if pid == active_pid:
                             r_lbl.configure(bg="#1d4ed8", fg="#ffffff")
@@ -1028,7 +1572,7 @@ class FloatingDebugOverlayUI:
                     self._last_highlighted_pose = active_pid
             else:
                 self.failed_reads_count += 1
-                if self.failed_reads_count > 20:
+                if self.failed_reads_count > 20 and bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get()):
                     err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
                     cv2.putText(err_canvas, "Dang ket noi Camera...", (125, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (100, 200, 255), 2, cv2.LINE_AA)
                     err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
@@ -1040,7 +1584,11 @@ class FloatingDebugOverlayUI:
             return
 
         if not self._closed:
-            self.root.after(16, self._update_loop)
+            is_idle = (time.perf_counter() - self._last_hand_seen_time) >= IDLE_STANDBY_DELAY_SEC
+            target_fps = prof["idle_fps"] if is_idle else prof["target_fps"]
+            work_ms = (time.perf_counter() - t_loop0) * 1000.0
+            delay_ms = max(8, int(round(1000.0 / max(target_fps, 1) - work_ms)))
+            self.root.after(delay_ms, self._update_loop)
 
     def run(self):
         self._bring_to_front()
@@ -1048,6 +1596,11 @@ class FloatingDebugOverlayUI:
         self.root.mainloop()
 
     def _release_resources(self):
+        try:
+            if hasattr(self.app, "controller") and hasattr(self.app.controller, "close"):
+                self.app.controller.close()
+        except Exception:
+            pass
         try:
             self.recorder.stop()
         except Exception:

@@ -1,15 +1,40 @@
+import threading
 import time
 import numpy as np
-from src.hand_tracker import MediaPipeHandTracker
+from src.hand_tracker import MediaPipeHandTracker, ThreadedCameraCapture
 
 
 def test_mediapipe_hand_tracker_initializes_and_processes_frame():
     tracker = MediaPipeHandTracker()
+    tracker.set_inference_size(192)
+    assert tracker.inference_width == 192 and tracker.inference_height == 192
     blank_bgr = np.zeros((480, 640, 3), dtype=np.uint8)
     landmarks_px, annotated = tracker.detect(blank_bgr, draw=True)
     assert landmarks_px is None
     assert annotated.shape == (480, 640, 3)
     tracker.close()
+
+
+def test_threaded_camera_read_if_new_skips_duplicates_and_flips():
+    cam = ThreadedCameraCapture.__new__(ThreadedCameraCapture)
+    cam._lock = threading.Lock()
+    cam._ok = True
+    raw = np.zeros((4, 6, 3), dtype=np.uint8)
+    raw[0, 0] = (10, 20, 30)  # top-left before horizontal flip -> top-right after flip
+    cam._latest_frame = raw
+    cam._frame_id = 5
+
+    ok1, frame1, fid1 = cam.read_if_new(-1)
+    assert ok1 is True and fid1 == 5 and frame1 is not None
+    assert tuple(frame1[0, 5]) == (10, 20, 30)
+
+    # Same frame_id must be skipped without allocating or flipping
+    ok2, frame2, fid2 = cam.read_if_new(fid1)
+    assert ok2 is False and frame2 is None and fid2 == 5
+
+    cam._frame_id = 6
+    ok3, frame3, fid3 = cam.read_if_new(fid2)
+    assert ok3 is True and fid3 == 6 and frame3 is not None
 
 
 def test_mediapipe_hand_tracker_high_fps_throughput():

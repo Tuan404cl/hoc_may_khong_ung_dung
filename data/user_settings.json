@@ -1,0 +1,23 @@
+{
+  "model_key": "knn",
+  "interaction_profile": "full",
+  "power_profile": "performance",
+  "tracker_backend": "gpu",
+  "cursor_mode": "absolute",
+  "deadzone_px": 5.0,
+  "enable_palm_blend": false,
+  "enable_comfort_roi": false,
+  "relative_gain": 2.0,
+  "smoother_mode": "one_euro",
+  "use_roi": true,
+  "roi_margin": 0.14,
+  "min_confidence": 0.6,
+  "multitask_min_confidence": 0.75,
+  "drag_hold_duration": 0.35,
+  "scroll_sensitivity": 2.5,
+  "enable_velocity_gate": true,
+  "enable_pinch_guard": true,
+  "enable_live_arena": false,
+  "show_camera_preview": true,
+  "window_opacity": 0.99
+}
