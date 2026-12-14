@@ -34,7 +34,9 @@ from src.config import (
     DEFAULT_COMFORT_ROI,
     DEFAULT_CURSOR_MODE,
     DEFAULT_DEADZONE_PX,
+    DEFAULT_ENABLE_DEPTH_GUARD,
     DEFAULT_INTERACTION_PROFILE,
+    DEFAULT_LANDMARK_SMOOTHING,
     DEFAULT_MODEL_KEY,
     DEFAULT_PALM_BLEND,
     DEFAULT_POWER_PROFILE,
@@ -90,6 +92,8 @@ class TouchlessVirtualMouseApp:
         enable_palm_blend: bool = DEFAULT_PALM_BLEND,
         enable_comfort_roi: bool = DEFAULT_COMFORT_ROI,
         relative_gain: float = DEFAULT_RELATIVE_GAIN,
+        enable_landmark_smoothing: bool = DEFAULT_LANDMARK_SMOOTHING,
+        enable_depth_guard: bool = DEFAULT_ENABLE_DEPTH_GUARD,
         show_camera_preview: bool = True,
         window_opacity: float = 1.0,
         persist_settings: bool = False,
@@ -97,6 +101,7 @@ class TouchlessVirtualMouseApp:
         self.camera_index = camera_index
         self.dry_run = dry_run
         self.enable_live_arena = bool(enable_live_arena)
+        self.enable_landmark_smoothing = bool(enable_landmark_smoothing)
         self.power_profile = power_profile if power_profile in POWER_PROFILES else DEFAULT_POWER_PROFILE
         self.tracker_backend = tracker_backend if tracker_backend in TRACKER_BACKENDS else DEFAULT_TRACKER_BACKEND
         self.show_camera_preview = bool(show_camera_preview)
@@ -144,6 +149,7 @@ class TouchlessVirtualMouseApp:
             enable_palm_blend=enable_palm_blend,
             enable_comfort_roi=enable_comfort_roi,
             relative_gain=relative_gain,
+            enable_depth_guard=enable_depth_guard,
         )
         self.last_active_action: str = "NONE"
 
@@ -167,6 +173,8 @@ class TouchlessVirtualMouseApp:
             "scroll_sensitivity": round(self.controller.scroll_sensitivity, 4),
             "enable_velocity_gate": self.controller.enable_velocity_gate,
             "enable_pinch_guard": self.controller.enable_pinch_guard,
+            "enable_landmark_smoothing": self.enable_landmark_smoothing,
+            "enable_depth_guard": self.controller.enable_depth_guard,
             "enable_live_arena": self.enable_live_arena,
             "show_camera_preview": self.show_camera_preview,
             "window_opacity": round(self.window_opacity, 4),
@@ -213,13 +221,25 @@ class TouchlessVirtualMouseApp:
         total_ms = (time.perf_counter() - t0) * 1000.0
         return arena, total_ms
 
-    def process_landmarks(self, landmarks_px: list[tuple[float, float]], include_arena: bool = False) -> dict:
+    def process_landmarks(
+        self,
+        landmarks_px: list[tuple[float, float]],
+        include_arena: bool = False,
+        landmarks_3d: list[tuple[float, float, float]] | None = None,
+        world_landmarks: list[tuple[float, float, float]] | None = None,
+    ) -> dict:
         """Run Stage 3 (Feature Extraction), Stage 4 (ML Classification), and Stage 5 (Action Control)."""
         t0 = time.perf_counter()
         feats = extract_features(landmarks_px)
         pose_id, confidence = self.active_model.predict_pose(feats)
         t1 = time.perf_counter()
-        ctrl_out = self.controller.process_frame(pose_id=pose_id, landmarks_px=landmarks_px, confidence=confidence)
+        ctrl_out = self.controller.process_frame(
+            pose_id=pose_id,
+            landmarks_px=landmarks_px,
+            confidence=confidence,
+            landmarks_3d=landmarks_3d,
+            world_landmarks=world_landmarks,
+        )
         t2 = time.perf_counter()
 
         if ctrl_out["action"] not in ("NONE", "HAND_LOSS_GRACE"):
@@ -316,6 +336,7 @@ class TouchlessVirtualMouseApp:
             min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
             inference_width=inf_sz,
             inference_height=inf_sz,
+            enable_landmark_smoothing=self.enable_landmark_smoothing,
         )
 
         cap = ThreadedCameraCapture(
@@ -358,7 +379,11 @@ class TouchlessVirtualMouseApp:
 
             if landmarks_px is not None:
                 last_hand_seen = time.perf_counter()
-                info = self.process_landmarks(landmarks_px)
+                info = self.process_landmarks(
+                    landmarks_px,
+                    landmarks_3d=getattr(tracker, "last_landmarks_3d", None),
+                    world_landmarks=getattr(tracker, "last_world_landmarks", None),
+                )
             else:
                 self.controller.process_frame(None, None)
                 info = {
@@ -508,6 +533,8 @@ if __name__ == "__main__":
             enable_palm_blend=saved["enable_palm_blend"],
             enable_comfort_roi=saved["enable_comfort_roi"],
             relative_gain=saved["relative_gain"],
+            enable_landmark_smoothing=saved["enable_landmark_smoothing"],
+            enable_depth_guard=saved["enable_depth_guard"],
             show_camera_preview=saved["show_camera_preview"],
             window_opacity=saved["window_opacity"],
             persist_settings=True,

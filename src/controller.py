@@ -58,6 +58,11 @@ from src.config import (
     COMFORT_ROI_Y_TOP,
     COMFORT_ROI_Y_BOTTOM,
     DEFAULT_RELATIVE_GAIN,
+    DEFAULT_ENABLE_DEPTH_GUARD,
+    PINCH_INDEX_3D_MAX_RATIO,
+    PINCH_MIDDLE_3D_MAX_RATIO,
+    PINCH_3D_MAX_Z_RATIO,
+    PINCH_APPROACH_3D_RATIO,
     PROGRESSIVE_DEAD_NORM,
     PROGRESSIVE_MAX_NORM,
     PROGRESSIVE_GAMMA,
@@ -71,11 +76,17 @@ from src.config import (
     BRIGHTNESS_RATE_MAX,
     BRIGHTNESS_STEP_PCT,
 )
-from src.features import euclidean_distance, soft_finger_extensions
-from src.smoothing import CursorSmoother, OneEuroCursorSmoother, RelativeTrackpadMapper
+from src.features import compute_3d_pinch_metrics, euclidean_distance, soft_finger_extensions
+from src.smoothing import (
+    CursorSmoother,
+    LandmarkOneEuroSmoother,
+    OneEuroCursorSmoother,
+    RelativeTrackpadMapper,
+)
 
 __all__ = [
     "CursorSmoother",
+    "LandmarkOneEuroSmoother",
     "OneEuroCursorSmoother",
     "RelativeTrackpadMapper",
     "ProgressiveRateController",
@@ -362,6 +373,7 @@ class VirtualMouseController:
         enable_palm_blend: bool = DEFAULT_PALM_BLEND,
         enable_comfort_roi: bool = DEFAULT_COMFORT_ROI,
         relative_gain: float = DEFAULT_RELATIVE_GAIN,
+        enable_depth_guard: bool = DEFAULT_ENABLE_DEPTH_GUARD,
     ):
         self.screen_width = int(screen_width)
         self.screen_height = int(screen_height)
@@ -387,6 +399,10 @@ class VirtualMouseController:
         self.enable_velocity_gate = bool(enable_velocity_gate)
         self.enable_pinch_guard = bool(enable_pinch_guard)
         self.enable_palm_guard = bool(enable_palm_guard)
+        self.enable_depth_guard = bool(enable_depth_guard)
+        self.pinch_index_3d_max_ratio = float(PINCH_INDEX_3D_MAX_RATIO)
+        self.pinch_middle_3d_max_ratio = float(PINCH_MIDDLE_3D_MAX_RATIO)
+        self.pinch_3d_max_z_ratio = float(PINCH_3D_MAX_Z_RATIO)
         self.cursor_mode = str(cursor_mode).lower() if str(cursor_mode).lower() in CURSOR_MODES else DEFAULT_CURSOR_MODE
         self.deadzone_px = float(np.clip(deadzone_px, 0.0, 15.0))
         self.enable_palm_blend = bool(enable_palm_blend)
@@ -556,6 +572,9 @@ class VirtualMouseController:
     def set_relative_gain(self, gain: float):
         self.relative_gain = float(np.clip(gain, 0.8, 4.0))
         self.relative_mapper.set_base_gain(self.relative_gain)
+
+    def set_depth_guard(self, enabled: bool):
+        self.enable_depth_guard = bool(enabled)
 
     def get_roi_box(self) -> tuple[int, int, int, int]:
         """Return active control ROI (x1, y1, x2, y2) in camera pixel coordinates."""
@@ -734,6 +753,8 @@ class VirtualMouseController:
         pose_id: Optional[int],
         landmarks_px: Optional[Sequence[Sequence[float]]],
         confidence: float = 1.0,
+        landmarks_3d: Optional[Sequence[Sequence[float]]] = None,
+        world_landmarks: Optional[Sequence[Sequence[float]]] = None,
     ) -> dict:
         """
         Execute stabilized Stage 5 (Action Mapping & System Control) for the current frame.
@@ -750,12 +771,14 @@ class VirtualMouseController:
             "confidence_gated": False,
             "velocity_gated": False,
             "pinch_guarded": False,
+            "depth_guarded": False,
             "palm_guarded": False,
             "recoil_locked": False,
             "wrist_velocity_norm": 0.0,
             "profile": self.interaction_profile,
             "roi_box": self.get_roi_box(),
             "progressive_gauge": None,
+            "depth_metrics": None,
         }
 
         if pose_id is None or landmarks_px is None or len(landmarks_px) != 21:
@@ -772,6 +795,11 @@ class VirtualMouseController:
             return result
 
         self._hand_lost_since = None
+        depth_metrics = compute_3d_pinch_metrics(
+            landmarks_3d=landmarks_3d,
+            world_landmarks=world_landmarks,
+        )
+        result["depth_metrics"] = depth_metrics
 
         palm_ref = max(euclidean_distance(landmarks_px[0], landmarks_px[9]), 1e-6)
         wrist_xy = (float(landmarks_px[0][0]), float(landmarks_px[0][1]))
@@ -878,6 +906,11 @@ class VirtualMouseController:
         if active_pose == 0:
             pinch_ratio = euclidean_distance(landmarks_px[4], landmarks_px[8]) / palm_ref
             is_frozen = pinch_ratio < PINCH_APPROACH_RATIO
+            if is_frozen and self.enable_depth_guard and depth_metrics is not None:
+                is_frozen = (
+                    depth_metrics["pinch_index_3d_ratio"] < PINCH_APPROACH_3D_RATIO
+                    and depth_metrics["pinch_index_z_ratio"] <= self.pinch_3d_max_z_ratio
+                )
             if self.smoother_mode == "one_euro" or self.cursor_mode == "relative":
                 scr_x, scr_y = self.map_to_screen(
                     pointer_xy[0], pointer_xy[1], freeze=is_frozen, palm_ref=palm_ref
@@ -907,8 +940,17 @@ class VirtualMouseController:
                     or (d412_px > 1e-6 and d48_px >= d412_px)
                     or not self._other_fingers_extended(f_ext, (2, 3, 4))
                 )
-                if self.enable_pinch_guard and invalid_pinch_geom:
+                invalid_depth = bool(
+                    self.enable_depth_guard
+                    and depth_metrics is not None
+                    and (
+                        depth_metrics["pinch_index_3d_ratio"] > self.pinch_index_3d_max_ratio
+                        or depth_metrics["pinch_index_z_ratio"] > self.pinch_3d_max_z_ratio
+                    )
+                )
+                if self.enable_pinch_guard and (invalid_pinch_geom or invalid_depth):
                     result["pinch_guarded"] = True
+                    result["depth_guarded"] = invalid_depth
                     result["action"] = "PINCH_GUARDED"
                     return result
                 if is_fast_wrist:
@@ -964,8 +1006,17 @@ class VirtualMouseController:
                     or f_ext[1] <= 0.0
                     or not self._other_fingers_extended(f_ext, (1, 3, 4))
                 )
-                if self.enable_pinch_guard and invalid_mid_geom:
+                invalid_mid_depth = bool(
+                    self.enable_depth_guard
+                    and depth_metrics is not None
+                    and (
+                        depth_metrics["pinch_middle_3d_ratio"] > self.pinch_middle_3d_max_ratio
+                        or depth_metrics["pinch_middle_z_ratio"] > self.pinch_3d_max_z_ratio
+                    )
+                )
+                if self.enable_pinch_guard and (invalid_mid_geom or invalid_mid_depth):
                     result["pinch_guarded"] = True
+                    result["depth_guarded"] = invalid_mid_depth
                     result["action"] = "PINCH_GUARDED"
                     return result
                 if is_fast_wrist:

@@ -10,18 +10,21 @@ replacement for `MediaPipeHandTracker`.
 """
 
 from pathlib import Path
-from typing import Optional
+import time
+from typing import Optional, Sequence
 import urllib.request
 
 import cv2
 import numpy as np
 
 from src.config import (
+    DEFAULT_LANDMARK_SMOOTHING,
     MAX_NUM_HANDS,
     MIN_DETECTION_CONFIDENCE,
     MIN_TRACKING_CONFIDENCE,
     MODELS_DIR,
 )
+from src.smoothing import LandmarkOneEuroSmoother
 
 PALM_DET_ONNX_URL = (
     "https://github.com/opencv/opencv_zoo/raw/main/models/"
@@ -33,9 +36,6 @@ HANDPOSE_ONNX_URL = (
 )
 PALM_DET_ONNX_PATH = MODELS_DIR / "palm_detection_mediapipe_2023feb.onnx"
 HANDPOSE_ONNX_PATH = MODELS_DIR / "handpose_estimation_mediapipe_2023feb.onnx"
-
-# Anatomical palm subset indices inside the 21-point MediaPipe hand skeleton
-PALM_LANDMARK_IDS: tuple[int, ...] = (0, 5, 9, 13, 17, 1, 2)
 
 
 def _download_file(url: str, target_path: Path) -> Path:
@@ -129,11 +129,6 @@ class OnnxHandTracker:
     (CUDAExecutionProvider / DmlExecutionProvider).
     """
 
-    PALM_BOX_PRE_SHIFT_VECTOR = np.array([0.0, 0.0], dtype=np.float32)
-    PALM_BOX_PRE_ENLARGE_FACTOR = 4.0
-    PALM_BOX_SHIFT_VECTOR = np.array([0.0, -0.4], dtype=np.float32)
-    PALM_BOX_ENLARGE_FACTOR = 3.0
-
     def __init__(
         self,
         max_num_hands: int = MAX_NUM_HANDS,
@@ -144,12 +139,18 @@ class OnnxHandTracker:
         require_gpu: bool = True,
         palm_model_path: Optional[Path] = None,
         handpose_model_path: Optional[Path] = None,
+        enable_landmark_smoothing: bool = DEFAULT_LANDMARK_SMOOTHING,
     ):
         self.max_num_hands = max_num_hands
         self.min_detection_confidence = float(min_detection_confidence)
         self.min_tracking_confidence = float(min_tracking_confidence)
         self.inference_width = max(int(inference_width), 96)
         self.inference_height = max(int(inference_height), 96)
+        self.enable_landmark_smoothing = bool(enable_landmark_smoothing)
+        self._landmark_smoother = LandmarkOneEuroSmoother(enabled=self.enable_landmark_smoothing)
+        self._world_smoother = LandmarkOneEuroSmoother(enabled=self.enable_landmark_smoothing)
+        self.last_landmarks_3d: Optional[list[tuple[float, float, float]]] = None
+        self.last_world_landmarks: Optional[list[tuple[float, float, float]]] = None
 
         _check_gpu_runtime(require_gpu=require_gpu)
 
@@ -173,6 +174,10 @@ class OnnxHandTracker:
         self._hp_landmarks_name = next(
             o.name for o in hp_outs if o.shape[-1] == 63 and "3" not in o.name
         )
+        self._hp_world_name = next(
+            (o.name for o in hp_outs if o.shape[-1] == 63 and o.name != self._hp_landmarks_name),
+            None,
+        )
         # Prefer Identity_1 for confidence score (Identity_1 = score, Identity_2 = handedness)
         score_candidates = [o.name for o in hp_outs if list(o.shape) == [1, 1]]
         self._hp_conf_name = "Identity_1" if "Identity_1" in score_candidates else score_candidates[0]
@@ -180,7 +185,9 @@ class OnnxHandTracker:
         self._palm_input_size = np.array([192, 192], dtype=np.int32)
         self._hp_input_size = np.array([224, 224], dtype=np.int32)
         self._anchors = _generate_palm_anchors()
-        self._tracked_palm: Optional[np.ndarray] = None
+        self._tracked_palm: Optional[tuple[float, float, float, float]] = None
+        self._last_hand_anchor_xy: Optional[tuple[float, float]] = None
+        self._last_hand_anchor_t: float = 0.0
 
         providers = self._handpose_session.get_providers()
         self.provider_name = providers[0] if providers else "CPUExecutionProvider"
@@ -191,6 +198,12 @@ class OnnxHandTracker:
         """Accept Power Profile resize calls cleanly (ONNX graphs keep fixed native 192/224 shapes)."""
         self.inference_width = max(int(width), 96)
         self.inference_height = max(int(width if height is None else height), 96)
+
+    def set_landmark_smoothing(self, enabled: bool):
+        """Enable or disable 21-landmark One-Euro post-smoothing."""
+        self.enable_landmark_smoothing = bool(enabled)
+        self._landmark_smoother.set_enabled(self.enable_landmark_smoothing)
+        self._world_smoother.set_enabled(self.enable_landmark_smoothing)
 
     def _preprocess_palm(self, image_bgr: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         pad_bias = np.array([0.0, 0.0], dtype=np.float32)
@@ -214,7 +227,11 @@ class OnnxHandTracker:
         pad_bias_px = (pad_bias / max(ratio, 1e-6)).astype(np.int32)
         return blob, pad_bias_px
 
-    def _detect_palm(self, image_bgr: np.ndarray) -> Optional[np.ndarray]:
+    def _detect_palm(
+        self,
+        image_bgr: np.ndarray,
+        preferred_xy: Optional[tuple[float, float]] = None,
+    ) -> Optional[np.ndarray]:
         h, w, _ = image_bgr.shape
         blob, pad_bias = self._preprocess_palm(image_bgr)
         reg_out, cls_out = self._palm_session.run(
@@ -251,146 +268,160 @@ class OnnxHandTracker:
 
         keep_arr = np.asarray(keep_idx, dtype=np.int64).reshape(-1)
         best_local = keep_arr[int(np.argmax(cand_scores[keep_arr]))]
+        if len(keep_arr) > 1 and preferred_xy is not None:
+            centers = 0.5 * (xy1[keep_arr] + xy2[keep_arr])
+            sizes = np.maximum(xy2[keep_arr, 0] - xy1[keep_arr, 0], xy2[keep_arr, 1] - xy1[keep_arr, 1])
+            dists = np.hypot(centers[:, 0] - preferred_xy[0], centers[:, 1] - preferred_xy[1])
+            nearest_idx = int(np.argmin(dists))
+            max_match_dist = 2.5 * max(float(sizes[nearest_idx]), 40.0)
+            if float(dists[nearest_idx]) <= max_match_dist:
+                best_local = keep_arr[nearest_idx]
 
         best_box = np.concatenate([xy1[best_local], xy2[best_local]], axis=0)
         lm_delta = cand_reg[best_local, 4:18].reshape(7, 2) / self._palm_input_size
         best_landmarks = (lm_delta + cand_anchors[best_local]) * scale - pad_bias
         return np.r_[best_box, best_landmarks.reshape(-1), float(cand_scores[best_local])]
 
-    def _crop_and_pad_from_palm(
-        self, image: np.ndarray, palm_bbox: np.ndarray, for_rotation: bool = False
-    ) -> Optional[tuple[np.ndarray, np.ndarray, np.ndarray]]:
-        wh_palm = palm_bbox[1] - palm_bbox[0]
-        shift_vec = self.PALM_BOX_PRE_SHIFT_VECTOR if for_rotation else self.PALM_BOX_SHIFT_VECTOR
-        shifted = palm_bbox + shift_vec * wh_palm
+    @staticmethod
+    def _roi_from_palm(palm: np.ndarray) -> tuple[float, float, float, float]:
+        """Compute rotated square ROI `(cx, cy, box_size, rad)` from Stage 1 BlazePalm detection."""
+        x1, y1, x2, y2 = float(palm[0]), float(palm[1]), float(palm[2]), float(palm[3])
+        lms7 = palm[4:18].reshape(7, 2)
+        p1, p2 = lms7[0], lms7[2]
+        rad = float(np.pi / 2.0 - np.arctan2(-(p2[1] - p1[1]), p2[0] - p1[0]))
+        rad = rad - 2.0 * float(np.pi) * float(np.floor((rad + np.pi) / (2.0 * np.pi)))
+        long_side = max(x2 - x1, y2 - y1, 10.0)
+        cx0, cy0 = 0.5 * (x1 + x2), 0.5 * (y1 + y2)
+        shift = -0.5 * long_side
+        cx = cx0 - shift * float(np.sin(rad))
+        cy = cy0 + shift * float(np.cos(rad))
+        return float(cx), float(cy), float(long_side * 2.6), float(rad)
 
-        center = 0.5 * (shifted[0] + shifted[1])
-        enlarge = self.PALM_BOX_PRE_ENLARGE_FACTOR if for_rotation else self.PALM_BOX_ENLARGE_FACTOR
-        half_sz = 0.5 * (shifted[1] - shifted[0]) * enlarge
+    @staticmethod
+    def _roi_from_landmarks(landmarks_px: Sequence[Sequence[float]]) -> tuple[float, float, float, float]:
+        """Compute Google HandLandmarksToRect-style rotated square ROI from all 21 landmarks."""
+        pts = np.asarray(landmarks_px, dtype=np.float64)[:, :2]
+        p0 = pts[0]
+        p_knuckle = 0.5 * (0.5 * (pts[5] + pts[17]) + pts[9])
+        rad = float(np.pi / 2.0 - np.arctan2(-(p_knuckle[1] - p0[1]), p_knuckle[0] - p0[0]))
+        rad = rad - 2.0 * float(np.pi) * float(np.floor((rad + np.pi) / (2.0 * np.pi)))
+        c, s = float(np.cos(rad)), float(np.sin(rad))
+        rx = pts[:, 0] * c + pts[:, 1] * s
+        ry = -pts[:, 0] * s + pts[:, 1] * c
+        min_x, max_x = float(rx.min()), float(rx.max())
+        min_y, max_y = float(ry.min()), float(ry.max())
+        w_r, h_r = max_x - min_x, max_y - min_y
+        cx_r = 0.5 * (min_x + max_x)
+        cy_r = 0.5 * (min_y + max_y) - 0.1 * h_r
+        cx = cx_r * c - cy_r * s
+        cy = cx_r * s + cy_r * c
+        box_size = max(w_r, h_r, 10.0) * 1.65
+        return float(cx), float(cy), float(box_size), float(rad)
 
-        box = np.array([center - half_sz, center + half_sz], dtype=np.int32)
-        box[:, 0] = np.clip(box[:, 0], 0, image.shape[1])
-        box[:, 1] = np.clip(box[:, 1], 0, image.shape[0])
-
-        cropped = image[box[0, 1] : box[1, 1], box[0, 0] : box[1, 0], :]
-        if cropped.shape[0] < 2 or cropped.shape[1] < 2:
-            return None
-
-        if for_rotation:
-            side_len = int(np.ceil(np.linalg.norm(cropped.shape[:2])))
-        else:
-            side_len = int(max(cropped.shape[:2]))
-        if side_len < 2:
-            return None
-
-        pad_h = max(side_len - cropped.shape[0], 0)
-        pad_w = max(side_len - cropped.shape[1], 0)
-        left = pad_w // 2
-        top = pad_h // 2
-        padded = cv2.copyMakeBorder(
-            cropped, top, pad_h - top, left, pad_w - left, cv2.BORDER_CONSTANT, None, (0, 0, 0)
-        )
-        bias = box[0] - np.array([left, top], dtype=np.int32)
-        return padded, box, bias
-
-    def _estimate_handpose(
-        self, image_bgr: np.ndarray, palm: np.ndarray
-    ) -> Optional[list[tuple[float, float]]]:
-        palm_bbox = palm[0:4].reshape(2, 2).copy()
-        crop_res = self._crop_and_pad_from_palm(image_bgr, palm_bbox, for_rotation=True)
-        if crop_res is None:
-            return None
-        work_bgr, palm_bbox, pad_bias = crop_res
-        work_rgb = cv2.cvtColor(work_bgr, cv2.COLOR_BGR2RGB)
-
-        palm_bbox_local = palm_bbox.astype(np.float32) - pad_bias
-        palm_landmarks = palm[4:18].reshape(7, 2).astype(np.float32) - pad_bias
-
-        p1 = palm_landmarks[0]  # wrist (id 0)
-        p2 = palm_landmarks[2]  # middle MCP (id 9)
-        radians = np.pi / 2.0 - np.arctan2(-(p2[1] - p1[1]), p2[0] - p1[0])
-        radians = radians - 2.0 * np.pi * np.floor((radians + np.pi) / (2.0 * np.pi))
-        angle = float(np.rad2deg(radians))
-
-        center_palm = 0.5 * (palm_bbox_local[0] + palm_bbox_local[1])
-        rot_mat = cv2.getRotationMatrix2D((float(center_palm[0]), float(center_palm[1])), angle, 1.0)
-        rotated_img = cv2.warpAffine(work_rgb, rot_mat, (work_rgb.shape[1], work_rgb.shape[0]))
-
-        homog = np.c_[palm_landmarks, np.ones(palm_landmarks.shape[0], dtype=np.float32)]
-        rot_palm_lms = np.vstack([homog @ rot_mat[0], homog @ rot_mat[1]])  # shape (2, 7)
-        rot_palm_bbox = np.array(
-            [np.amin(rot_palm_lms, axis=1), np.amax(rot_palm_lms, axis=1)],
+    def _estimate_handpose_roi(
+        self, image_bgr: np.ndarray, roi: tuple[float, float, float, float]
+    ) -> Optional[tuple[list[tuple[float, float, float]], Optional[list[tuple[float, float, float]]]]]:
+        cx, cy, box_size, rad = roi
+        hp_size = float(self._hp_input_size[0])
+        half = 0.5 * hp_size
+        s = hp_size / max(box_size, 1.0)
+        c0, s0 = float(np.cos(rad)), float(np.sin(rad))
+        c_s, sn_s = c0 * s, s0 * s
+        M = np.array(
+            [[c_s, sn_s, half - c_s * cx - sn_s * cy], [-sn_s, c_s, half + sn_s * cx - c_s * cy]],
             dtype=np.float32,
         )
+        crop_bgr = cv2.warpAffine(
+            image_bgr,
+            M,
+            (int(hp_size), int(hp_size)),
+            flags=cv2.INTER_LINEAR,
+            borderMode=cv2.BORDER_CONSTANT,
+            borderValue=(0, 0, 0),
+        )
+        crop_rgb = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2RGB)
+        blob = (crop_rgb.astype(np.float32) * (1.0 / 255.0))[np.newaxis, :, :, :]
 
-        crop2_res = self._crop_and_pad_from_palm(rotated_img, rot_palm_bbox, for_rotation=False)
-        if crop2_res is None:
-            return None
-        hand_crop, rot_palm_bbox, _ = crop2_res
-
-        blob = cv2.resize(
-            hand_crop, (int(self._hp_input_size[0]), int(self._hp_input_size[1])), interpolation=cv2.INTER_AREA
-        ).astype(np.float32)
-        blob = (blob * (1.0 / 255.0))[np.newaxis, :, :, :]
-
-        landmarks_out, conf_out = self._handpose_session.run(
-            [self._hp_landmarks_name, self._hp_conf_name],
+        run_names = [self._hp_landmarks_name, self._hp_conf_name]
+        if self._hp_world_name is not None:
+            run_names.append(self._hp_world_name)
+        outs = self._handpose_session.run(
+            run_names,
             {self._handpose_input_name: blob},
         )
+        landmarks_out, conf_out = outs[0], outs[1]
+        world_out = outs[2] if len(outs) > 2 else None
         conf = float(conf_out[0][0])
         if conf < self.min_tracking_confidence:
             return None
 
-        landmarks = landmarks_out[0].reshape(21, 3).astype(np.float32)
-        wh_rot_palm = rot_palm_bbox[1] - rot_palm_bbox[0]
-        scale_factor = float(np.max(wh_rot_palm / self._hp_input_size))
-        landmarks[:, :2] = (landmarks[:, :2] - self._hp_input_size * 0.5) * scale_factor
+        landmarks = landmarks_out[0].reshape(21, 3).astype(np.float64)
+        inv_s = box_size / hp_size
+        dx_c = (landmarks[:, 0] - half) * inv_s
+        dy_c = (landmarks[:, 1] - half) * inv_s
+        x_img = c0 * dx_c - s0 * dy_c + cx
+        y_img = s0 * dx_c + c0 * dy_c + cy
+        z_px = landmarks[:, 2] * inv_s
 
-        coords_rot = cv2.getRotationMatrix2D((0.0, 0.0), angle, 1.0)
-        rot_xy = landmarks[:, :2] @ coords_rot[:, :2]
-
-        rot_comp = np.array([[rot_mat[0, 0], rot_mat[1, 0]], [rot_mat[0, 1], rot_mat[1, 1]]], dtype=np.float64)
-        trans_comp = np.array([rot_mat[0, 2], rot_mat[1, 2]], dtype=np.float64)
-        inv_trans = np.array([-(rot_comp[0] @ trans_comp), -(rot_comp[1] @ trans_comp)], dtype=np.float64)
-        inv_rot = np.c_[rot_comp, inv_trans]
-
-        center = np.append(0.5 * (rot_palm_bbox[0] + rot_palm_bbox[1]), 1.0)
-        orig_center = np.array([center @ inv_rot[0], center @ inv_rot[1]], dtype=np.float32)
-        xy = rot_xy + orig_center + pad_bias
-
-        return [(float(pt[0]), float(pt[1])) for pt in xy]
-
-    @staticmethod
-    def _palm_from_landmarks(landmarks_px: list[tuple[float, float]]) -> np.ndarray:
-        pts = np.asarray([landmarks_px[i] for i in PALM_LANDMARK_IDS], dtype=np.float32)
-        xy1 = np.amin(pts, axis=0)
-        xy2 = np.amax(pts, axis=0)
-        return np.r_[xy1, xy2, pts.reshape(-1), 1.0]
+        raw_3d = [(float(x_img[i]), float(y_img[i]), float(z_px[i])) for i in range(21)]
+        raw_world: Optional[list[tuple[float, float, float]]] = None
+        if world_out is not None:
+            world = world_out[0].reshape(21, 3).astype(np.float64)
+            wx = c0 * world[:, 0] - s0 * world[:, 1]
+            wy = s0 * world[:, 0] + c0 * world[:, 1]
+            raw_world = [(float(wx[i]), float(wy[i]), float(world[i, 2])) for i in range(21)]
+        return raw_3d, raw_world
 
     def detect(self, frame_bgr: np.ndarray, draw: bool = True) -> tuple[Optional[list[tuple[float, float]]], np.ndarray]:
         """
         Detect 21 hand landmarks on `frame_bgr` using GPU ONNX sessions.
-        Uses temporal palm tracking when a hand was detected in the previous frame
+        Uses temporal 21-landmark ROI tracking when a hand was detected in the previous frame
         to avoid running Stage 1 BlazePalm every frame.
+        Also populates `self.last_landmarks_3d` and `self.last_world_landmarks`.
         """
-        landmarks_px: Optional[list[tuple[float, float]]] = None
+        est: Optional[tuple[list[tuple[float, float, float]], Optional[list[tuple[float, float, float]]]]] = None
 
         if self._tracked_palm is not None:
-            landmarks_px = self._estimate_handpose(frame_bgr, self._tracked_palm)
-            if landmarks_px is None:
+            est = self._estimate_handpose_roi(frame_bgr, self._tracked_palm)
+            if est is None:
                 self._tracked_palm = None
 
-        if landmarks_px is None:
-            palm = self._detect_palm(frame_bgr)
+        if est is None:
+            now_t = time.monotonic()
+            preferred_xy = (
+                self._last_hand_anchor_xy
+                if self._last_hand_anchor_xy is not None and (now_t - self._last_hand_anchor_t) <= 0.6
+                else None
+            )
+            palm = self._detect_palm(frame_bgr, preferred_xy=preferred_xy)
             if palm is not None:
-                landmarks_px = self._estimate_handpose(frame_bgr, palm)
+                est = self._estimate_handpose_roi(frame_bgr, self._roi_from_palm(palm))
 
-        if landmarks_px is not None:
-            self._tracked_palm = self._palm_from_landmarks(landmarks_px)
+        landmarks_px: Optional[list[tuple[float, float]]] = None
+        if est is not None:
+            raw_3d, raw_world = est
+            # Keep next-frame crop tracking driven by unsmoothed raw 21-landmark ROI for zero crop lag
+            self._tracked_palm = self._roi_from_landmarks(raw_3d)
+            self._last_hand_anchor_xy = (
+                0.5 * (raw_3d[5][0] + raw_3d[9][0]),
+                0.5 * (raw_3d[5][1] + raw_3d[9][1]),
+            )
+            self._last_hand_anchor_t = time.monotonic()
+            smoothed_3d = self._landmark_smoother.update(raw_3d)
+            self.last_landmarks_3d = [(float(pt[0]), float(pt[1]), float(pt[2])) for pt in smoothed_3d]
+            landmarks_px = [(pt[0], pt[1]) for pt in self.last_landmarks_3d]
+            if raw_world is not None:
+                smoothed_world = self._world_smoother.update(raw_world)
+                self.last_world_landmarks = [(float(pt[0]), float(pt[1]), float(pt[2])) for pt in smoothed_world]
+            else:
+                self._world_smoother.reset()
+                self.last_world_landmarks = None
             if draw:
                 self.draw_skeleton(frame_bgr, landmarks_px)
         else:
             self._tracked_palm = None
+            self.last_landmarks_3d = None
+            self.last_world_landmarks = None
 
         return landmarks_px, frame_bgr
 
@@ -401,5 +432,10 @@ class OnnxHandTracker:
 
     def close(self):
         self._tracked_palm = None
+        self._last_hand_anchor_xy = None
+        self._landmark_smoother.reset()
+        self._world_smoother.reset()
+        self.last_landmarks_3d = None
+        self.last_world_landmarks = None
         self._palm_session = None
         self._handpose_session = None

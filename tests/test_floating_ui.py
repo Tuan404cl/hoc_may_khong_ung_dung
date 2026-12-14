@@ -261,6 +261,12 @@ def test_floating_ui_eco_preview_off_and_widget_dirty_cache(monkeypatch):
     ui.var_palm_blend.set(True)
     ui.var_comfort_roi.set(True)
     ui._on_toggle_ergo_options()
+    ui.var_lm_smooth.set(False)
+    ui.var_depth_guard.set(False)
+    ui._on_toggle_postproc()
+    assert ui._enable_landmark_smoothing is False
+    assert ui.app.enable_landmark_smoothing is False
+    assert ui.app.controller.enable_depth_guard is False
 
     class _SpyWidget:
         def __init__(self):

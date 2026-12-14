@@ -16,6 +16,11 @@ from src.config import (
     ONE_EURO_MIN_CUTOFF,
     ONE_EURO_BETA,
     ONE_EURO_D_CUTOFF,
+    LANDMARK_ONE_EURO_MIN_CUTOFF,
+    LANDMARK_ONE_EURO_BETA,
+    LANDMARK_ONE_EURO_D_CUTOFF,
+    LANDMARK_SMOOTH_MAX_GAP_SEC,
+    LANDMARK_SMOOTH_SNAP_JUMP_RATIO,
 )
 
 
@@ -199,6 +204,115 @@ class OneEuroCursorSmoother:
         else:
             self._dz_still_since = None
         return sx, sy
+
+
+class LandmarkOneEuroSmoother:
+    """
+    Vectorized, palm-scale-invariant One-Euro Filter for all 21 hand landmarks (2D or 3D).
+    - Normalizes velocity by `palm_ref = ||LM9 - LM0||` so both pixel-space (~90 px) and
+      metric world-space (~0.095 m) landmarks use identical cutoff tuning.
+    - Auto-resets on tracking gaps (`> max_gap_sec`), dimension changes, or sudden hand jumps
+      (`> snap_jump_ratio * palm_ref`) so fast re-entries never lag behind.
+    """
+
+    def __init__(
+        self,
+        min_cutoff: float = LANDMARK_ONE_EURO_MIN_CUTOFF,
+        beta: float = LANDMARK_ONE_EURO_BETA,
+        d_cutoff: float = LANDMARK_ONE_EURO_D_CUTOFF,
+        max_gap_sec: float = LANDMARK_SMOOTH_MAX_GAP_SEC,
+        snap_jump_ratio: float = LANDMARK_SMOOTH_SNAP_JUMP_RATIO,
+        enabled: bool = True,
+        time_fn: Callable[[], float] = time.monotonic,
+    ):
+        self.min_cutoff = float(min_cutoff)
+        self.beta = float(beta)
+        self.d_cutoff = float(d_cutoff)
+        self.max_gap_sec = max(float(max_gap_sec), 1e-3)
+        self.snap_jump_ratio = max(float(snap_jump_ratio), 0.5)
+        self.enabled = bool(enabled)
+        self.time_fn = time_fn
+        self._prev_raw: Optional[np.ndarray] = None
+        self._prev_filt: Optional[np.ndarray] = None
+        self._prev_edv: Optional[np.ndarray] = None
+        self._last_t: Optional[float] = None
+
+    def reset(self):
+        self._prev_raw = None
+        self._prev_filt = None
+        self._prev_edv = None
+        self._last_t = None
+
+    def set_enabled(self, enabled: bool):
+        new_val = bool(enabled)
+        if new_val != self.enabled:
+            self.enabled = new_val
+            self.reset()
+
+    @staticmethod
+    def _alpha_scalar(cutoff: float, dt: float) -> float:
+        tau = 1.0 / max(2.0 * math.pi * cutoff, 1e-6)
+        return 1.0 / (1.0 + tau / max(dt, 1e-4))
+
+    def update(
+        self,
+        landmarks: Sequence[Sequence[float]],
+        now: Optional[float] = None,
+    ) -> list[tuple[float, ...]]:
+        if not self.enabled:
+            return [tuple(float(v) for v in pt) for pt in landmarks]
+
+        arr = np.asarray(landmarks, dtype=np.float64)
+        if arr.ndim != 2 or arr.shape[0] != 21 or arr.shape[1] < 2:
+            raise ValueError(f"Expected (21, D>=2) landmarks array, got {arr.shape}")
+
+        t = float(self.time_fn()) if now is None else float(now)
+        palm_ref = max(
+            float(np.linalg.norm(arr[9] - arr[0])),
+            float(np.linalg.norm(arr[5] - arr[17])),
+            1e-4,
+        )
+
+        need_reset = (
+            self._prev_raw is None
+            or self._prev_filt is None
+            or self._prev_edv is None
+            or self._last_t is None
+            or self._prev_raw.shape != arr.shape
+        )
+        if not need_reset:
+            dt_gap = t - self._last_t
+            cur_knuckle = 0.5 * (arr[5] + arr[9])
+            prev_knuckle = 0.5 * (self._prev_raw[5] + self._prev_raw[9])
+            jump_dist = float(np.linalg.norm(cur_knuckle - prev_knuckle))
+            if dt_gap > self.max_gap_sec or jump_dist > (self.snap_jump_ratio * palm_ref):
+                need_reset = True
+
+        if need_reset:
+            self._prev_raw = arr.copy()
+            self._prev_filt = arr.copy()
+            self._prev_edv = np.zeros_like(arr)
+            self._last_t = t
+            return [tuple(float(v) for v in row) for row in arr]
+
+        dt = max(t - self._last_t, 1e-3)
+        self._last_t = t
+
+        dv = (arr - self._prev_raw) / dt
+        self._prev_raw = arr.copy()
+
+        a_d = self._alpha_scalar(self.d_cutoff, dt)
+        edv = a_d * dv + (1.0 - a_d) * self._prev_edv
+        self._prev_edv = edv
+
+        speed_norm = np.linalg.norm(edv, axis=1) / palm_ref
+        fc = self.min_cutoff + self.beta * speed_norm
+        tau = 1.0 / np.maximum(2.0 * math.pi * fc, 1e-6)
+        a_pos = (1.0 / (1.0 + tau / dt))[:, np.newaxis]
+
+        filt = a_pos * arr + (1.0 - a_pos) * self._prev_filt
+        self._prev_filt = filt
+        return [tuple(float(v) for v in row) for row in filt]
 
 
 class RelativeTrackpadMapper:

@@ -21,6 +21,7 @@ import numpy as np
 from src.config import (
     CAMERA_WIDTH,
     CAMERA_HEIGHT,
+    DEFAULT_LANDMARK_SMOOTHING,
     DEFAULT_TRACKER_BACKEND,
     MODELS_DIR,
     MAX_NUM_HANDS,
@@ -28,6 +29,7 @@ from src.config import (
     MIN_TRACKING_CONFIDENCE,
     TARGET_FPS,
 )
+from src.smoothing import LandmarkOneEuroSmoother
 
 HAND_LANDMARKER_TASK_URL = (
     "https://storage.googleapis.com/mediapipe-models/hand_landmarker/"
@@ -190,10 +192,16 @@ class MediaPipeHandTracker:
         min_tracking_confidence: float = MIN_TRACKING_CONFIDENCE,
         inference_width: int = 256,
         inference_height: int = 256,
+        enable_landmark_smoothing: bool = DEFAULT_LANDMARK_SMOOTHING,
     ):
         self.inference_width = inference_width
         self.inference_height = inference_height
         self.active_backend: str = "cpu (MediaPipe)"
+        self.enable_landmark_smoothing = bool(enable_landmark_smoothing)
+        self._landmark_smoother = LandmarkOneEuroSmoother(enabled=self.enable_landmark_smoothing)
+        self._world_smoother = LandmarkOneEuroSmoother(enabled=self.enable_landmark_smoothing)
+        self.last_landmarks_3d: Optional[list[tuple[float, float, float]]] = None
+        self.last_world_landmarks: Optional[list[tuple[float, float, float]]] = None
         self._use_legacy = hasattr(mp, "solutions") and hasattr(mp.solutions, "hands")
         self._legacy_hands = None
         self._task_landmarker = None
@@ -236,6 +244,19 @@ class MediaPipeHandTracker:
         self.inference_width = max(int(width), 96)
         self.inference_height = max(int(width if height is None else height), 96)
 
+    def _compute_inference_dims(self, w: int, h: int) -> tuple[int, int]:
+        """Compute aspect-ratio-preserving downscale size so 4:3/16:9 hands are never squashed."""
+        scale = min(1.0, max(self.inference_width / max(w, 1), self.inference_height / max(h, 1)))
+        if scale >= 0.999:
+            return w, h
+        return max(int(round(w * scale)), 96), max(int(round(h * scale)), 96)
+
+    def set_landmark_smoothing(self, enabled: bool):
+        """Enable or disable 21-landmark One-Euro post-smoothing."""
+        self.enable_landmark_smoothing = bool(enabled)
+        self._landmark_smoother.set_enabled(self.enable_landmark_smoothing)
+        self._world_smoother.set_enabled(self.enable_landmark_smoothing)
+
     def _next_timestamp_ms(self) -> int:
         now_ms = int(time.perf_counter() * 1000)
         if now_ms <= self._last_timestamp_ms:
@@ -247,28 +268,63 @@ class MediaPipeHandTracker:
         """
         Detect hand on a BGR frame using fast VIDEO tracking mode.
         Returns (landmarks_px, frame_bgr) where landmarks_px is a list of 21 (x, y) pixel tuples in frame_bgr coordinates.
+        Also populates `self.last_landmarks_3d` and `self.last_world_landmarks`.
         """
         h, w, _ = frame_bgr.shape
-        small_bgr = cv2.resize(
-            frame_bgr,
-            (self.inference_width, self.inference_height),
-            interpolation=cv2.INTER_LINEAR,
-        )
-        rgb = cv2.cvtColor(small_bgr, cv2.COLOR_BGR2RGB)
-        landmarks_px: Optional[list[tuple[float, float]]] = None
+        rw, rh = self._compute_inference_dims(w, h)
+        if (rw, rh) != (w, h):
+            work_bgr = cv2.resize(frame_bgr, (rw, rh), interpolation=cv2.INTER_LINEAR)
+        else:
+            work_bgr = frame_bgr
+        rgb = cv2.cvtColor(work_bgr, cv2.COLOR_BGR2RGB)
+        raw_3d: Optional[list[tuple[float, float, float]]] = None
+        raw_world: Optional[list[tuple[float, float, float]]] = None
 
         if self._use_legacy and self._legacy_hands is not None:
             result = self._legacy_hands.process(rgb)
             if result.multi_hand_landmarks:
                 hand_lms = result.multi_hand_landmarks[0]
-                landmarks_px = [(lm.x * w, lm.y * h) for lm in hand_lms.landmark]
+                raw_3d = [
+                    (float(lm.x * w), float(lm.y * h), float(getattr(lm, "z", 0.0) * w))
+                    for lm in hand_lms.landmark
+                ]
+                world_list = getattr(result, "multi_hand_world_landmarks", None)
+                if world_list:
+                    raw_world = [
+                        (float(wlm.x), float(wlm.y), float(wlm.z))
+                        for wlm in world_list[0].landmark
+                    ]
         elif self._task_landmarker is not None:
             mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
             ts_ms = self._next_timestamp_ms()
             result = self._task_landmarker.detect_for_video(mp_image, ts_ms)
             if result.hand_landmarks:
                 hand_lms = result.hand_landmarks[0]
-                landmarks_px = [(lm.x * w, lm.y * h) for lm in hand_lms]
+                raw_3d = [
+                    (float(lm.x * w), float(lm.y * h), float(getattr(lm, "z", 0.0) * w))
+                    for lm in hand_lms
+                ]
+                world_list = getattr(result, "hand_world_landmarks", None)
+                if world_list:
+                    raw_world = [
+                        (float(wlm.x), float(wlm.y), float(wlm.z))
+                        for wlm in world_list[0]
+                    ]
+
+        landmarks_px: Optional[list[tuple[float, float]]] = None
+        if raw_3d is not None:
+            smoothed_3d = self._landmark_smoother.update(raw_3d)
+            self.last_landmarks_3d = [(float(pt[0]), float(pt[1]), float(pt[2])) for pt in smoothed_3d]
+            landmarks_px = [(pt[0], pt[1]) for pt in self.last_landmarks_3d]
+            if raw_world is not None:
+                smoothed_world = self._world_smoother.update(raw_world)
+                self.last_world_landmarks = [(float(pt[0]), float(pt[1]), float(pt[2])) for pt in smoothed_world]
+            else:
+                self._world_smoother.reset()
+                self.last_world_landmarks = None
+        else:
+            self.last_landmarks_3d = None
+            self.last_world_landmarks = None
 
         if draw and landmarks_px is not None:
             self.draw_skeleton(frame_bgr, landmarks_px)
@@ -290,6 +346,10 @@ class MediaPipeHandTracker:
             cv2.circle(frame_bgr, (int(px), int(py)), radius, color, -1, cv2.LINE_AA)
 
     def close(self):
+        self._landmark_smoother.reset()
+        self._world_smoother.reset()
+        self.last_landmarks_3d = None
+        self.last_world_landmarks = None
         if self._legacy_hands is not None:
             self._legacy_hands.close()
         if self._task_landmarker is not None:
@@ -303,6 +363,7 @@ def create_hand_tracker(
     min_tracking_confidence: float = MIN_TRACKING_CONFIDENCE,
     inference_width: int = 256,
     inference_height: int = 256,
+    enable_landmark_smoothing: bool = DEFAULT_LANDMARK_SMOOTHING,
 ):
     """Instantiate either GPU OnnxHandTracker or CPU MediaPipeHandTracker with safe fallback."""
     b = str(backend or DEFAULT_TRACKER_BACKEND).lower()
@@ -318,6 +379,7 @@ def create_hand_tracker(
                 inference_width=inference_width,
                 inference_height=inference_height,
                 require_gpu=True,
+                enable_landmark_smoothing=enable_landmark_smoothing,
             )
             print(f"[Tracker] Using {tracker.active_backend}")
             return tracker
@@ -331,6 +393,7 @@ def create_hand_tracker(
         min_tracking_confidence=min_tracking_confidence,
         inference_width=inference_width,
         inference_height=inference_height,
+        enable_landmark_smoothing=enable_landmark_smoothing,
     )
     if fallback_reason is not None:
         cpu_tracker.fallback_reason = fallback_reason

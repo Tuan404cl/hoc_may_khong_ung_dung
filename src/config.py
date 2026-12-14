@@ -17,8 +17,8 @@ CAMERA_WIDTH: int = 640
 CAMERA_HEIGHT: int = 480
 TARGET_FPS: int = 30
 MAX_NUM_HANDS: int = 1
-MIN_DETECTION_CONFIDENCE: float = 0.75
-MIN_TRACKING_CONFIDENCE: float = 0.75
+MIN_DETECTION_CONFIDENCE: float = 0.60
+MIN_TRACKING_CONFIDENCE: float = 0.50
 
 # Paper Section III-C, III-D, III-E & IV-E tuned parameters
 SMOOTHING_ALPHA: float = 8.0            # Eq. (4): Exponential moving average factor alpha = 8
@@ -125,6 +125,19 @@ DEFAULT_COMFORT_ROI: bool = False
 COMFORT_ROI_Y_TOP: float = 0.22
 COMFORT_ROI_Y_BOTTOM: float = 0.88
 DEFAULT_RELATIVE_GAIN: float = 2.0
+
+# Post-Processing: 21-Landmark One-Euro Smoothing & 3D Depth Guard (Item 2)
+DEFAULT_LANDMARK_SMOOTHING: bool = True
+LANDMARK_ONE_EURO_MIN_CUTOFF: float = 1.5
+LANDMARK_ONE_EURO_BETA: float = 4.0
+LANDMARK_ONE_EURO_D_CUTOFF: float = 1.0
+LANDMARK_SMOOTH_MAX_GAP_SEC: float = 0.35
+LANDMARK_SMOOTH_SNAP_JUMP_RATIO: float = 2.5
+DEFAULT_ENABLE_DEPTH_GUARD: bool = True
+PINCH_INDEX_3D_MAX_RATIO: float = 0.55
+PINCH_MIDDLE_3D_MAX_RATIO: float = 0.58
+PINCH_3D_MAX_Z_RATIO: float = 0.42
+PINCH_APPROACH_3D_RATIO: float = 0.58
 
 # Progressive Anchored Rate-Control (Zoom L / Volume / Brightness)
 PROGRESSIVE_DEAD_NORM: float = 0.22
