@@ -17,6 +17,7 @@ os.environ.setdefault("GLOG_minloglevel", "2")
 os.environ.setdefault("ABSL_MIN_LOG_LEVEL", "2")
 
 import argparse
+import sys
 import time
 from pathlib import Path
 import cv2
@@ -323,6 +324,15 @@ class TouchlessVirtualMouseApp:
             height=CAMERA_HEIGHT,
             target_fps=int(prof["camera_fps"]),
         )
+        if not cap.isOpened():
+            print(
+                f"[LOI] Khong tim thay Webcam (camera={self.camera_index}) hoac thieu driver Camera.",
+                flush=True,
+            )
+            self.controller.close()
+            tracker.close()
+            cap.stop()
+            return False
 
         prev_time = time.perf_counter()
         last_hand_seen = prev_time
@@ -391,6 +401,7 @@ class TouchlessVirtualMouseApp:
         tracker.close()
         cap.stop()
         cv2.destroyAllWindows()
+        return True
 
 
 def generate_demo_preview_image(output_path: Path = RESULTS_DIR / "demo_hud_preview.png"):
@@ -502,7 +513,7 @@ if __name__ == "__main__":
             persist_settings=True,
         )
         if args.classic_cv:
-            app.run_webcam()
+            sys.exit(0 if app.run_webcam() else 1)
         else:
             from src.floating_ui import FloatingDebugOverlayUI
             ui = FloatingDebugOverlayUI(app)

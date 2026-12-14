@@ -461,6 +461,8 @@ class VirtualMouseController:
         self._pending_brightness: Optional[int] = None
         self._brightness_stop: bool = False
         self._brightness_thread: Optional[threading.Thread] = None
+        self._brightness_fail_count: int = 0
+        self._brightness_supported: bool = True
 
         self._pyautogui = None
         self._sbc = None
@@ -498,6 +500,8 @@ class VirtualMouseController:
                     w, h = self._pyautogui.size()
                     if w > 0 and h > 0:
                         self.screen_width, self.screen_height = int(w), int(h)
+                        self.relative_mapper.screen_width = self.screen_width
+                        self.relative_mapper.screen_height = self.screen_height
                 except Exception:
                     pass
 
@@ -1289,42 +1293,64 @@ class VirtualMouseController:
         if not self.dry_run:
             self._ensure_os_backends()
             if self._win32_set_cursor_pos is not None:
-                self._win32_set_cursor_pos(int(x), int(y))
-            elif self._pyautogui is not None:
-                self._pyautogui.moveTo(x, y)
+                try:
+                    self._win32_set_cursor_pos(int(x), int(y))
+                    return
+                except Exception:
+                    pass
+            if self._pyautogui is not None:
+                try:
+                    self._pyautogui.moveTo(x, y)
+                except Exception:
+                    pass
 
     def _os_click(self, button: str = "left"):
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                if button == "right":
-                    self._pyautogui.rightClick()
-                else:
-                    self._pyautogui.click()
+                try:
+                    if button == "right":
+                        self._pyautogui.rightClick()
+                    else:
+                        self._pyautogui.click()
+                except Exception:
+                    pass
 
     def _os_double_click(self):
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                self._pyautogui.doubleClick()
+                try:
+                    self._pyautogui.doubleClick()
+                except Exception:
+                    pass
 
     def _os_mouse_down(self):
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                self._pyautogui.mouseDown()
+                try:
+                    self._pyautogui.mouseDown()
+                except Exception:
+                    pass
 
     def _os_mouse_up(self):
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                self._pyautogui.mouseUp()
+                try:
+                    self._pyautogui.mouseUp()
+                except Exception:
+                    pass
 
     def _os_scroll_vertical(self, amount: int):
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                self._pyautogui.scroll(amount)
+                try:
+                    self._pyautogui.scroll(amount)
+                except Exception:
+                    pass
 
     def _os_scroll_horizontal(self, amount: int):
         if not self.dry_run:
@@ -1339,16 +1365,22 @@ class VirtualMouseController:
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                self._pyautogui.press(key)
+                try:
+                    self._pyautogui.press(key)
+                except Exception:
+                    pass
 
     def _os_hotkey(self, *keys: str):
         if not self.dry_run:
             self._ensure_os_backends()
             if self._pyautogui is not None:
-                self._pyautogui.hotkey(*keys)
+                try:
+                    self._pyautogui.hotkey(*keys)
+                except Exception:
+                    pass
 
     def _ensure_brightness_worker(self):
-        if self._brightness_stop or self.dry_run or self._sbc is None:
+        if self._brightness_stop or self.dry_run or self._sbc is None or not self._brightness_supported:
             return
         if self._brightness_thread is not None and self._brightness_thread.is_alive():
             return
@@ -1365,13 +1397,21 @@ class VirtualMouseController:
                 with self._brightness_lock:
                     val = self._pending_brightness
                     self._pending_brightness = None
-                if val is None:
+                if val is None or not self._brightness_supported:
                     break
                 if self._sbc is not None and not self.dry_run:
                     try:
                         self._sbc.set_brightness(int(val))
-                    except Exception:
-                        pass
+                        self._brightness_fail_count = 0
+                    except Exception as exc:
+                        self._brightness_fail_count += 1
+                        if self._brightness_fail_count >= 3:
+                            self._brightness_supported = False
+                            print(
+                                f"[Brightness] Man hinh/driver khong ho tro WMI/DDC-CI ({exc}); "
+                                "tam tat dieu chinh do sang OS."
+                            )
+                            break
 
     def close(self):
         """Shut down background OS worker threads cleanly."""
@@ -1383,7 +1423,7 @@ class VirtualMouseController:
 
     def _os_adjust_brightness(self, delta: int):
         self.current_brightness = int(np.clip(self.current_brightness + delta, 10, 100))
-        if not self.dry_run:
+        if not self.dry_run and self._brightness_supported:
             self._ensure_os_backends()
             if self._sbc is not None:
                 self._ensure_brightness_worker()

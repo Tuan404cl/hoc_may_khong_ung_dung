@@ -82,6 +82,18 @@ def _generate_palm_anchors() -> np.ndarray:
     return np.asarray(anchors, dtype=np.float32)
 
 
+def _check_gpu_runtime(require_gpu: bool = True):
+    """Fail fast before downloading ONNX models if onnxruntime or GPU EP is absent."""
+    import onnxruntime as ort
+
+    available = set(ort.get_available_providers())
+    if require_gpu and not any(p in available for p in ("CUDAExecutionProvider", "DmlExecutionProvider")):
+        raise RuntimeError(
+            f"No GPU ExecutionProvider available (found: {sorted(available)}). "
+            "Install onnxruntime-directml or onnxruntime-gpu."
+        )
+
+
 def _create_ort_session(model_path: Path, require_gpu: bool = True):
     import onnxruntime as ort
 
@@ -138,6 +150,8 @@ class OnnxHandTracker:
         self.min_tracking_confidence = float(min_tracking_confidence)
         self.inference_width = max(int(inference_width), 96)
         self.inference_height = max(int(inference_height), 96)
+
+        _check_gpu_runtime(require_gpu=require_gpu)
 
         palm_p, handpose_p = ensure_onnx_hand_models(
             palm_path=palm_model_path or PALM_DET_ONNX_PATH,

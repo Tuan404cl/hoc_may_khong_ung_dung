@@ -1,8 +1,8 @@
 {
-  "model_key": "knn",
+  "model_key": "lr",
   "interaction_profile": "full",
-  "power_profile": "performance",
-  "tracker_backend": "gpu",
+  "power_profile": "balanced",
+  "tracker_backend": "cpu",
   "cursor_mode": "absolute",
   "deadzone_px": 5.0,
   "enable_palm_blend": false,
@@ -19,5 +19,5 @@
   "enable_pinch_guard": true,
   "enable_live_arena": false,
   "show_camera_preview": true,
-  "window_opacity": 0.99
+  "window_opacity": 1.0
 }

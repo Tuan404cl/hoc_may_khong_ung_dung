@@ -441,11 +441,14 @@ class BaseGestureModelModule(ABC):
         X_scaled = self.scaler.fit_transform(X)
         self.model = self.build_estimator()
         self.model.fit(X_scaled, y)
-        self.model_dir.mkdir(parents=True, exist_ok=True)
-        with open(self.model_path, "wb") as f:
-            pickle.dump(self.model, f)
-        with open(self.scaler_path, "wb") as f:
-            pickle.dump(self.scaler, f)
+        try:
+            self.model_dir.mkdir(parents=True, exist_ok=True)
+            with open(self.model_path, "wb") as f:
+                pickle.dump(self.model, f)
+            with open(self.scaler_path, "wb") as f:
+                pickle.dump(self.scaler, f)
+        except OSError as exc:
+            print(f"[Model] Khong ghi duoc cache '{self.model_key}' ({exc}); giu trong RAM.")
         return True
 
     def load_trained(self):

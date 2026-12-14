@@ -84,10 +84,14 @@ class ThreadedCameraCapture:
         self._ok: bool = False
         self._running: bool = False
         self._thread: Optional[threading.Thread] = None
+        self.camera_error: Optional[str] = None
         self.start()
 
     def start(self):
         self.stop()
+        self.camera_error = None
+        self._ok = False
+        self._latest_frame = None
         if sys.platform == "win32":
             self.cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
             if not self.cap.isOpened():
@@ -95,11 +99,31 @@ class ThreadedCameraCapture:
                 self.cap = cv2.VideoCapture(self.camera_index)
         else:
             self.cap = cv2.VideoCapture(self.camera_index)
-        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
-        self.cap.set(cv2.CAP_PROP_FPS, self.target_fps)
-        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+        if self.cap is None or not self.cap.isOpened():
+            if self.cap is not None:
+                try:
+                    self.cap.release()
+                except Exception:
+                    pass
+                self.cap = None
+            self.camera_error = (
+                f"Khong mo duoc webcam (index={self.camera_index}). "
+                "Kiem tra ket noi camera hoac driver UVC."
+            )
+            return
+
+        for prop, val in (
+            (cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG")),
+            (cv2.CAP_PROP_FRAME_WIDTH, self.width),
+            (cv2.CAP_PROP_FRAME_HEIGHT, self.height),
+            (cv2.CAP_PROP_FPS, self.target_fps),
+            (cv2.CAP_PROP_BUFFERSIZE, 1),
+        ):
+            try:
+                self.cap.set(prop, val)
+            except Exception:
+                pass
 
         self._running = True
         self._thread = threading.Thread(target=self._reader_loop, daemon=True)
@@ -188,7 +212,15 @@ class MediaPipeHandTracker:
             from mediapipe.tasks.python import vision as mp_vision
 
             model_path = ensure_hand_landmarker_model()
-            base_options = mp_python.BaseOptions(model_asset_path=str(model_path))
+            # Load bytes directly via model_asset_buffer so Windows Unicode/non-ASCII paths never fail
+            model_bytes = Path(model_path).read_bytes()
+            base_kwargs = {"model_asset_buffer": model_bytes}
+            if hasattr(mp_python.BaseOptions, "Delegate") and hasattr(mp_python.BaseOptions.Delegate, "CPU"):
+                base_kwargs["delegate"] = mp_python.BaseOptions.Delegate.CPU
+            try:
+                base_options = mp_python.BaseOptions(**base_kwargs)
+            except TypeError:
+                base_options = mp_python.BaseOptions(model_asset_buffer=model_bytes)
             options = mp_vision.HandLandmarkerOptions(
                 base_options=base_options,
                 running_mode=mp_vision.RunningMode.VIDEO,
@@ -274,6 +306,7 @@ def create_hand_tracker(
 ):
     """Instantiate either GPU OnnxHandTracker or CPU MediaPipeHandTracker with safe fallback."""
     b = str(backend or DEFAULT_TRACKER_BACKEND).lower()
+    fallback_reason: Optional[str] = None
     if b in ("gpu", "auto"):
         try:
             from src.onnx_hand_tracker import OnnxHandTracker
@@ -289,12 +322,16 @@ def create_hand_tracker(
             print(f"[Tracker] Using {tracker.active_backend}")
             return tracker
         except Exception as exc:
+            fallback_reason = str(exc)
             print(f"[Tracker] GPU backend unavailable ({exc}); falling back to CPU (MediaPipe).")
 
-    return MediaPipeHandTracker(
+    cpu_tracker = MediaPipeHandTracker(
         max_num_hands=max_num_hands,
         min_detection_confidence=min_detection_confidence,
         min_tracking_confidence=min_tracking_confidence,
         inference_width=inference_width,
         inference_height=inference_height,
     )
+    if fallback_reason is not None:
+        cpu_tracker.fallback_reason = fallback_reason
+    return cpu_tracker

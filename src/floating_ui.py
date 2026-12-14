@@ -474,13 +474,14 @@ class FloatingDebugOverlayUI:
 
         scr_w = self.root.winfo_screenwidth()
         scr_h = self.root.winfo_screenheight()
-        win_w = 520
-        win_h = min(820, max(scr_h - 70, 620))
-        pos_x = max((scr_w - win_w) // 2, 20)
-        pos_y = max((scr_h - win_h) // 2, 20)
+        win_w = min(520, max(scr_w - 20, 320))
+        win_h = min(820, max(min(scr_h - 70, 820), min(scr_h - 40, 480)))
+        mini_h = min(390, max(scr_h - 60, 260))
+        pos_x = max((scr_w - win_w) // 2, 0)
+        pos_y = max((scr_h - win_h) // 2, 0)
         self.win_pos = (pos_x, pos_y, win_w, win_h)
         self.full_geom = f"{win_w}x{win_h}+{pos_x}+{pos_y}"
-        self.mini_geom = f"{win_w}x390+{pos_x}+{pos_y}"
+        self.mini_geom = f"{win_w}x{mini_h}+{pos_x}+{pos_y}"
         self.root.geometry(self.full_geom)
 
         self.command_history: deque[str] = deque(maxlen=10)
@@ -488,6 +489,9 @@ class FloatingDebugOverlayUI:
         self.last_meaningful_action: str = "NONE"
         self.last_meaningful_time: str = "--:--:--"
         self.failed_reads_count: int = 0
+        self._cam_err_shown: bool = False
+        self._cam_retry_attempts: int = 0
+        self._last_cam_retry_ts: float = time.monotonic()
         self._closed: bool = False
         self._last_highlighted_pose: Optional[int] = None
         self._frame_counter: int = 0
@@ -522,10 +526,16 @@ class FloatingDebugOverlayUI:
             inference_width=inf_sz,
             inference_height=inf_sz,
         )
+        if getattr(self.tracker, "fallback_reason", None):
+            self._tracker_backend = "cpu"
+            setattr(self.app, "tracker_backend", "cpu")
+            if hasattr(self, "var_backend"):
+                self.var_backend.set("cpu")
+            backend_label = f"{getattr(self.tracker, 'active_backend', 'cpu')} (GPU fallback)"
+        else:
+            backend_label = getattr(self.tracker, "active_backend", self._tracker_backend)
         if hasattr(self, "lbl_backend_status"):
-            self.lbl_backend_status.configure(
-                text=getattr(self.tracker, "active_backend", self._tracker_backend)
-            )
+            self.lbl_backend_status.configure(text=backend_label)
         self.cap = None
         self._open_camera()
         atexit.register(self._release_resources)
@@ -1098,8 +1108,12 @@ class FloatingDebugOverlayUI:
         else:
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
             out_path = RESULTS_DIR / "recordings" / f"demo_rec_{ts}.mp4"
-            self.recorder.start(out_path, fps=20.0, frame_size=(CAMERA_WIDTH, CAMERA_HEIGHT))
-            self.rec_btn.configure(text="■ STOP", bg="#dc2626", fg="#ffffff")
+            started = self.recorder.start(out_path, fps=20.0, frame_size=(CAMERA_WIDTH, CAMERA_HEIGHT))
+            if started and self.recorder.is_recording:
+                self.rec_btn.configure(text="■ STOP", bg="#dc2626", fg="#ffffff")
+            else:
+                self.rec_btn.configure(text="● REC", bg="#334155", fg="#f87171")
+                self.lbl_last_triggered.configure(text="Không mở được codec ghi video (MP4/AVI)")
 
     def _toggle_dry_run(self):
         self.app.controller.set_dry_run(not self.app.controller.dry_run)
@@ -1430,6 +1444,8 @@ class FloatingDebugOverlayUI:
 
             if ok and frame is not None:
                 self.failed_reads_count = 0
+                self._cam_err_shown = False
+                self._cam_retry_attempts = 0
                 show_preview = bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get())
                 self._preview_counter += 1
                 should_render_preview = self.recorder.is_recording or (
@@ -1437,7 +1453,38 @@ class FloatingDebugOverlayUI:
                 )
 
                 t_mp0 = time.perf_counter()
-                landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
+                try:
+                    landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
+                except Exception as exc:
+                    if not isinstance(self.tracker, MediaPipeHandTracker):
+                        print(f"[Tracker] Loi runtime ({exc}); chuyen ve CPU (MediaPipe)...")
+                        try:
+                            self.tracker.close()
+                        except Exception:
+                            pass
+                        inf_sz = int(prof["inference_size"])
+                        self.tracker = create_hand_tracker(
+                            backend="cpu",
+                            max_num_hands=MAX_NUM_HANDS,
+                            min_detection_confidence=MIN_DETECTION_CONFIDENCE,
+                            min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
+                            inference_width=inf_sz,
+                            inference_height=inf_sz,
+                        )
+                        self._tracker_backend = "cpu"
+                        setattr(self.app, "tracker_backend", "cpu")
+                        if hasattr(self, "var_backend"):
+                            self.var_backend.set("cpu")
+                        if hasattr(self, "lbl_backend_status"):
+                            self.lbl_backend_status.configure(
+                                text=f"{getattr(self.tracker, 'active_backend', 'cpu')} (runtime fallback)"
+                            )
+                        try:
+                            landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
+                        except Exception:
+                            landmarks_px = None
+                    else:
+                        landmarks_px = None
                 mp_ms = (time.perf_counter() - t_mp0) * 1000.0
 
                 if landmarks_px is not None:
@@ -1572,16 +1619,44 @@ class FloatingDebugOverlayUI:
                     self._last_highlighted_pose = active_pid
             else:
                 self.failed_reads_count += 1
-                if self.failed_reads_count > 20 and bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get()):
-                    err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
-                    cv2.putText(err_canvas, "Dang ket noi Camera...", (125, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (100, 200, 255), 2, cv2.LINE_AA)
-                    err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
-                    self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(err_rgb))
-                    self.cam_label.configure(image=self._photo_image)
-                if self.failed_reads_count % 90 == 0:
-                    self._open_camera()
+                cam_unopened = self.cap is None or not self.cap.isOpened()
+                if (cam_unopened or self.failed_reads_count > 20) and not self._cam_err_shown:
+                    self._cam_err_shown = True
+                    if bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get()):
+                        err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
+                        msg = (
+                            "Khong tim thay Webcam / thieu driver"
+                            if cam_unopened
+                            else "Dang cho tin hieu Camera..."
+                        )
+                        cv2.putText(
+                            err_canvas,
+                            msg,
+                            (38 if cam_unopened else 105, 145),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.62,
+                            (100, 200, 255),
+                            2,
+                            cv2.LINE_AA,
+                        )
+                        err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
+                        self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(err_rgb))
+                        self.cam_label.configure(image=self._photo_image)
+                    if cam_unopened and hasattr(self, "lbl_last_triggered"):
+                        self.lbl_last_triggered.configure(
+                            text="Không tìm thấy Webcam / thiếu driver Camera"
+                        )
+                if cam_unopened and self._cam_retry_attempts < 2:
+                    now_retry = time.monotonic()
+                    if (now_retry - self._last_cam_retry_ts) >= 5.0:
+                        self._cam_retry_attempts += 1
+                        self._last_cam_retry_ts = now_retry
+                        self._open_camera()
+                        self._cam_err_shown = False
         except tk.TclError:
             return
+        except Exception as exc:
+            print(f"[UI] Loi vong lap cap nhat: {exc}")
 
         if not self._closed:
             is_idle = (time.perf_counter() - self._last_hand_seen_time) >= IDLE_STANDBY_DELAY_SEC

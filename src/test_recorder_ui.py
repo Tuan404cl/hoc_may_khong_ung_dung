@@ -11,6 +11,7 @@ from collections import deque
 import math
 import os
 from pathlib import Path
+import sys
 import threading
 import time
 import tkinter as tk
@@ -98,12 +99,34 @@ class RawCameraCapture:
 
     def start(self) -> None:
         self.stop()
-        self.cap = cv2.VideoCapture(self.camera_index)
-        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.width)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.height)
-        self.cap.set(cv2.CAP_PROP_FPS, 30)
-        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        self._ok = False
+        self._latest_frame = None
+        if sys.platform == "win32":
+            self.cap = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
+            if not self.cap.isOpened():
+                self.cap.release()
+                self.cap = cv2.VideoCapture(self.camera_index)
+        else:
+            self.cap = cv2.VideoCapture(self.camera_index)
+        if self.cap is None or not self.cap.isOpened():
+            if self.cap is not None:
+                try:
+                    self.cap.release()
+                except Exception:
+                    pass
+                self.cap = None
+            return
+        for prop, val in (
+            (cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG")),
+            (cv2.CAP_PROP_FRAME_WIDTH, self.width),
+            (cv2.CAP_PROP_FRAME_HEIGHT, self.height),
+            (cv2.CAP_PROP_FPS, 30),
+            (cv2.CAP_PROP_BUFFERSIZE, 1),
+        ):
+            try:
+                self.cap.set(prop, val)
+            except Exception:
+                pass
         self._running = True
         self._thread = threading.Thread(target=self._reader_loop, daemon=True)
         self._thread.start()
@@ -203,8 +226,12 @@ class WebcamTestRecorderUI:
         self.root = tk.Tk()
         self.root.title("Touchless HMI — Ghi Bộ Test Webcam Độc Lập")
         self.root.configure(bg=BG_DARK)
-        self.root.geometry("1200x780")
-        self.root.minsize(1060, 700)
+        scr_w = self.root.winfo_screenwidth()
+        scr_h = self.root.winfo_screenheight()
+        win_w = min(1200, max(scr_w - 40, 640))
+        win_h = min(780, max(scr_h - 60, 480))
+        self.root.geometry(f"{win_w}x{win_h}")
+        self.root.minsize(min(1060, win_w), min(700, win_h))
 
         self.camera_index_var = tk.IntVar(value=int(camera_index))
         self.subject_var = tk.StringVar(value=self.manifest.default_subject)
@@ -226,6 +253,7 @@ class WebcamTestRecorderUI:
         self._photo_image = None
 
         self.cap: Optional[RawCameraCapture] = None
+        self._no_cam_rendered: bool = False
         self.writer = RawVideoWriter()
         self._skeleton_tracker = None
 
@@ -636,8 +664,28 @@ class WebcamTestRecorderUI:
         if self.cap is not None:
             self.cap.stop()
             self.cap = None
+        self._no_cam_rendered = False
         self.cap = RawCameraCapture(camera_index=self.camera_index_var.get(), width=CAMERA_WIDTH, height=CAMERA_HEIGHT)
         self._frame_times.clear()
+        if self.cap is None or not self.cap.isOpened():
+            self._show_missing_camera_notice()
+
+    def _show_missing_camera_notice(self) -> None:
+        if not self._no_cam_rendered:
+            self._no_cam_rendered = True
+            err_frame = np.full((CAMERA_HEIGHT, CAMERA_WIDTH, 3), (35, 20, 24), dtype=np.uint8)
+            cv2.putText(
+                err_frame,
+                "Khong tim thay Webcam / thieu driver Camera",
+                (55, CAMERA_HEIGHT // 2),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.70,
+                (120, 210, 255),
+                2,
+                cv2.LINE_AA,
+            )
+            self._render_preview_image(err_frame)
+        self.status_lbl.configure(text="Không tìm thấy Camera / thiếu driver")
 
     def _on_toggle_skeleton(self) -> None:
         if self.show_skeleton_var.get():
@@ -792,6 +840,9 @@ class WebcamTestRecorderUI:
         if self.state == "REPLAY":
             self.stop_replay()
         if self.state == "IDLE":
+            if self.cap is None or not self.cap.isOpened():
+                self.status_lbl.configure(text="Không thể ghi: chưa kết nối Camera")
+                return
             cd = max(int(self.countdown_var.get()), 0)
             self._pending_spec = get_label_spec(self.active_tier, self.active_label_key)
             if cd > 0:
@@ -1050,11 +1101,13 @@ class WebcamTestRecorderUI:
                 self._replay_next_ts = now + 1.0 / max(self._replay_fps, 5.0)
             return
 
-        if self.cap is None:
+        if self.cap is None or not self.cap.isOpened():
+            self._show_missing_camera_notice()
             return
         ok, raw_frame = self.cap.read()
         if not ok or raw_frame is None:
             return
+        self._no_cam_rendered = False
 
         self._frame_times.append(now)
 
