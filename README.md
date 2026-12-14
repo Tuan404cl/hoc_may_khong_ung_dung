@@ -1,6 +1,22 @@
 # Touchless Virtual Mouse & Windows Touchscreen Gestures (MediaPipe + 5 Independent ML Models)
 
-Dự án tái hiện và nâng cấp toàn diện bài báo khoa học **"Real-Time Hand Gesture Recognition for Touchless Computer Interaction: A MediaPipe-Based Virtual Mouse Implementation" (Koduru et al., IJCOPE 2026)** lên **Hệ thống Cử chỉ Tự nhiên 11 Lớp Chuẩn HMI (*Point & Pinch* + *Windows Precision Touchpad* + `NO_GESTURE_IDLE`)**, tích hợp **5 Module Thuật toán Học máy Độc lập có Regularization** (`KNN`, `Decision Tree`, `Naïve Bayes`, `Logistic Regression [Mặc định]`, `SVM`), **bộ dữ liệu chống rò rỉ & Selection-Bias (`StratifiedGroupKFold`, chỉ dùng split `train` của HaGRIDv2)**, **66 đặc trưng liên tục bất biến xoay/lật gương (`soft_finger_extensions`)**, **bộ lọc One-Euro thích nghi (CHI 2012)**, **Active ROI**, **5-Model Live Arena**, **kiểm chứng Zero-Shot thực tế (55,500 ảnh HaGRIDv2 + 52 video IPN Hand)** và **bộ sản phẩm nộp hoàn chỉnh (`.md`, `.docx`, `.pptx`, `.mp4`, `.gif`)**.
+Dự án tái hiện và nâng cấp toàn diện bài báo khoa học **"Real-Time Hand Gesture Recognition for Touchless Computer Interaction: A MediaPipe-Based Virtual Mouse Implementation" (Koduru et al., IJCOPE 2026)** lên **Hệ thống Cử chỉ Tự nhiên 11 Lớp Chuẩn HMI (*Point & Pinch* + *Windows Precision Touchpad* + `NO_GESTURE_IDLE`)**, tích hợp **5 Module Thuật toán Học máy Độc lập có Regularization** (`KNN`, `Decision Tree`, `Naïve Bayes`, `Logistic Regression [Mặc định]`, `SVM`), **bộ dữ liệu chống rò rỉ & Selection-Bias (`StratifiedGroupKFold`, chỉ dùng split `train` của HaGRIDv2)**, **66 đặc trưng liên tục bất biến xoay/lật gương (`soft_finger_extensions`)**, **bộ lọc One-Euro thích nghi (CHI 2012)**, **Active ROI**, **5-Model Live Arena**, **kiểm chứng Zero-Shot thực tế (55,500 ảnh HaGRIDv2 + 52 video IPN Hand)** và **bộ sản phẩm nộp hoàn chỉnh (`.md`, `.docx`, `.pptx`)**.
+
+---
+
+## ⚡ Chạy ngay sau khi Clone (Không cần tải dataset / Không cần train lại)
+
+Repo đã đóng gói sẵn **toàn bộ mô hình đã huấn luyện** (`models/*.pkl`, `models/hand_landmarker.task`, `models/*.onnx`) và **bộ dữ liệu 16,500 mẫu** (`data/hand_gestures_dataset.csv`) để tự động tái tạo trọng số offline nếu phiên bản `scikit-learn` giữa các máy khác nhau.
+
+Chỉ cần **1 lệnh clone** và mở `run_demo.bat` (lần đầu chạy sẽ tự tạo `.venv` và cài gói gọn nhẹ trong `requirements-runtime.txt`):
+
+```powershell
+git clone --depth 1 https://github.com/Tuan404cl/hoc_may_khong_ung_dung.git
+cd hoc_may_khong_ung_dung
+.\run_demo.bat
+```
+
+*(Hoặc dùng `git clone https://github.com/Tuan404cl/hoc_may_khong_ung_dung.git` đầy đủ, sau đó nhấp đúp **`run_demo.bat`** trong File Explorer. Để mở công cụ ghi bộ test webcam, chạy **`run_recorder.bat`**.)*
 
 ---
 
@@ -60,14 +76,20 @@ Touch_less_screen_cuoi_ki/
 
 ---
 
-## 2. Hướng dẫn Cài đặt & Chạy Từng Bước
+## 2. Hướng dẫn Chạy Thủ Công & Tùy chọn Nâng cao
+
+> **Lưu ý:** Nếu bạn chỉ muốn chạy ứng dụng ngay sau khi clone, không cần làm Bước 2–5 bên dưới — hãy chạy thẳng `.\run_demo.bat` ở mục trên. Các bước dưới đây dành cho trường hợp muốn tải lại dữ liệu HaGRIDv2, huấn luyện lại mô hình, chạy benchmark hoặc xuất lại báo cáo.
 
 ### Bước 1: Cài đặt thư viện
 ```powershell
+# Chỉ cài thư viện để chạy app (gọn nhẹ):
+pip install -r requirements-runtime.txt
+
+# Hoặc cài đầy đủ cả bộ công cụ train, benchmark và xuất báo cáo Word/PPTX:
 pip install -r requirements.txt
 ```
 
-### Bước 2: Tải dữ liệu người thật HaGRIDv2 (train split) & Xây dựng Dataset 16,500 mẫu (66 đặc trưng liên tục, chống Leakage theo `user_id`)
+### Bước 2 *(Tùy chọn nâng cao)*: Tải dữ liệu người thật HaGRIDv2 (train split) & Xây dựng Dataset 16,500 mẫu
 ```powershell
 python -m src.download_dataset --source hagrid --samples-per-class 1500
 # Hoặc dùng bộ GitHub nhẹ (3.6 MB) nếu không muốn tải archive HaGRIDv2:
@@ -75,7 +97,7 @@ python -m src.download_dataset --source hagrid --samples-per-class 1500
 ```
 *(Tùy chọn hiệu chuẩn riêng bàn tay của bạn qua Webcam: `python -m src.collect_data --retrain`)*
 
-### Bước 3: Huấn luyện & Kiểm tra Độc lập 5 Mô hình + Chạy Suite Phân tích Khoa học
+### Bước 3 *(Tùy chọn nâng cao)*: Huấn luyện & Kiểm tra Độc lập 5 Mô hình + Chạy Suite Phân tích Khoa học
 Chạy độc lập từng mô hình:
 ```powershell
 python -m src.models.knn_model
@@ -91,13 +113,13 @@ python -m src.evaluate_all
 python -m src.evaluate_all --fast
 ```
 
-### Bước 4: Kiểm chứng Zero-Shot Thực tế (HaGRIDv2 55,500 ảnh Test + IPN Hand 52 Video)
+### Bước 4 *(Tùy chọn nâng cao)*: Kiểm chứng Zero-Shot Thực tế (HaGRIDv2 55,500 ảnh Test + IPN Hand 52 Video)
 ```powershell
 # Chạy toàn bộ benchmark zero-shot (dùng --no-download nếu đã cache dataset trong data/benchmarks/):
 python -m src.eval_real_world_benchmark --no-download --stage all
 ```
 
-### Bước 5: Sinh Video/GIF Demo & Toàn bộ Bộ Sản phẩm Nộp (Word, PowerPoint, Báo cáo)
+### Bước 5 *(Tùy chọn nâng cao)*: Sinh Video/GIF Demo & Toàn bộ Bộ Sản phẩm Nộp (Word, PowerPoint, Báo cáo)
 ```powershell
 python -m src.demo_recorder
 python -m src.build_deliverables

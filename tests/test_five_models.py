@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import numpy as np
 import pytest
 
@@ -96,3 +98,40 @@ def test_independent_model_module_train_evaluate_and_predict(module_cls, expecte
         p_c2, conf_c2 = mod.predict_pose(extract_features(pts_c2))
         assert p_c2 == 2, f"{expected_key} misclassified canonical Middle-OK as {p_c2}"
         assert conf_c2 >= 0.60, f"{expected_key} low confidence {conf_c2:.3f} on canonical Middle-OK"
+
+
+def test_load_trained_self_heals_corrupt_weights(tmp_path):
+    model_dir = tmp_path / "models"
+    results_dir = tmp_path / "results"
+    model_dir.mkdir(parents=True, exist_ok=True)
+    (model_dir / "lr_model.pkl").write_bytes(b"corrupt-pickle-bytes")
+    (model_dir / "lr_scaler.pkl").write_bytes(b"corrupt-scaler-bytes")
+
+    mod = LogisticRegressionModelModule(model_dir=model_dir, results_dir=results_dir)
+    mod.load_trained()
+
+    assert mod.model is not None
+    assert mod.scaler is not None
+    pred_id, conf, probs = mod.predict_proba_vector(np.zeros(FEATURE_COUNT, dtype=np.float64))
+    assert pred_id in POSE_CLASSES
+    assert 0.0 <= conf <= 1.0
+    assert pytest.approx(float(np.sum(probs)), abs=1e-4) == 1.0
+
+
+def test_runtime_import_does_not_require_matplotlib_or_pandas(tmp_path):
+    code = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "class _Blocker:\n"
+        "    def find_spec(self, name, path, target=None):\n"
+        "        if name in ('matplotlib', 'pandas') or name.startswith(('matplotlib.', 'pandas.')):\n"
+        "            raise ModuleNotFoundError(name)\n"
+        "sys.meta_path.insert(0, _Blocker())\n"
+        "import src.models.base_evaluator, src.virtual_mouse\n"
+        "from src.models.logistic_regression_model import LogisticRegressionModelModule\n"
+        f"m = LogisticRegressionModelModule(model_dir=Path({str(tmp_path)!r}), results_dir=Path({str(tmp_path)!r}))\n"
+        "m.load_trained()\n"
+        "assert 'matplotlib' not in sys.modules and 'pandas' not in sys.modules\n"
+    )
+    res = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert res.returncode == 0, f"stderr: {res.stderr}"
