@@ -13,11 +13,11 @@
 - [1] PINCH_INDEX: Chạm=Left Click | Chụm 2 lần=Double Click | Giữ >=0.35s=Kéo thả
 - [2] PINCH_MIDDLE: Click Chuột Phải (1 lần mỗi nhịp chụm)
 - [3] TWO_FINGER_SCROLL: Cuộn Dọc & Cuộn Ngang chuẩn Precision Touchpad
-- [4] ZOOM_L: Khép/Mở khoảng cách Cái-Trỏ để Zoom Out / Zoom In
+- [4] ZOOM_L: Lên/Xuống: Phóng to / Thu nhỏ tịnh tiến (Dừng tay = Ngừng & đặt lại gốc)
 - [5] THREE_FINGER: Lên: Task View | Xuống: Desktop | Trái/Phải: Alt+Tab | Giữ 0.85s: Search
 - [6] FOUR_FINGER: Trái/Phải: Virtual Desktop | Lên/Xuống: Snap | Giữ 0.85s: Action Center
-- [7] OPEN_PALM: Lên/Xuống: Tăng/Giảm Âm lượng | Vuốt Phải: Widgets (Win+W)
-- [8] SHAKA_BRIGHTNESS: Đưa Lên/Xuống: Tăng/Giảm Độ sáng màn hình +-10%
+- [7] OPEN_PALM: Lên/Xuống: Âm lượng tịnh tiến (Dừng = Ngừng) | Vuốt Phải: Widgets (Win+W)
+- [8] SHAKA_BRIGHTNESS: Lên/Xuống: Độ sáng +-2% tịnh tiến theo khoảng cách (Dừng = Ngừng & đặt lại gốc)
 - [9] FIST_IDLE: Nghỉ tay an toàn (Clutch Idle) - khóa mọi lệnh OS
 - [10] NO_GESTURE_IDLE: Không cử chỉ - chống chạm nhầm Midas Touch, khóa mọi lệnh OS
 - *Speaker Notes:* Trình bày bảng ánh xạ 11 lớp.
@@ -35,9 +35,9 @@
 - *Speaker Notes:* Giải thích cơ chế bất biến và trơn biên.
 
 ## Slide 7: Ablation Study (40D -> 56D -> 66D)
-- SVM: 98.70% (40D) -> 98.80% (56D) -> 98.66% (66D) [+-0.04%]
+- SVM: 98.70% (40D) -> 98.80% (56D) -> 98.66% (66D) [-0.04%]
 - LR: 98.32% (40D) -> 98.56% (56D) -> 98.52% (66D) [+0.20%]
-- KNN: 98.28% (40D) -> 98.36% (56D) -> 98.22% (66D) [+-0.06%]
+- KNN: 98.28% (40D) -> 98.36% (56D) -> 98.22% (66D) [-0.06%]
 - DT: 96.49% (40D) -> 96.67% (56D) -> 96.65% (66D) [+0.16%]
 - NB: 95.26% (40D) -> 96.81% (56D) -> 96.56% (66D) [+1.30%]
 - *Speaker Notes:* Chứng minh giá trị của từng nhóm đặc trưng.
@@ -66,13 +66,13 @@
 - Gallery khung xương sai và nguyên nhân hình học/thuật toán
 - *Speaker Notes:* Giải thích sâu từng mô hình sai vì sao.
 
-## Slide 13: One-Euro Filter & Bảo vệ Tương tác Controller v2.1
-- Raw vs EMA vs One-Euro + Velocity Gate + Pinch Guard + Profile Full/Minimal
+## Slide 13: One-Euro Filter & Bảo vệ Tương tác Controller v2.4
+- 21-LM One-Euro + 3D Depth Guard + Progressive Rate + Cursor Modes v2.4
 - *Speaker Notes:* Giải thích cơ chế bảo vệ chống Midas Touch đa tầng.
 
-## Slide 14: Kiến trúc Pipeline & Hiệu năng
-- 5 stage pipeline từ camera đa luồng đến Controller v2.1 & Live Arena
-- *Speaker Notes:* Giải thích cách đạt FPS cao và an toàn.
+## Slide 14: Kiến trúc Pipeline, GPU ONNX & Power Profiles
+- 5 stage pipeline với CPU/GPU tracker, Power Profiles v2.3 & Zero-Driver packaging
+- *Speaker Notes:* Giải thích cách đạt FPS cao, tiết kiệm CPU và chạy ổn định trên nhiều máy.
 
 ## Slide 15: Minh họa Demo HUD & Fitts's Law
 - Preview demo_hud_preview.png & tính năng Sandbox

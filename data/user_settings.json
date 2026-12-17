@@ -17,6 +17,8 @@
   "scroll_sensitivity": 2.5,
   "enable_velocity_gate": true,
   "enable_pinch_guard": true,
+  "enable_landmark_smoothing": true,
+  "enable_depth_guard": true,
   "enable_live_arena": false,
   "show_camera_preview": true,
   "window_opacity": 1.0
