@@ -38,6 +38,8 @@ from src.config import (
     DEFAULT_COMFORT_ROI,
     DEFAULT_CURSOR_MODE,
     DEFAULT_DEADZONE_PX,
+    DEFAULT_ENABLE_DEPTH_GUARD,
+    DEFAULT_LANDMARK_SMOOTHING,
     DEFAULT_PALM_BLEND,
     DEFAULT_POWER_PROFILE,
     DEFAULT_RELATIVE_GAIN,
@@ -199,12 +201,14 @@ def build_debug_telemetry(
             "confidence_gated": bool(info.get("confidence_gated", False)),
             "velocity_gated": bool(info.get("velocity_gated", False)),
             "pinch_guarded": bool(info.get("pinch_guarded", False)),
+            "depth_guarded": bool(info.get("depth_guarded", False)),
             "palm_guarded": bool(info.get("palm_guarded", False)),
             "recoil_locked": bool(info.get("recoil_locked", False)),
             "wrist_velocity_norm": float(info.get("wrist_velocity_norm", 0.0)),
             "profile": str(info.get("profile", "full")),
             "roi_box": info.get("roi_box"),
             "progressive_gauge": info.get("progressive_gauge"),
+            "depth_metrics": info.get("depth_metrics"),
             "ml_ms": float(info.get("ml_ms", 0.0)),
             "ctrl_ms": float(info.get("ctrl_ms", 0.0)),
             "arena_preds": info.get("arena_preds"),
@@ -242,12 +246,14 @@ def build_debug_telemetry(
         "confidence_gated": bool(info.get("confidence_gated", False)),
         "velocity_gated": bool(info.get("velocity_gated", False)),
         "pinch_guarded": bool(info.get("pinch_guarded", False)),
+        "depth_guarded": bool(info.get("depth_guarded", False)),
         "palm_guarded": bool(info.get("palm_guarded", False)),
         "recoil_locked": bool(info.get("recoil_locked", False)),
         "wrist_velocity_norm": float(info.get("wrist_velocity_norm", 0.0)),
         "profile": str(info.get("profile", "full")),
         "roi_box": info.get("roi_box"),
         "progressive_gauge": info.get("progressive_gauge"),
+        "depth_metrics": info.get("depth_metrics"),
         "ml_ms": float(info.get("ml_ms", 0.0)),
         "ctrl_ms": float(info.get("ctrl_ms", 0.0)),
         "arena_preds": info.get("arena_preds"),
@@ -304,9 +310,12 @@ def draw_debug_annotations_on_frame(
     pinch_color = (0, 255, 255) if (d_pinch / palm_ref) <= PINCH_INDEX_MAX_RATIO else (160, 160, 160)
     cv2.line(frame_bgr, p_thumb, p_index, pinch_color, 2, cv2.LINE_AA)
     mid_pinch = ((p_thumb[0] + p_index[0]) // 2, (p_thumb[1] + p_index[1]) // 2)
+    dm = telemetry.get("depth_metrics")
+    idx_mm = dm.get("pinch_index_mm") if isinstance(dm, dict) else None
+    pinch_lbl = f"pIdx:{d_pinch:.0f}px ({idx_mm:.0f}mm)" if idx_mm is not None else f"pIdx:{d_pinch:.0f}px"
     cv2.putText(
         frame_bgr,
-        f"pIdx:{d_pinch:.0f}px",
+        pinch_lbl,
         (mid_pinch[0] - 24, mid_pinch[1] - 8),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.44,
@@ -474,13 +483,14 @@ class FloatingDebugOverlayUI:
 
         scr_w = self.root.winfo_screenwidth()
         scr_h = self.root.winfo_screenheight()
-        win_w = 520
-        win_h = min(820, max(scr_h - 70, 620))
-        pos_x = max((scr_w - win_w) // 2, 20)
-        pos_y = max((scr_h - win_h) // 2, 20)
+        win_w = min(520, max(scr_w - 20, 320))
+        win_h = min(820, max(min(scr_h - 70, 820), min(scr_h - 40, 480)))
+        mini_h = min(390, max(scr_h - 60, 260))
+        pos_x = max((scr_w - win_w) // 2, 0)
+        pos_y = max((scr_h - win_h) // 2, 0)
         self.win_pos = (pos_x, pos_y, win_w, win_h)
         self.full_geom = f"{win_w}x{win_h}+{pos_x}+{pos_y}"
-        self.mini_geom = f"{win_w}x390+{pos_x}+{pos_y}"
+        self.mini_geom = f"{win_w}x{mini_h}+{pos_x}+{pos_y}"
         self.root.geometry(self.full_geom)
 
         self.command_history: deque[str] = deque(maxlen=10)
@@ -488,6 +498,9 @@ class FloatingDebugOverlayUI:
         self.last_meaningful_action: str = "NONE"
         self.last_meaningful_time: str = "--:--:--"
         self.failed_reads_count: int = 0
+        self._cam_err_shown: bool = False
+        self._cam_retry_attempts: int = 0
+        self._last_cam_retry_ts: float = time.monotonic()
         self._closed: bool = False
         self._last_highlighted_pose: Optional[int] = None
         self._frame_counter: int = 0
@@ -499,6 +512,9 @@ class FloatingDebugOverlayUI:
         self._power_profile: str = raw_pp if raw_pp in POWER_PROFILES else DEFAULT_POWER_PROFILE
         raw_tb = str(getattr(self.app, "tracker_backend", DEFAULT_TRACKER_BACKEND)).lower()
         self._tracker_backend: str = raw_tb if raw_tb in TRACKER_BACKENDS else DEFAULT_TRACKER_BACKEND
+        self._enable_landmark_smoothing: bool = bool(
+            getattr(self.app, "enable_landmark_smoothing", DEFAULT_LANDMARK_SMOOTHING)
+        )
         self._cached_arena_preds: Optional[dict[str, dict]] = None
         self.recorder = FrameVideoRecorder()
         self.fitts = FittsLawTracker()
@@ -521,11 +537,18 @@ class FloatingDebugOverlayUI:
             min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
             inference_width=inf_sz,
             inference_height=inf_sz,
+            enable_landmark_smoothing=self._enable_landmark_smoothing,
         )
+        if getattr(self.tracker, "fallback_reason", None):
+            self._tracker_backend = "cpu"
+            setattr(self.app, "tracker_backend", "cpu")
+            if hasattr(self, "var_backend"):
+                self.var_backend.set("cpu")
+            backend_label = f"{getattr(self.tracker, 'active_backend', 'cpu')} (GPU fallback)"
+        else:
+            backend_label = getattr(self.tracker, "active_backend", self._tracker_backend)
         if hasattr(self, "lbl_backend_status"):
-            self.lbl_backend_status.configure(
-                text=getattr(self.tracker, "active_backend", self._tracker_backend)
-            )
+            self.lbl_backend_status.configure(text=backend_label)
         self.cap = None
         self._open_camera()
         atexit.register(self._release_resources)
@@ -800,6 +823,10 @@ class FloatingDebugOverlayUI:
         self.var_live_arena = tk.BooleanVar(value=bool(getattr(self.app, "enable_live_arena", False)))
         self.var_vel_gate = tk.BooleanVar(value=bool(getattr(ctrl, "enable_velocity_gate", True)))
         self.var_geom_guards = tk.BooleanVar(value=bool(getattr(ctrl, "enable_pinch_guard", True)))
+        self.var_lm_smooth = tk.BooleanVar(value=bool(self._enable_landmark_smoothing))
+        self.var_depth_guard = tk.BooleanVar(
+            value=bool(getattr(ctrl, "enable_depth_guard", DEFAULT_ENABLE_DEPTH_GUARD))
+        )
         self.var_roi = tk.DoubleVar(value=float(getattr(ctrl, "roi_margin_x", 0.14)))
         self.var_conf = tk.DoubleVar(value=float(getattr(ctrl, "min_confidence", 0.60)))
         self.var_scroll = tk.DoubleVar(value=float(getattr(ctrl, "scroll_sensitivity", 2.5)))
@@ -967,6 +994,24 @@ class FloatingDebugOverlayUI:
                 font=("Segoe UI", 8),
             ).pack(side=tk.LEFT, padx=(0, 8))
 
+        post_row = tk.Frame(s_inner, bg="#0f172a")
+        post_row.pack(fill=tk.X, pady=(0, 1))
+        for var, txt in (
+            (self.var_lm_smooth, "Landmark 1€ Smooth (21 khớp)"),
+            (self.var_depth_guard, "3D Depth Guard (Z/World)"),
+        ):
+            tk.Checkbutton(
+                post_row,
+                text=txt,
+                variable=var,
+                command=self._on_toggle_postproc,
+                bg="#0f172a",
+                fg="#93c5fd",
+                selectcolor="#1e293b",
+                activebackground="#0f172a",
+                font=("Segoe UI", 8),
+            ).pack(side=tk.LEFT, padx=(0, 8))
+
         def _add_slider(label_txt: str, var: tk.DoubleVar, frm: float, to: float, res: float, cmd):
             row = tk.Frame(s_inner, bg="#0f172a")
             row.pack(fill=tk.X, pady=0)
@@ -1098,8 +1143,12 @@ class FloatingDebugOverlayUI:
         else:
             ts = datetime.now().strftime("%Y%m%d_%H%M%S")
             out_path = RESULTS_DIR / "recordings" / f"demo_rec_{ts}.mp4"
-            self.recorder.start(out_path, fps=20.0, frame_size=(CAMERA_WIDTH, CAMERA_HEIGHT))
-            self.rec_btn.configure(text="■ STOP", bg="#dc2626", fg="#ffffff")
+            started = self.recorder.start(out_path, fps=20.0, frame_size=(CAMERA_WIDTH, CAMERA_HEIGHT))
+            if started and self.recorder.is_recording:
+                self.rec_btn.configure(text="■ STOP", bg="#dc2626", fg="#ffffff")
+            else:
+                self.rec_btn.configure(text="● REC", bg="#334155", fg="#f87171")
+                self.lbl_last_triggered.configure(text="Không mở được codec ghi video (MP4/AVI)")
 
     def _toggle_dry_run(self):
         self.app.controller.set_dry_run(not self.app.controller.dry_run)
@@ -1176,6 +1225,7 @@ class FloatingDebugOverlayUI:
             min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
             inference_width=inf_sz,
             inference_height=inf_sz,
+            enable_landmark_smoothing=self._enable_landmark_smoothing,
         )
         self._tracker_backend = tb
         setattr(self.app, "tracker_backend", tb)
@@ -1241,6 +1291,20 @@ class FloatingDebugOverlayUI:
         ctrl.enable_palm_guard = geom
         self._persist_ui_settings()
 
+    def _on_toggle_postproc(self):
+        lm_smooth = bool(self.var_lm_smooth.get())
+        depth_guard = bool(self.var_depth_guard.get())
+        self._enable_landmark_smoothing = lm_smooth
+        setattr(self.app, "enable_landmark_smoothing", lm_smooth)
+        if hasattr(self.tracker, "set_landmark_smoothing"):
+            self.tracker.set_landmark_smoothing(lm_smooth)
+        ctrl = self.app.controller
+        if hasattr(ctrl, "set_depth_guard"):
+            ctrl.set_depth_guard(depth_guard)
+        else:
+            setattr(ctrl, "enable_depth_guard", depth_guard)
+        self._persist_ui_settings()
+
     def _on_slider_roi(self, v):
         if hasattr(self.app.controller, "set_roi_margin"):
             self.app.controller.set_roi_margin(float(v))
@@ -1280,6 +1344,14 @@ class FloatingDebugOverlayUI:
         ctrl.enable_velocity_gate = d["enable_velocity_gate"]
         ctrl.enable_pinch_guard = d["enable_pinch_guard"]
         ctrl.enable_palm_guard = d["enable_pinch_guard"]
+        self._enable_landmark_smoothing = d["enable_landmark_smoothing"]
+        setattr(self.app, "enable_landmark_smoothing", d["enable_landmark_smoothing"])
+        if hasattr(self.tracker, "set_landmark_smoothing"):
+            self.tracker.set_landmark_smoothing(d["enable_landmark_smoothing"])
+        if hasattr(ctrl, "set_depth_guard"):
+            ctrl.set_depth_guard(d["enable_depth_guard"])
+        else:
+            setattr(ctrl, "enable_depth_guard", d["enable_depth_guard"])
         setattr(self.app, "enable_live_arena", d["enable_live_arena"])
         setattr(self.app, "show_camera_preview", d["show_camera_preview"])
         setattr(self.app, "window_opacity", d["window_opacity"])
@@ -1311,6 +1383,8 @@ class FloatingDebugOverlayUI:
         self.var_live_arena.set(d["enable_live_arena"])
         self.var_vel_gate.set(d["enable_velocity_gate"])
         self.var_geom_guards.set(d["enable_pinch_guard"])
+        self.var_lm_smooth.set(d["enable_landmark_smoothing"])
+        self.var_depth_guard.set(d["enable_depth_guard"])
         self.var_roi.set(d["roi_margin"])
         self.var_conf.set(d["min_confidence"])
         self.var_scroll.set(d["scroll_sensitivity"])
@@ -1430,6 +1504,8 @@ class FloatingDebugOverlayUI:
 
             if ok and frame is not None:
                 self.failed_reads_count = 0
+                self._cam_err_shown = False
+                self._cam_retry_attempts = 0
                 show_preview = bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get())
                 self._preview_counter += 1
                 should_render_preview = self.recorder.is_recording or (
@@ -1437,22 +1513,66 @@ class FloatingDebugOverlayUI:
                 )
 
                 t_mp0 = time.perf_counter()
-                landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
+                try:
+                    landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
+                except Exception as exc:
+                    if not isinstance(self.tracker, MediaPipeHandTracker):
+                        print(f"[Tracker] Loi runtime ({exc}); chuyen ve CPU (MediaPipe)...")
+                        try:
+                            self.tracker.close()
+                        except Exception:
+                            pass
+                        inf_sz = int(prof["inference_size"])
+                        self.tracker = create_hand_tracker(
+                            backend="cpu",
+                            max_num_hands=MAX_NUM_HANDS,
+                            min_detection_confidence=MIN_DETECTION_CONFIDENCE,
+                            min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
+                            inference_width=inf_sz,
+                            inference_height=inf_sz,
+                            enable_landmark_smoothing=self._enable_landmark_smoothing,
+                        )
+                        self._tracker_backend = "cpu"
+                        setattr(self.app, "tracker_backend", "cpu")
+                        if hasattr(self, "var_backend"):
+                            self.var_backend.set("cpu")
+                        if hasattr(self, "lbl_backend_status"):
+                            self.lbl_backend_status.configure(
+                                text=f"{getattr(self.tracker, 'active_backend', 'cpu')} (runtime fallback)"
+                            )
+                        try:
+                            landmarks_px, frame = self.tracker.detect(frame, draw=should_render_preview)
+                        except Exception:
+                            landmarks_px = None
+                    else:
+                        landmarks_px = None
                 mp_ms = (time.perf_counter() - t_mp0) * 1000.0
 
                 if landmarks_px is not None:
                     self._last_hand_seen_time = time.perf_counter()
                     self._frame_counter += 1
+                    lms_3d = getattr(self.tracker, "last_landmarks_3d", None)
+                    world_lms = getattr(self.tracker, "last_world_landmarks", None)
                     arena_enabled = bool(getattr(self, "var_live_arena", None) is None or self.var_live_arena.get())
                     if arena_enabled:
                         refresh_arena = (self._frame_counter % 3 == 1) or (self._cached_arena_preds is None)
-                        info = self.app.process_landmarks(landmarks_px, include_arena=refresh_arena)
+                        info = self.app.process_landmarks(
+                            landmarks_px,
+                            include_arena=refresh_arena,
+                            landmarks_3d=lms_3d,
+                            world_landmarks=world_lms,
+                        )
                         if refresh_arena:
                             self._cached_arena_preds = info.get("arena_preds")
                         else:
                             info["arena_preds"] = self._cached_arena_preds
                     else:
-                        info = self.app.process_landmarks(landmarks_px, include_arena=False)
+                        info = self.app.process_landmarks(
+                            landmarks_px,
+                            include_arena=False,
+                            landmarks_3d=lms_3d,
+                            world_landmarks=world_lms,
+                        )
                         info["arena_preds"] = None
                 else:
                     ctrl_res = self.app.controller.process_frame(None, None)
@@ -1572,16 +1692,44 @@ class FloatingDebugOverlayUI:
                     self._last_highlighted_pose = active_pid
             else:
                 self.failed_reads_count += 1
-                if self.failed_reads_count > 20 and bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get()):
-                    err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
-                    cv2.putText(err_canvas, "Dang ket noi Camera...", (125, 145), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (100, 200, 255), 2, cv2.LINE_AA)
-                    err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
-                    self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(err_rgb))
-                    self.cam_label.configure(image=self._photo_image)
-                if self.failed_reads_count % 90 == 0:
-                    self._open_camera()
+                cam_unopened = self.cap is None or not self.cap.isOpened()
+                if (cam_unopened or self.failed_reads_count > 20) and not self._cam_err_shown:
+                    self._cam_err_shown = True
+                    if bool(getattr(self, "var_show_preview", None) is None or self.var_show_preview.get()):
+                        err_canvas = np.full((280, 480, 3), (45, 20, 25), dtype=np.uint8)
+                        msg = (
+                            "Khong tim thay Webcam / thieu driver"
+                            if cam_unopened
+                            else "Dang cho tin hieu Camera..."
+                        )
+                        cv2.putText(
+                            err_canvas,
+                            msg,
+                            (38 if cam_unopened else 105, 145),
+                            cv2.FONT_HERSHEY_SIMPLEX,
+                            0.62,
+                            (100, 200, 255),
+                            2,
+                            cv2.LINE_AA,
+                        )
+                        err_rgb = cv2.cvtColor(err_canvas, cv2.COLOR_BGR2RGB)
+                        self._photo_image = ImageTk.PhotoImage(image=Image.fromarray(err_rgb))
+                        self.cam_label.configure(image=self._photo_image)
+                    if cam_unopened and hasattr(self, "lbl_last_triggered"):
+                        self.lbl_last_triggered.configure(
+                            text="Không tìm thấy Webcam / thiếu driver Camera"
+                        )
+                if cam_unopened and self._cam_retry_attempts < 2:
+                    now_retry = time.monotonic()
+                    if (now_retry - self._last_cam_retry_ts) >= 5.0:
+                        self._cam_retry_attempts += 1
+                        self._last_cam_retry_ts = now_retry
+                        self._open_camera()
+                        self._cam_err_shown = False
         except tk.TclError:
             return
+        except Exception as exc:
+            print(f"[UI] Loi vong lap cap nhat: {exc}")
 
         if not self._closed:
             is_idle = (time.perf_counter() - self._last_hand_seen_time) >= IDLE_STANDBY_DELAY_SEC

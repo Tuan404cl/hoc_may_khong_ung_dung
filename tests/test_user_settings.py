@@ -17,6 +17,8 @@ def test_load_missing_or_corrupt_returns_defaults(tmp_path):
     assert DEFAULT_USER_SETTINGS["enable_comfort_roi"] is False
     assert DEFAULT_USER_SETTINGS["relative_gain"] == 2.0
     assert DEFAULT_USER_SETTINGS["enable_live_arena"] is False
+    assert DEFAULT_USER_SETTINGS["enable_landmark_smoothing"] is True
+    assert DEFAULT_USER_SETTINGS["enable_depth_guard"] is True
     assert DEFAULT_USER_SETTINGS["show_camera_preview"] is True
 
     missing = tmp_path / "missing_settings.json"
@@ -47,6 +49,8 @@ def test_save_and_load_roundtrip_and_sanitization(tmp_path):
         "scroll_sensitivity": 3.5,
         "enable_velocity_gate": False,
         "enable_pinch_guard": True,
+        "enable_landmark_smoothing": False,
+        "enable_depth_guard": False,
         "enable_live_arena": True,
         "show_camera_preview": False,
         "window_opacity": 0.25,
@@ -74,6 +78,8 @@ def test_save_and_load_roundtrip_and_sanitization(tmp_path):
     assert loaded["scroll_sensitivity"] == 3.5
     assert loaded["enable_velocity_gate"] is False
     assert loaded["enable_pinch_guard"] is True
+    assert loaded["enable_landmark_smoothing"] is False
+    assert loaded["enable_depth_guard"] is False
     assert loaded["enable_live_arena"] is True
     assert loaded["show_camera_preview"] is False
     assert loaded["window_opacity"] == 0.55

@@ -24,7 +24,6 @@ from src.config import (
     AVAILABLE_MODELS,
     DEFAULT_MODEL_KEY,
 )
-from src.download_dataset import generate_clean_pose_landmarks
 from src.features import euclidean_distance
 from src.hand_tracker import MediaPipeHandTracker
 
@@ -38,20 +37,41 @@ class FrameVideoRecorder:
         self.frame_size: tuple[int, int] = (CAMERA_WIDTH, CAMERA_HEIGHT)
         self.is_recording: bool = False
 
-    def start(self, output_path: Path, fps: float = 20.0, frame_size: tuple[int, int] = (CAMERA_WIDTH, CAMERA_HEIGHT)):
+    def start(self, output_path: Path, fps: float = 20.0, frame_size: tuple[int, int] = (CAMERA_WIDTH, CAMERA_HEIGHT)) -> bool:
         self.stop()
         output_path = Path(output_path)
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-        self._writer = cv2.VideoWriter(str(output_path), fourcc, float(fps), frame_size)
-        if not self._writer.isOpened():
-            fourcc_alt = cv2.VideoWriter_fourcc(*"XVID")
-            alt_path = output_path.with_suffix(".avi")
-            self._writer = cv2.VideoWriter(str(alt_path), fourcc_alt, float(fps), frame_size)
-            output_path = alt_path
-        self.output_path = output_path
+        candidates = [
+            ("mp4v", output_path),
+            ("XVID", output_path.with_suffix(".avi")),
+            ("MJPG", output_path.with_suffix(".avi")),
+        ]
+        opened_writer: Optional[cv2.VideoWriter] = None
+        chosen_path = output_path
+        for fourcc_str, target in candidates:
+            writer = cv2.VideoWriter(str(target), cv2.VideoWriter_fourcc(*fourcc_str), float(fps), frame_size)
+            if writer is not None and writer.isOpened():
+                opened_writer = writer
+                chosen_path = target
+                break
+            if writer is not None:
+                try:
+                    writer.release()
+                except Exception:
+                    pass
+
+        if opened_writer is None:
+            self._writer = None
+            self.output_path = None
+            self.is_recording = False
+            print(f"[Recorder] Khong mo duoc VideoWriter cho {output_path} (thieu codec/driver).")
+            return False
+
+        self._writer = opened_writer
+        self.output_path = chosen_path
         self.frame_size = frame_size
         self.is_recording = True
+        return True
 
     def write(self, frame_bgr: np.ndarray):
         if self.is_recording and self._writer is not None:
@@ -160,6 +180,7 @@ def generate_demo_hud_preview(output_path: Path = RESULTS_DIR / "demo_hud_previe
     Generate `results/demo_hud_preview.png` using real trained models on clean POINT_POSE,
     explicitly asserting accurate POINT_POSE -> CURSOR_MOVE classification.
     """
+    from src.download_dataset import generate_clean_pose_landmarks
     from src.virtual_mouse import TouchlessVirtualMouseApp
     from src.floating_ui import build_debug_telemetry
 
@@ -186,7 +207,11 @@ def generate_demo_hud_preview(output_path: Path = RESULTS_DIR / "demo_hud_previe
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(output_path), rendered)
+    ext = output_path.suffix or ".png"
+    ok_enc, buf = cv2.imencode(ext, rendered)
+    if not ok_enc:
+        raise RuntimeError(f"Failed to encode preview image to {ext}")
+    output_path.write_bytes(buf.tobytes())
     print(f"[Demo HUD Preview Saved]: {output_path} ({info['pose_name']} -> {info['action']})")
     return output_path
 
@@ -211,6 +236,7 @@ def generate_demo_showcase(
     demonstrating all 11 poses (10 control gestures + NO_GESTURE_IDLE), live 5-Model Arena inference,
     ROI cursor path, Hold Progress Ring, and Windows action triggers.
     """
+    from src.download_dataset import generate_clean_pose_landmarks
     from src.virtual_mouse import TouchlessVirtualMouseApp
     from src.floating_ui import build_debug_telemetry
 

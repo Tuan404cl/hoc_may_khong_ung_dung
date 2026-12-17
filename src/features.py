@@ -1,7 +1,7 @@
 """Step 3: Data Preprocessing and 66-D Rotation-, Scale-, Translation-, and Mirror-Invariant Feature Extraction."""
 
 import math
-from typing import Sequence
+from typing import Optional, Sequence
 import numpy as np
 
 
@@ -49,6 +49,64 @@ DISTANCE_FEATURE_NAMES: list[str] = [
 def euclidean_distance(p1: Sequence[float], p2: Sequence[float]) -> float:
     """Paper Eq. (3): Euclidean distance between two 2D points."""
     return math.hypot(float(p2[0]) - float(p1[0]), float(p2[1]) - float(p1[1]))
+
+
+def euclidean_distance_3d(p1: Sequence[float], p2: Sequence[float]) -> float:
+    """3D Euclidean distance when both points expose (x, y, z); falls back to 2D otherwise."""
+    dx = float(p2[0]) - float(p1[0])
+    dy = float(p2[1]) - float(p1[1])
+    if len(p1) >= 3 and len(p2) >= 3:
+        dz = float(p2[2]) - float(p1[2])
+        return math.sqrt(dx * dx + dy * dy + dz * dz)
+    return math.hypot(dx, dy)
+
+
+def compute_3d_pinch_metrics(
+    landmarks_3d: Optional[Sequence[Sequence[float]]] = None,
+    world_landmarks: Optional[Sequence[Sequence[float]]] = None,
+) -> Optional[dict]:
+    """
+    Compute palm-normalized 3D Euclidean & Z-separation pinch metrics from metric world landmarks
+    (preferred) or image-space 3D landmarks. Returns None if no valid 3D coordinates are available.
+    """
+    pts: Optional[Sequence[Sequence[float]]] = None
+    source = ""
+    if (
+        world_landmarks is not None
+        and len(world_landmarks) == 21
+        and all(len(pt) >= 3 for pt in world_landmarks)
+    ):
+        pts = world_landmarks
+        source = "world_3d"
+    elif (
+        landmarks_3d is not None
+        and len(landmarks_3d) == 21
+        and all(len(pt) >= 3 for pt in landmarks_3d)
+    ):
+        pts = landmarks_3d
+        source = "image_3d"
+    else:
+        return None
+
+    palm_ref_3d = euclidean_distance_3d(pts[0], pts[9])
+    if palm_ref_3d < 1e-6:
+        return None
+
+    d_idx_3d = euclidean_distance_3d(pts[4], pts[8])
+    d_mid_3d = euclidean_distance_3d(pts[4], pts[12])
+    z_idx = abs(float(pts[4][2]) - float(pts[8][2]))
+    z_mid = abs(float(pts[4][2]) - float(pts[12][2]))
+
+    return {
+        "source": source,
+        "palm_ref_3d": float(palm_ref_3d),
+        "pinch_index_3d_ratio": float(d_idx_3d / palm_ref_3d),
+        "pinch_middle_3d_ratio": float(d_mid_3d / palm_ref_3d),
+        "pinch_index_z_ratio": float(z_idx / palm_ref_3d),
+        "pinch_middle_z_ratio": float(z_mid / palm_ref_3d),
+        "pinch_index_mm": round(d_idx_3d * 1000.0, 1) if source == "world_3d" else None,
+        "pinch_middle_mm": round(d_mid_3d * 1000.0, 1) if source == "world_3d" else None,
+    }
 
 
 def compute_palm_basis(

@@ -3,12 +3,12 @@ chcp 65001 >nul
 cd /d "%~dp0"
 
 set "BASE_PY="
-py -3 -c "import sys; sys.exit(0)" >nul 2>&1
+py -3 -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
 if not errorlevel 1 (
     set "BASE_PY=py -3"
     goto :found_base_py
 )
-python -c "import sys; sys.exit(0)" >nul 2>&1
+python -c "import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)" >nul 2>&1
 if not errorlevel 1 (
     set "BASE_PY=python"
     goto :found_base_py
@@ -23,15 +23,15 @@ exit /b 1
 set "RUN_PY="
 if exist ".venv\Scripts\python.exe" (
     set "RUN_PY=.venv\Scripts\python.exe"
-    if exist ".venv\.runtime_ready" goto :launch_app
+    if exist ".venv\.runtime_ready_v2" goto :launch_app
     echo [Setup] Dang hoan tat cai dat thu vien chay nhanh vao .venv...
-    ".venv\Scripts\python.exe" -m pip install -r "requirements-runtime.txt"
+    ".venv\Scripts\python.exe" -m pip install --prefer-binary -r "requirements-runtime.txt"
     if errorlevel 1 goto :setup_failed
-    echo ok>".venv\.runtime_ready"
+    echo ok>".venv\.runtime_ready_v2"
     goto :launch_app
 )
 
-%BASE_PY% -c "import cv2, mediapipe, pyautogui, screen_brightness_control, numpy, sklearn, PIL" >nul 2>&1
+%BASE_PY% -c "import cv2, mediapipe, pyautogui, screen_brightness_control, numpy, sklearn, PIL, tkinter, pandas, onnxruntime" >nul 2>&1
 if not errorlevel 1 (
     set "RUN_PY=%BASE_PY%"
     goto :launch_app
@@ -41,9 +41,9 @@ echo [Setup] Lan dau khoi chay: dang tao moi truong .venv va cai thu vien cot lo
 %BASE_PY% -m venv ".venv"
 if errorlevel 1 goto :setup_failed
 set "RUN_PY=.venv\Scripts\python.exe"
-"%RUN_PY%" -m pip install -r "requirements-runtime.txt"
+"%RUN_PY%" -m pip install --prefer-binary -r "requirements-runtime.txt"
 if errorlevel 1 goto :setup_failed
-echo ok>".venv\.runtime_ready"
+echo ok>".venv\.runtime_ready_v2"
 
 :launch_app
 echo ============================================================================
